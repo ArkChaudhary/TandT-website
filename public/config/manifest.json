@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "schema": "/config/schema/animation.schema.json",
+  "animations": [
+    "/config/animations/intro.json",
+    "/config/animations/problem.json",
+    "/config/animations/solution.json",
+    "/config/animations/investment.json",
+    "/config/animations/why-me.json",
+    "/config/animations/get-started.json"
+  ]
+}

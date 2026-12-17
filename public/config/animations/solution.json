@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "section": "solution",
+  "animations": [
+    {
+      "id": "solution-lines",
+      "type": "fromTo",
+      "target": "[data-anim='solution-line']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 0, "rotateX": -68, "z": 220 },
+      "to": { "opacity": 1, "rotateX": 0, "z": 0 },
+      "duration": 0,
+      "delay": 0,
+      "stagger": 0.08,
+      "ease": "none",
+      "estimated": true
+    },
+    {
+      "id": "solution-cards",
+      "type": "sequence",
+      "target": "[data-anim='solution-card']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 0, "y": 900 },
+      "to": { "opacity": 1, "y": 0 },
+      "duration": 0,
+      "steps": [
+        {
+          "id": "solution-card-odd",
+          "type": "fromTo",
+          "target": "[data-anim='solution-card']:nth-child(odd)",
+          "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+          "from": { "opacity": 0, "x": -360, "rotation": -6 },
+          "to": { "opacity": 1, "x": 0, "rotation": 0 },
+          "duration": 0,
+          "stagger": 0.15,
+          "ease": "none"
+        },
+        {
+          "id": "solution-card-even",
+          "type": "fromTo",
+          "target": "[data-anim='solution-card']:nth-child(even)",
+          "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+          "from": { "opacity": 0, "x": 360, "rotation": 6 },
+          "to": { "opacity": 1, "x": 0, "rotation": 0 },
+          "duration": 0,
+          "stagger": 0.15,
+          "ease": "none"
+        }
+      ],
+      "stagger": 0.15,
+      "ease": "none",
+      "estimated": true
+    }
+  ]
+}

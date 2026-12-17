@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "section": "problem",
+  "animations": [
+    {
+      "id": "problem-words",
+      "type": "textReveal",
+      "split": "words",
+      "target": "[data-anim='problem-words']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 0, "y": 20 },
+      "to": { "opacity": 1, "y": 0 },
+      "duration": 0,
+      "delay": 0,
+      "stagger": 0.028,
+      "ease": "power3.out",
+      "estimated": false
+    },
+    {
+      "id": "problem-cards",
+      "type": "fromTo",
+      "target": "[data-anim='problem-card']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 0, "x": 108, "rotation": 10 },
+      "to": { "opacity": 1, "x": 0, "rotation": 0 },
+      "duration": 0,
+      "delay": 0,
+      "stagger": 0.15,
+      "ease": "power3.out",
+      "breakpoints": {
+        "mobile": { "from": { "x": 0, "y": 40, "opacity": 0, "rotation": 6 } }
+      },
+      "estimated": true
+    },
+    {
+      "id": "problem-wrapper",
+      "type": "fromTo",
+      "target": "[data-anim='problem-wrapper']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 1, "scale": 1, "filter": "blur(0px)" },
+      "to": { "opacity": 0, "scale": 0.97, "filter": "blur(18px)" },
+      "duration": 0,
+      "delay": 0,
+      "stagger": 0,
+      "ease": "none",
+      "estimated": true
+    }
+  ]
+}

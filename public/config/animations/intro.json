@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "section": "intro",
+  "animations": [
+    {
+      "id": "intro-hero-fade",
+      "type": "fromTo",
+      "target": "[data-anim='intro-content']",
+      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "from": { "opacity": 1, "scale": 1 },
+      "to": { "opacity": 0, "scale": 0.5 },
+      "duration": 0,
+      "delay": 0,
+      "stagger": 0,
+      "ease": "none",
+      "breakpoints": {
+        "mobile": { "from": { "opacity": 1, "scale": 1, "y": 0 } }
+      },
+      "estimated": false
+    },
+    {
+      "id": "intro-poster-enter",
+      "type": "fromTo",
+      "target": "[data-anim='intro-hero'] img",
+      "trigger": { "type": "load" },
+      "from": { "opacity": 0, "scale": 1.08 },
+      "to": { "opacity": 0.42, "scale": 1 },
+      "duration": 1.2,
+      "delay": 0,
+      "stagger": 0,
+      "ease": "power3.out",
+      "estimated": true
+    }
+  ]
+}
