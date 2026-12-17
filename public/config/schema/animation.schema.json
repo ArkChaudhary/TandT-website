@@ -47,7 +47,12 @@
         "to": { "$ref": "#/definitions/valueMap" },
         "duration": { "type": "number", "minimum": 0 },
         "stagger": { "type": "number", "minimum": 0 },
-        "ease": { "type": "string" }
+        "ease": { "type": "string" },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/stage" }
+        }
       }
     },
     "step": {
@@ -69,13 +74,23 @@
         "estimated": { "type": "boolean" }
       }
     },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "values": { "$ref": "#/definitions/valueMap" }
+      }
+    },
     "animation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "target", "trigger", "from", "to", "duration"],
+      "required": ["id", "type", "target", "trigger", "duration"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["fromTo", "textReveal", "sequence"] },
+        "type": { "enum": ["fromTo", "textReveal", "sequence", "stages"] },
         "target": { "type": "string", "minLength": 1 },
         "trigger": { "$ref": "#/definitions/trigger" },
         "from": { "$ref": "#/definitions/valueMap" },
@@ -89,6 +104,11 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/definitions/step" }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/stage" }
         },
         "breakpoints": { "$ref": "#/definitions/breakpoints" },
         "estimated": { "type": "boolean" }

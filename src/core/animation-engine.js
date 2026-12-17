@@ -18,6 +18,19 @@ function merged(base, override) {
   return { ...base, ...(override || {}) };
 }
 
+/** Convert viewport-relative keys from JSON (xVw/yVh) into pixels at run time. */
+export function normalizeValues(values = {}) {
+  const result = { ...values };
+  for (const [key, value] of Object.entries(result)) {
+    const match = /^([xy])(Vw|Vh)$/.exec(key);
+    if (!match || typeof value !== 'number') continue;
+    const size = match[2] === 'Vw' ? window.innerWidth : window.innerHeight;
+    result[match[1]] = (value / 100) * size;
+    delete result[key];
+  }
+  return result;
+}
+
 /** Merge base values with the matching breakpoint override. */
 export function resolveValues(animation, conditions = {}) {
   const bp = animation.breakpoints || {};
@@ -28,6 +41,7 @@ export function resolveValues(animation, conditions = {}) {
     duration: active?.duration ?? animation.duration ?? 0,
     stagger: active?.stagger ?? animation.stagger ?? 0,
     ease: active?.ease ?? animation.ease ?? 'none',
+    stages: active?.stages || animation.stages || [],
   };
 }
 
@@ -103,7 +117,11 @@ export class AnimationEngine {
       return this.createSequence(animation, section, values, common, scrollTrigger);
     }
 
-    return gsap.fromTo(targets, values.from, { ...values.to, ...common, scrollTrigger });
+    if (animation.type === 'stages') {
+      return this.createStages(animation, targets, values, common, scrollTrigger);
+    }
+
+    return gsap.fromTo(targets, normalizeValues(values.from), { ...normalizeValues(values.to), ...common, scrollTrigger });
   }
 
   createTextReveal(animation, targets, values, common, scrollTrigger) {
@@ -114,7 +132,7 @@ export class AnimationEngine {
       autoSplit: true,
       onSplit(self) {
         const pieces = type === 'lines' ? self.lines : self.words;
-        tween = gsap.fromTo(pieces, values.from, { ...values.to, ...common, scrollTrigger });
+        tween = gsap.fromTo(pieces, normalizeValues(values.from), { ...normalizeValues(values.to), ...common, scrollTrigger });
         return tween;
       },
     });
@@ -136,9 +154,9 @@ export class AnimationEngine {
       const stepValues = resolveValues(step);
       timeline.fromTo(
         stepTargets,
-        stepValues.from,
+        normalizeValues(stepValues.from),
         {
-          ...stepValues.to,
+          ...normalizeValues(stepValues.to),
           duration: scrollTrigger ? SCRUB_UNIT : Math.max(stepValues.duration, 0.001),
           ease: stepValues.ease,
           stagger: stepValues.stagger,
@@ -147,6 +165,38 @@ export class AnimationEngine {
       );
     }
     return timeline;
+  }
+
+  /**
+   * Keyframed scroll sequence. Each stage's `progress` (0-1) is a point on the
+   * ScrollTrigger timeline, so scrubbing backwards restores the earlier state.
+   */
+  createStages(animation, targets, values, common, scrollTrigger) {
+    const stages = values.stages || [];
+    if (stages.length < 2) return null;
+
+    // Each card gets a staggered start offset but the same total duration of 1,
+    // so ScrollTrigger progress maps identically for every card and the whole
+    // sequence still ends together.
+    const timelines = targets.map((target, index) => {
+      const offset = Math.min((values.stagger || 0) * index, 0.8);
+      const scale = 1 - offset;
+      gsap.set(target, normalizeValues(stages[0].values));
+      const timeline = gsap.timeline({ scrollTrigger, defaults: { ease: values.ease || 'none' } });
+      for (let i = 1; i < stages.length; i += 1) {
+        const fromProgress = stages[i - 1].progress ?? (i - 1) / (stages.length - 1);
+        const toProgress = stages[i].progress ?? i / (stages.length - 1);
+        const from = offset + fromProgress * scale;
+        const to = offset + toProgress * scale;
+        timeline.to(target, {
+          ...normalizeValues(stages[i].values),
+          duration: Math.max(to - from, 0.001),
+        }, from);
+      }
+      if (!scrollTrigger) timeline.play();
+      return timeline;
+    });
+    return { kill() { timelines.forEach((timeline) => timeline.kill()); }, timelines };
   }
 
   createInteraction(animation, targets, values, common) {
