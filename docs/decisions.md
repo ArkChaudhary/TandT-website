@@ -13,6 +13,13 @@
 
 **Decision:** the **live site is the trustworthy reference for current visual design and behaviour**. The saved `ecommerce\index.html` remains the trustworthy source for original copy, section order and initial inline states/values. Do not repair the saved files.
 
+## Renderer decision (T4)
+
+- Hero: observed `three.js r181` canvas in `#intro` and `#why`; chunk `1c6f...js.backup` uses `Canvas`, `useThree`, camera position `[0,-1.1,8.2]`, fov 38, DPR `[1,2]`. Decision: rebuild with Three.js, loaded on demand.
+- Cursor: observed Unicorn Studio scene loaded by chunk `afdc74784cb0a780.js`: `UnicornStudio.addScene({ elementId: "unicorn", filePath: "/cursor-trail.json" })`; `cursor-trail.json` has `gradient`, `mouseDraw`, `pixelate` effects.
+- User decision (T4): **rebuild the cursor effect independently in canvas/Three.js; do not use the Unicorn Studio runtime.** No third-party Unicorn dependency will be added.
+
 ## Open decisions
 
-- T4: renderer for the hero and cursor effect (Three.js/canvas rebuild vs Unicorn Studio runtime). User approval is required if the Unicorn runtime is chosen.
+- T13: where the contact form should send data (mock mode until decided).
+- T14: exact visual match of the rebuilt cursor effect cannot be verified without a recording; accept approximation.

@@ -1,0 +1,46 @@
+# Animation map (T4)
+
+## Evidence and limits
+
+- Static screenshots captured from the live site at **390x844, 768x1024 and 1440x900**, one per section (18 files in `docs/screenshots/`). They show end/resting states, not motion.
+- No screen recording was available (user confirmed). Durations/easings below are taken from the pristine chunk `D:\site\_next\static\chunks\1c6f03684e000bfd.js.backup` where possible; values inferred from static screenshots are marked **estimated**.
+- The current `1c6f03684e000bfd.js` equals `.broken-attempt` and differs from `.backup`/live; only `.backup` was used for values.
+- Keyword search across `ecommerce\index.html` and all `_next\static\chunks\*`:
+  - `unicorn`: saved HTML loads `/_vendor/unicornStudio.umd.8d7f08a7.js`; chunk `afdc74784cb0a780.js` adds scene `elementId: "unicorn", filePath: "/cursor-trail.json"`.
+  - `data-us-`: no matches.
+  - `three`: hero, why-me and get-started canvases use `data-engine="three.js r181"`; chunk code uses `Canvas`, `useThree`, `dpr:[1,2]`.
+  - `gsap`: chunk `1c6f...js` uses GSAP/ScrollTrigger/SplitText for problem, solution, investment and nav.
+  - `framer`: library chunks only (`0260...`, `23e8...`, `fef6...`); no section effect identified.
+  - `data-roll-line`: solution section (6 lines: DESIGN, DECISIONS, BACKED BY, DATA UX AND, REAL BUYING, BEHAVIOUR).
+  - `data-orbit-card`: solution section (12 cards).
+- All scroll effects use `scrub: true` in the reference; there is no fixed tween duration for those, so duration is recorded as `0 (scrub)`.
+
+## Rows
+
+| ID | Section | Selector | Trigger | From | To | Duration | Easing | Stagger | Mobile difference | Confidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A-01 | Intro | `#intro canvas` (Three.js) | load / scroll `top top -> bottom bottom` | hero scene visible, text opacity 1, scale 1 | text opacity `max(0,1-progress/0.35)`, scale `max(0.5,1-progress/0.4*0.5)`; scene progress = scroll progress | 0 (scrub) | linear progress | none | Same behaviour; canvas DPR capped `[1,2]` | from code |
+| A-02 | Intro | nav indicator | active section change | current `y` | new `y` | 0.55 s | `power3.out` | none | same | from code |
+| A-03 | Intro | nav link click | interaction | current scroll | target section, offset +2 | 1.2 s (Lenis) | Lenis default | none | same | from code |
+| A-04 | Problem | `h2 span` / `p span` (SplitText words) | scroll `top top -> bottom bottom`, scrub | word opacity 0 | opacity ramped over first 28% of progress; per-word window `0.28/n`, ramp `0.62*window` | 0 (scrub) | cubic out `1-(1-x)^3` | `0.28/n` progress per word | same | from code |
+| A-05 | Problem | article cards (5 cards) | same scroll | `xVw` 108 (desktop) / 120, `yVh` 14/4+alternating 3, rotation 10/6, opacity 0 | bezier toward h=48-4*i (desktop) /38, `yVh` -10/-4, rotation 0, opacity 1, then exit upward/opacity 0 after 66% | 0 (scrub) | quadratic bezier + cubic out | 0.055 progress between cards | `matchMedia("(min-width:1024px)")` switches values; clone will use PRD `<768px` mobile | from code |
+| A-06 | Problem | heading/cards wrapper | same scroll | blur 0, scale 1, clip inset 0 | blur 18px, scale 0.97, clip `inset(n px 0 0 0)` near end | 0 (scrub) | mapRange 0.66-0.86 | none | desktop uses average card bottoms for clip | from code |
+| A-07 | Solution | `[data-roll-line]` | scroll `top top -> bottom bottom`, scrub | `rotateX` initial `-l-a` computed from line height | rotateX interpolated to `s*a+2l+a` over first 52% | 0 (scrub) | linear mapRange | per line `-t*a` | line angle depends on viewport height; no separate mobile flag | from code |
+| A-08 | Solution | rolling-lines wrapper | same scroll | rotateX 0, autoAlpha 0, blur 16px | rotateX interpolated, autoAlpha 1 then 0 from 80-88%, blur up to 18px | 0 (scrub) | cubic out | none | same | from code |
+| A-09 | Solution | `[data-orbit-card]` (12 cards) | same scroll | autoAlpha 0, `x/y` offscreen, rotation ±(6+12a) | `x = ±min(0.22*vw,360)*sin(pi*progress)^1.25`, `y` 1.22*vh -> -1.22*vh, rotation cos decay, autoAlpha 1 then 0 | 0 (scrub) | sine/cosine easing | 0.15 progress between cards | x amplitude uses `0.22*window.innerWidth` (max 360) | from code |
+| A-10 | Investment | `#investment [aria-label]` wrapper | scroll `top top -> bottom bottom`, scrub | autoAlpha 0, y 60px, blur 18px | autoAlpha 1 (05-22% progress), y 0, blur 0; reverse fade 72-100% | 0 (scrub) | `1-(1-x)^3` | none | same | from code |
+| A-11 | Why Me | `#why canvas` (Three.js) | IntersectionObserver `rootMargin 40% 0px` + scroll `top bottom -> bottom top` | `frameloop="demand"`, progress 0 | `frameloop="always"`, scene progress = scroll progress | 0 (scrub) | linear | none | same; DPR `[1,2]` | from code |
+| A-12 | Why Me | heading lines | load / static | visible | no animation detected in pristine chunk | none | none | none | same | observed from code (no animation) |
+| A-13 | Get Started | `#get-started` heat/fire canvas | IntersectionObserver `rootMargin 240% 0px` + pointermove | empty heat texture | pointer heat trail, 16-point tail, energy decays `0.88-0.12*calm`; calm on pointer enter of CTA | continuous | exponential smoothing `.08/.22` | none | grid size 7px instead of 10px | from code |
+| A-14 | Get Started | heading and CTA | static | visible | no animation detected | none | none | none | same | observed (screenshots) |
+| A-15 | Global / cursor | `#unicorn canvas` + Unicorn scene | load + pointermove | `gradient`, `mouseDraw`, `pixelate` effects from `cursor-trail.json` | animated cursor trail (gradient + drawing + pixelation) | UNKNOWN (runtime-defined) | UNKNOWN | UNKNOWN | Unicorn scene may disable itself on touch devices (not observed) | observed from code, values UNKNOWN |
+| A-16 | Global / loader | pixelated transition canvas | asset load + hero/why ready | cover visible | cover removed when ready | UNKNOWN | UNKNOWN | none | same | estimated (visual only; code not attributed confidently) |
+
+## Decisions recorded
+
+- Hero: Three.js scene (observed `three.js r181` canvas and chunk code) -> rebuild with Three.js.
+- Cursor: Unicorn Studio scene loading `cursor-trail.json` (observed in chunk `afdc74784cb0a780.js`) -> **user chose independent rebuild**; no Unicorn runtime will be added. See `docs/decisions.md`.
+
+## CHECK
+
+All six sections have rows (Intro A-01..A-03, Problem A-04..A-06, Solution A-07..A-09, Investment A-10, Why Me A-11/A-12, Get Started A-13/A-14); global effects A-15/A-16 are additional. All requested keywords were searched. 18 screenshots exist at the three required widths.
