@@ -3,3 +3,5 @@
 | Task | Result | Open questions |
 |---|---|---|
 | T1 Setup | node v24.15.0, git 2.47.1.windows.1, python 3.10.11. Node meets Vite requirement (>=20.19). git init done in Clone, .gitignore created (node_modules, dist, test-results, .playwright). | None. |
+| T2 Inventory | All 53 reference files listed in docs/asset-inventory.md; 5 PNG icons + 7 referenced fonts have entries; SHA256 comparison done (live chunk 1c6f... matches `.backup`, not current chunk; other two match). `cursor-trail.json` = Unicorn scene (gradient/mouseDraw/pixelate); `_vendor\embed.js` = Cal.com embed; `_vendor\js` = GTM; `_vendor\unicornStudio...` = Unicorn runtime. | Live URL needed for T3; font files absent locally; Unicorn decision pending T4. |
+
