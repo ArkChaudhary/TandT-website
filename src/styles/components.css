@@ -1,5 +1,63 @@
 /* Navigation, typography and cards */
 
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-solid);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.loader--done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader__inner {
+  width: min(32rem, 70vw);
+  text-align: center;
+}
+
+.loader__brand {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.loader__bar {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.loader__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.2s linear;
+}
+
+.loader__status {
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xxs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .loader__fill {
+    transition: none;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: var(--space-3);

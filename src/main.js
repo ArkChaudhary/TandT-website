@@ -3,7 +3,9 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/responsive.css';
 import { loadAnimationConfigs } from './core/config-loader.js';
+import { loadAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
+import { Loader } from './controllers/loader.js';
 
 const debug = new URLSearchParams(location.search).get('debug') === '1';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,20 +13,27 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const state = {
   engine: new AnimationEngine({ reducedMotion, debug }),
   configErrors: [],
+  assets: null,
   debug,
   reducedMotion,
 };
 window.__clone = state;
 
+const loader = new Loader();
+loader.start();
+loader.update({ loaded: 0, failed: 0, total: 0 });
+
 (async () => {
-  try {
-    const { configs, errors } = await loadAnimationConfigs();
-    state.configErrors = errors;
-    state.engine.configs = configs;
-    errors.forEach((message) => console.error('[config]', message));
-  } catch (error) {
-    state.configErrors = [error.message];
-    console.error('[config]', error.message);
-  }
+  const [configResult, assetResult] = await Promise.all([
+    loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
+    loadAssets('/config/assets.json', (progress) => loader.update(progress)),
+  ]);
+
+  state.configErrors = configResult.errors;
+  state.assets = assetResult;
+  state.engine.configs = configResult.configs;
+  configResult.errors.forEach((message) => console.error('[config]', message));
+
   state.engine.init();
+  loader.finish(assetResult);
 })();

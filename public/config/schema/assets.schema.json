@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grilledpixels.local/schema/assets.schema.json",
+  "title": "Asset manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "timeoutMs", "assets"],
+  "properties": {
+    "version": { "const": 1 },
+    "timeoutMs": { "type": "integer", "minimum": 0 },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "type"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["image", "font", "data"] },
+          "required": { "type": "boolean" },
+          "label": { "type": "string" }
+        }
+      }
+    }
+  }
+}
