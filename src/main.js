@@ -1,4 +1,6 @@
 import './styles/base.css';
+import './styles/layout.css';
+import './styles/components.css';
+import './styles/responsive.css';
 
-const app = document.querySelector('#app');
-if (app) app.textContent = 'Grilled Pixels clone — scaffold ready.';
+// The page is fully rendered by HTML and CSS. JavaScript modules are added in later tasks.

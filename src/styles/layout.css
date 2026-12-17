@@ -1,0 +1,78 @@
+/* Section layout. Scroll lengths match the live reference:
+   intro 500vh, problem 740vh, solution 760vh, investment 400vh,
+   why-me and get-started 100vh. */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.section-intro { height: 500vh; }
+.section-problem { height: 740vh; }
+.section-solution { height: 760vh; }
+.section-investment { height: 400vh; }
+.section-why,
+.section-get-started { height: 100vh; }
+
+.intro-media,
+.get-started-media,
+.why-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.intro-media img,
+.why-media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.intro-media {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.intro-inner,
+.problem-inner,
+.solution-inner,
+.investment-inner,
+.why-inner,
+.get-started-inner {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  max-width: var(--container);
+  height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.section-problem,
+.section-solution,
+.section-investment {
+  background: var(--color-bg-solid);
+}
+
+.section-why {
+  background: var(--color-hero-veil-strong);
+}
