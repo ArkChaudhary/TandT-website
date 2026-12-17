@@ -1,0 +1,123 @@
+/* Design tokens extracted from reference CSS/chunks (T6).
+   Colours: only this file may contain literal colour values.
+   Root font-size is 62.5% in the reference, so 1rem = 10px. */
+
+@font-face {
+  font-family: 'untitledSans';
+  src: url('/assets/fonts/untitled-sans-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'untitledSans';
+  src: url('/assets/fonts/untitled-sans-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'untitledSans';
+  src: url('/assets/fonts/untitled-sans-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'untitledSans';
+  src: url('/assets/fonts/untitled-sans-bold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'tronicaMono';
+  src: url('/assets/fonts/tronica-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'atHaussMono';
+  src: url('/assets/fonts/at-hauss-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'atHaussMono';
+  src: url('/assets/fonts/at-hauss-mono-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Colours (observed unless noted) */
+  --color-bg: #050505;
+  --color-bg-solid: #000000;
+  --color-text: #ffffff;
+  --color-text-soft: #f1f1f1;
+  --color-accent: #ee344a;
+  --color-veil: rgba(0, 0, 0, 0.62);
+  --color-veil-light: rgba(0, 0, 0, 0.2);
+  --color-veil-heavy: rgba(0, 0, 0, 0.85);
+  --color-hero-veil: rgba(5, 5, 5, 0.5);
+  --color-hero-veil-strong: rgba(5, 5, 5, 0.88);
+  --color-line: rgba(255, 255, 255, 0.12);
+  --color-line-soft: rgba(255, 255, 255, 0.06);
+  --color-text-muted: rgba(255, 255, 255, 0.4); /* estimated from observed alpha values */
+  --color-focus: #ee344a;
+
+  /* Fonts */
+  --font-sans: 'untitledSans', Arial, sans-serif;
+  --font-mono: 'atHaussMono', Arial, sans-serif;
+  --font-display: 'tronicaMono', Arial, sans-serif;
+  --font-fallback-sans-adjust: 105.08%;
+  --font-fallback-mono-adjust: 131.41%;
+
+  /* Type scale (1rem = 10px) */
+  --text-xxs: 1.1rem;
+  --text-xs: 1.3rem;
+  --text-sm: 1.4rem;
+  --text-base: 1.6rem;
+  --text-md: 1.7rem;
+  --text-lg: 1.9rem;
+  --text-xl: 2.2rem;
+  --text-2xl: 2.4rem;
+  --text-fluid-sm: clamp(2.8rem, 4.2vw, 5.6rem);
+  --text-fluid-md: clamp(3.2rem, 5.2vw, 6.4rem);
+  --text-fluid-narrow: clamp(3.2rem, 8.2vw, 4.8rem);
+  --text-display: clamp(6.4rem, 7.2vw, 11.2rem);
+  --leading-tight: 0.8;
+  --leading-heading: 0.88;
+  --leading-snug: 0.92;
+  --leading-normal: 1.2;
+  --leading-body: 1.45;
+  --tracking-tight: -0.04em;
+  --tracking-wide: 0.08em;
+
+  /* Spacing */
+  --space-1: 0.6rem;
+  --space-2: 0.8rem;
+  --space-3: 1rem;
+  --space-4: 1.2rem;
+  --space-5: 1.6rem;
+  --space-6: 2rem;
+  --space-7: 2.4rem;
+  --space-8: 2.8rem;
+  --space-9: 3.2rem;
+  --space-10: 4rem;
+  --space-11: 4.8rem;
+  --container: 90rem;
+  --container-narrow: 56rem;
+
+  /* Radius / motion */
+  --radius-sm: 0.4rem;
+  --duration-fast: 0.55s;
+  --duration-scroll: 1.2s;
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out approximation, estimated */
+}
+
+/* Breakpoints (media queries cannot use custom properties):
+   mobile < 768px | tablet 768-1023px | desktop >= 1024px | wide >= 1500px and height >= 1000px */

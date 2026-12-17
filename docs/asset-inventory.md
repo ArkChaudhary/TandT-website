@@ -93,7 +93,41 @@ Types are inferred from extension/content. "Used by" is observed from HTML refer
 | `/_next/static/media/UntitledSans_Regular-s.p.babd8302.woff2` | font | global sans | UNKNOWN (file missing) |
 | `/_next/static/media/UntitledSans_RegularItalic-s.p.a02ab60b.woff2` | font | global sans italic | UNKNOWN (file missing) |
 
-Old -> new names (planned, recorded now; actual copy in T6): see the "Reuse" column above for the five PNG icons. Font files are absent, so no old->new mapping can be made yet.
+## Old -> new names copied in T6
+
+The seven font files were absent locally, so they were downloaded from the live site (`https://www.grilledpixels.com/_next/static/media/...`) into `public\assets\fonts\`. Rights to fonts/images are **not confirmed**; confirm before any public deployment.
+
+| Old reference path/name | New path in `Clone` | Source |
+|---|---|---|
+| `icon_traffic.png` | `public/assets/icons/traffic.png` | local reference root |
+| `icon_product_page.png` | `public/assets/icons/product-page.png` | local reference root |
+| `icon_checkoutfriction.png` | `public/assets/icons/checkout-friction.png` | local reference root |
+| `icon_stores.png` | `public/assets/icons/stores.png` | local reference root |
+| `icon_mobile_ux.png` | `public/assets/icons/mobile-ux.png` | local reference root |
+| `/_next/static/media/UntitledSans_Regular-s.p.babd8302.woff2` | `public/assets/fonts/untitled-sans-regular.woff2` | live site |
+| `/_next/static/media/UntitledSans_RegularItalic-s.p.a02ab60b.woff2` | `public/assets/fonts/untitled-sans-italic.woff2` | live site |
+| `/_next/static/media/UntitledSans_Medium-s.p.9652517b.woff2` | `public/assets/fonts/untitled-sans-medium.woff2` | live site |
+| `/_next/static/media/UntitledSans_Bold-s.p.e6f0b14d.woff2` | `public/assets/fonts/untitled-sans-bold.woff2` | live site |
+| `/_next/static/media/TronicaMono_Regular-s.p.55332ede.woff2` | `public/assets/fonts/tronica-mono-regular.woff2` | live site |
+| `/_next/static/media/AtHaussMono_Regular-s.p.aee370f1.woff2` | `public/assets/fonts/at-hauss-mono-regular.woff2` | live site |
+| `/_next/static/media/AtHaussMono_Medium-s.p.1c9149d6.woff2` | `public/assets/fonts/at-hauss-mono-medium.woff2` | live site |
+| `/logos/urbanjungle.png` | `public/assets/images/urbanjungle.png` | live site |
+| `/logos/halfords.png` | `public/assets/images/halfords.png` | live site |
+| `/logos/missguided.png` | `public/assets/images/missguided.png` | live site |
+| `/logos/cooplands.png` | `public/assets/images/cooplands.png` | live site |
+| `/logos/maria-akerberg.png` | `public/assets/images/maria-akerberg.png` | live site |
+| `/logos/pyb.png` | `public/assets/images/pyb.png` | live site |
+| `/helix/ecommerce-gamermerch.png` | `public/assets/images/ecommerce-gamermerch.png` | live site |
+| `/helix/ecommerce-mariaakerberg-home.png` | `public/assets/images/ecommerce-mariaakerberg-home.png` | live site |
+| `/helix/ecommerce-mariaakerberg.png` | `public/assets/images/ecommerce-mariaakerberg.png` | live site |
+| `/helix/ecommerce-mos.png` | `public/assets/images/ecommerce-mos.png` | live site |
+| `/helix/ecommerce-photoscoper.png` | `public/assets/images/ecommerce-photoscoper.png` | live site |
+| `/helix/ecommerce-pyb.png` | `public/assets/images/ecommerce-pyb.png` | live site |
+| `/helix/ecommerce-retreats.png` | `public/assets/images/ecommerce-retreats.png` | live site |
+| `/helix/ecommerce-studio713.png` | `public/assets/images/ecommerce-studio713.png` | live site |
+| `/helix/ecommerce-uj-cart.png` | `public/assets/images/ecommerce-uj-cart.png` | live site |
+| `/helix/ecommerce-uj.png` | `public/assets/images/ecommerce-uj.png` | live site |
+| Mux thumbnail `vOaoj5vWSqs3lYRsjzAg2F8KK7TGpf3OtjSG01vfhYVc` | `public/assets/images/hero-poster.webp` | live site |
 
 ## CHECK
 
