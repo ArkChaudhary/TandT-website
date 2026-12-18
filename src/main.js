@@ -6,6 +6,8 @@ import { loadAnimationConfigs } from './core/config-loader.js';
 import { loadAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
 import { Loader } from './controllers/loader.js';
+import { initScroll } from './controllers/scroll.js';
+import { initNavigation } from './controllers/navigation.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug') === '1';
@@ -22,6 +24,7 @@ const state = {
   engine: new AnimationEngine({ reducedMotion, debug }),
   configErrors: [],
   assets: null,
+  lenis: null,
   debug,
   reducedMotion,
 };
@@ -42,6 +45,9 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
   state.engine.configs = configResult.configs;
   configResult.errors.forEach((message) => console.error('[config]', message));
 
+  // Init scroll before animations so ScrollTrigger uses Lenis' scroll position.
+  state.lenis = initScroll({ reducedMotion });
   state.engine.init();
+  state.navigation = initNavigation(state.lenis);
   loader.finish(assetResult);
 })();

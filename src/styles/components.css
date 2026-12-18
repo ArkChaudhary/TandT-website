@@ -133,7 +133,13 @@
   transform-origin: left center;
 }
 
-.site-nav a[aria-current='true']::after {
+.site-nav a.is-active,
+.site-nav a:hover {
+  color: var(--color-text);
+}
+
+.site-nav a[aria-current='true']::after,
+.site-nav a.is-active::after {
   transform: scaleX(1);
 }
 
