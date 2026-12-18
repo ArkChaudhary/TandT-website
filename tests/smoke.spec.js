@@ -33,10 +33,11 @@ test.describe('smoke', () => {
     expect(errors).toEqual([]);
   });
 
-  test('window.__clone.engine.instances.size is 10 in full mode', async ({ page }) => {
+  test('window.__clone.engine.instances.size is 9 in full mode', async ({ page }) => {
     await gotoFull(page);
     const size = await page.evaluate(() => window.__clone.engine.instances.size);
-    expect(size).toBe(10);
+    // R5 replaced the two odd/even card animations with one orbit animation.
+    expect(size).toBe(9);
   });
 
   test('document has no horizontal scroll', async ({ page }) => {

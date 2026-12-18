@@ -7,12 +7,19 @@
       "type": "textReveal",
       "split": "words",
       "target": "[data-anim='problem-words']",
-      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
-      "from": { "opacity": 0, "y": 20 },
-      "to": { "opacity": 1, "y": 0 },
+      "trigger": {
+        "type": "scroll",
+        "start": "top top",
+        "end": "bottom bottom",
+        "scrub": true,
+        "window": [0, 0.28]
+      },
+      "from": { "opacity": 0 },
+      "to": { "opacity": 1 },
       "duration": 0,
       "delay": 0,
-      "stagger": 0.028,
+      "stagger": 0,
+      "wordRamp": 0.62,
       "ease": "power3.out",
       "estimated": false
     },
@@ -46,16 +53,22 @@
     },
     {
       "id": "problem-wrapper",
-      "type": "fromTo",
+      "type": "stages",
       "target": "[data-anim='problem-wrapper']",
       "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
-      "from": { "opacity": 1, "scale": 1, "filter": "blur(0px)" },
-      "to": { "opacity": 0, "scale": 0.97, "filter": "blur(18px)" },
+      "from": {},
+      "to": {},
       "duration": 0,
       "delay": 0,
       "stagger": 0,
       "ease": "none",
-      "estimated": true
+      "stages": [
+        { "id": "hold-start", "progress": 0, "values": { "opacity": 1, "scale": 1, "filter": "blur(0px)" } },
+        { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "scale": 1, "filter": "blur(0px)" } },
+        { "id": "blurred", "progress": 0.86, "values": { "opacity": 1, "scale": 0.97, "filter": "blur(18px)" } },
+        { "id": "gone", "progress": 1, "values": { "opacity": 0, "scale": 0.97, "filter": "blur(18px)" }, "estimated": true }
+      ],
+      "estimated": false
     }
   ]
 }

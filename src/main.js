@@ -25,8 +25,8 @@ if (motionOverride === null) {
 }
 
 const state = {
-  engine: new AnimationEngine({ reducedMotion, debug }),
   configErrors: [],
+  configWarnings: [],
   assets: null,
   lenis: null,
   navigation: null,
@@ -34,6 +34,21 @@ const state = {
   debug,
   reducedMotion,
 };
+
+// Config problems are collected on window.__clone and logged with their file
+// path. The engine calls these for strict section/selector checks.
+state.engine = new AnimationEngine({
+  reducedMotion,
+  debug,
+  onError: (message) => {
+    state.configErrors.push(message);
+    console.error('[config]', message);
+  },
+  onWarning: (message) => {
+    state.configWarnings.push(message);
+    console.warn('[config]', message);
+  },
+});
 window.__clone = state;
 
 const loader = new Loader();
@@ -56,10 +71,12 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
       })),
     ]);
 
-    state.configErrors = configResult.errors || [];
+    state.configErrors.push(...(configResult.errors || []));
+    state.configWarnings.push(...(configResult.warnings || []));
     state.assets = assetResult;
     state.engine.configs = configResult.configs || [];
     state.configErrors.forEach((message) => console.error('[config]', message));
+    state.configWarnings.forEach((message) => console.warn('[config]', message));
 
     // Init scroll before animations so ScrollTrigger uses Lenis' scroll position.
     const scrollController = initScroll({ reducedMotion });

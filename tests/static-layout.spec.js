@@ -174,7 +174,7 @@ test.describe('static layout mode', () => {
     expect(messages, `Console issues:\n${messages.join('\n')}`).toEqual([]);
   });
 
-  test('full mode regression: motion=1 keeps tall scenes and 10 instances', async ({ page }) => {
+  test('full mode regression: motion=1 keeps tall scenes and 9 instances', async ({ page }) => {
     await page.goto('/?motion=1');
     await waitForLoaderRemoved(page);
     const state = await page.evaluate((ids) => ({
@@ -186,7 +186,7 @@ test.describe('static layout mode', () => {
       })),
     }), SECTION_IDS);
     expect(state.motion).toBe('full');
-    expect(state.instances).toBe(10);
+    expect(state.instances).toBe(9);
     const expected = { intro: 5, problem: 7.4, solution: 7.6, investment: 4, 'why-me': 1, 'get-started': 1 };
     for (const { id, ratio } of state.heights) {
       expect(ratio, `${id} height in viewport units`).toBeCloseTo(expected[id], 2);

@@ -27,7 +27,13 @@
         "start": { "type": "string" },
         "end": { "type": "string" },
         "scrub": { "type": "boolean" },
-        "event": { "type": "string" }
+        "event": { "type": "string" },
+        "window": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
       }
     },
     "breakpoints": {
@@ -48,11 +54,53 @@
         "duration": { "type": "number", "minimum": 0 },
         "stagger": { "type": "number", "minimum": 0 },
         "ease": { "type": "string" },
+        "window": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "wordRamp": { "type": "number", "minimum": 0, "maximum": 1 },
+        "orbit": { "$ref": "#/definitions/orbit" },
         "stages": {
           "type": "array",
           "minItems": 2,
           "items": { "$ref": "#/definitions/stage" }
         }
+      }
+    },
+    "orbit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window",
+        "xRatio",
+        "xMax",
+        "yVh",
+        "stagger",
+        "startRotation",
+        "rotationSwing",
+        "yWobble",
+        "visibleBefore",
+        "visibleAfter"
+      ],
+      "properties": {
+        "window": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "xRatio": { "type": "number", "minimum": 0 },
+        "xMax": { "type": "number", "minimum": 0 },
+        "xPower": { "type": "number", "minimum": 0 },
+        "yVh": { "type": "number", "minimum": 0 },
+        "stagger": { "type": "number", "minimum": 0 },
+        "startRotation": { "type": "number" },
+        "rotationSwing": { "type": "number" },
+        "yWobble": { "type": "number", "minimum": 0, "maximum": 1 },
+        "visibleBefore": { "type": "number" },
+        "visibleAfter": { "type": "number" }
       }
     },
     "step": {
@@ -81,16 +129,36 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "progress": { "type": "number", "minimum": 0, "maximum": 1 },
-        "values": { "$ref": "#/definitions/valueMap" }
+        "ease": { "type": "string" },
+        "values": { "$ref": "#/definitions/valueMap" },
+        "estimated": { "type": "boolean" }
       }
     },
     "animation": {
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "type", "target", "trigger", "duration"],
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "stages" } }, "required": ["type"] },
+          "then": { "required": ["stages"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "sequence" } }, "required": ["type"] },
+          "then": { "required": ["steps"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "textReveal" } }, "required": ["type"] },
+          "then": { "required": ["split"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "orbit" } }, "required": ["type"] },
+          "then": { "required": ["orbit"] }
+        }
+      ],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["fromTo", "textReveal", "sequence", "stages"] },
+        "type": { "enum": ["fromTo", "textReveal", "sequence", "stages", "orbit"] },
         "target": { "type": "string", "minLength": 1 },
         "trigger": { "$ref": "#/definitions/trigger" },
         "from": { "$ref": "#/definitions/valueMap" },
@@ -100,6 +168,7 @@
         "stagger": { "type": "number", "minimum": 0 },
         "ease": { "type": "string" },
         "split": { "enum": ["lines", "words"] },
+        "wordRamp": { "type": "number", "minimum": 0, "maximum": 1 },
         "steps": {
           "type": "array",
           "minItems": 1,
@@ -110,6 +179,7 @@
           "minItems": 2,
           "items": { "$ref": "#/definitions/stage" }
         },
+        "orbit": { "$ref": "#/definitions/orbit" },
         "breakpoints": { "$ref": "#/definitions/breakpoints" },
         "estimated": { "type": "boolean" }
       }

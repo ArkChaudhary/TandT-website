@@ -39,6 +39,8 @@ export async function loadAnimationConfigs(manifestPath = '/config/manifest.json
   const validate = ajv.compile(await loadJson(manifest.schema));
   const configs = [];
   const errors = [];
+  const warnings = [];
+  const seenIds = new Map();
 
   for (const path of manifest.animations || []) {
     try {
@@ -47,11 +49,26 @@ export async function loadAnimationConfigs(manifestPath = '/config/manifest.json
         errors.push(...formatValidationErrors(validate.errors, path));
         continue;
       }
+
+      // Duplicate ids across files make replay/debug ambiguous: report the
+      // exact field and the file that claimed the id first.
+      for (const [index, animation] of (data.animations || []).entries()) {
+        const id = animation?.id;
+        if (!id) continue;
+        if (seenIds.has(id)) {
+          errors.push(
+            `${path} /animations/${index}/id: duplicate animation id "${id}" (first seen in ${seenIds.get(id)})`
+          );
+        } else {
+          seenIds.set(id, path);
+        }
+      }
+
       configs.push({ path, config: data });
     } catch (error) {
       errors.push(error.message);
     }
   }
 
-  return { configs, errors, manifest };
+  return { configs, errors, warnings, manifest };
 }

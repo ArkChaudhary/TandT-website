@@ -169,3 +169,8 @@ html[data-motion='full'] .get-started-inner {
   top: 0;
   height: 100vh;
 }
+
+/* The reference pinned box clips orbiting cards at the viewport edge. */
+html[data-motion='full'] .solution-inner {
+  overflow: hidden;
+}

@@ -256,6 +256,10 @@ html[data-motion='full'] .solution-lines {
   gap: 0;
   margin-bottom: 0;
   pointer-events: none;
+  /* Reference radius is 0.6 * innerHeight (60vh). GSAP also sets the exact
+     radius as transformPerspective on every line, so rotateX reads as a roll. */
+  perspective: 60vh;
+  transform-style: preserve-3d;
 }
 
 .solution-line {

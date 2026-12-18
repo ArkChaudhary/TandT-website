@@ -109,9 +109,21 @@ test.describe('full-motion layout', () => {
         }
         return true;
       };
+      // The pinned solution box intentionally clips orbiting cards (matching
+      // the reference overflow:hidden). Such clipped boxes are not overflow.
+      const clippedByAncestor = (el) => {
+        const rect = el.getBoundingClientRect();
+        for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (!['hidden', 'clip'].includes(style.overflowX)) continue;
+          const box = node.getBoundingClientRect();
+          if (rect.right > box.right + 1 || rect.left < box.left - 1) return true;
+        }
+        return false;
+      };
       const overflow = [];
       for (const el of document.querySelectorAll('body *')) {
-        if (!effectivelyVisible(el)) continue;
+        if (!effectivelyVisible(el) || clippedByAncestor(el)) continue;
         const rect = el.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) continue;
         if (rect.right > viewportWidth + 1) overflow.push(String(el.className || el.tagName));

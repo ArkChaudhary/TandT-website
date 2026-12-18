@@ -6,18 +6,39 @@
       "id": "solution-lines",
       "type": "stages",
       "target": "[data-anim='solution-line']",
-      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "trigger": {
+        "type": "scroll",
+        "start": "top top",
+        "end": "bottom bottom",
+        "scrub": true,
+        "window": [0, 0.52]
+      },
       "from": {},
       "to": {},
       "duration": 0,
-      "stagger": 0.02,
+      "stagger": 0,
       "ease": "none",
       "stages": [
-        { "id": "rolled-back", "progress": 0, "values": { "rotateX": -68 } },
-        { "id": "rolled-front", "progress": 0.52, "values": { "rotateX": 68 } },
-        { "id": "held", "progress": 1, "values": { "rotateX": 68 } }
+        {
+          "id": "rolled-back",
+          "progress": 0,
+          "values": {
+            "rotateX": "roll:start",
+            "transformPerspective": "roll:radius",
+            "z": "roll:radius"
+          }
+        },
+        {
+          "id": "rolled-front",
+          "progress": 1,
+          "values": {
+            "rotateX": "roll:end",
+            "transformPerspective": "roll:radius",
+            "z": "roll:radius"
+          }
+        }
       ],
-      "estimated": true
+      "estimated": false
     },
     {
       "id": "solution-lines-wrapper",
@@ -31,72 +52,37 @@
       "ease": "none",
       "stages": [
         { "id": "hidden", "progress": 0, "values": { "opacity": 0, "filter": "blur(16px)" } },
-        { "id": "revealed", "progress": 0.42, "values": { "opacity": 1, "filter": "blur(0px)" } },
+        { "id": "reveal-start", "progress": 0.34, "values": { "opacity": 0, "filter": "blur(16px)" } },
+        { "id": "revealed", "progress": 0.42, "values": { "opacity": 1, "filter": "blur(0px)" }, "ease": "power3.out" },
         { "id": "hold", "progress": 0.8, "values": { "opacity": 1, "filter": "blur(0px)" } },
         { "id": "leaving", "progress": 0.88, "values": { "opacity": 0, "filter": "blur(18px)" } },
         { "id": "gone", "progress": 1, "values": { "opacity": 0, "filter": "blur(18px)" } }
       ],
-      "estimated": true
+      "estimated": false
     },
     {
-      "id": "solution-cards-odd",
-      "type": "stages",
-      "target": "[data-anim='solution-card']:nth-child(odd)",
+      "id": "solution-cards",
+      "type": "orbit",
+      "target": "[data-anim='solution-card']",
       "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
       "from": {},
       "to": {},
       "duration": 0,
-      "stagger": 0.05,
       "ease": "none",
-      "stages": [
-        { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": -22, "yVh": 122, "rotation": -18 } },
-        { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": -22, "yVh": 122, "rotation": -18 } },
-        { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-        { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": 18 } },
-        { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": 18 } }
-      ],
-      "breakpoints": {
-        "mobile": {
-          "stages": [
-            { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": -10, "yVh": 122, "rotation": -12 } },
-            { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": -10, "yVh": 122, "rotation": -12 } },
-            { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-            { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": 12 } },
-            { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": 12 } }
-          ]
-        }
+      "orbit": {
+        "window": [0.42, 0.93],
+        "xRatio": 0.22,
+        "xMax": 360,
+        "xPower": 1.25,
+        "yVh": 122,
+        "stagger": 0.15,
+        "startRotation": 6,
+        "rotationSwing": 12,
+        "yWobble": 0.12,
+        "visibleBefore": -0.04,
+        "visibleAfter": 1.12
       },
-      "estimated": true
-    },
-    {
-      "id": "solution-cards-even",
-      "type": "stages",
-      "target": "[data-anim='solution-card']:nth-child(even)",
-      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
-      "from": {},
-      "to": {},
-      "duration": 0,
-      "stagger": 0.05,
-      "ease": "none",
-      "stages": [
-        { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": 22, "yVh": 122, "rotation": 18 } },
-        { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": 22, "yVh": 122, "rotation": 18 } },
-        { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-        { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": -18 } },
-        { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": -18 } }
-      ],
-      "breakpoints": {
-        "mobile": {
-          "stages": [
-            { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": 10, "yVh": 122, "rotation": 12 } },
-            { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": 10, "yVh": 122, "rotation": 12 } },
-            { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-            { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": -12 } },
-            { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": -12 } }
-          ]
-        }
-      },
-      "estimated": true
+      "estimated": false
     }
   ]
 }
