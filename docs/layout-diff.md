@@ -30,7 +30,7 @@ Static screenshots of the clone were captured at 390x844, 768x1024 and 1440x900 
 ## Remaining differences (expected, later tasks)
 
 1. Live uses Three.js canvases in intro/why and a Unicorn cursor scene; clone currently shows a static poster/image. WebGL is planned for T14.
-2. Live has scroll-scrubbed GSAP animation on most sections; clone has no animation until T8/T9/T11.
+2. Scroll-scrubbed animation is now implemented for Intro, Problem, Solution and Investment (T8/T10/T11). Why Me and Get Started DOM content is static by design (A-12/A-14); their canvas effects remain T14.
 3. Navigation active state, Lenis smooth scrolling and URL hash handling are not wired until T12.
 4. Contact form/booking widget is not present until T13.
 5. Intro heading at 768px is 79.872px vs live 80px (sub-pixel clamp difference only).

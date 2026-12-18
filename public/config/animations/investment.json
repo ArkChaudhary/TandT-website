@@ -4,15 +4,21 @@
   "animations": [
     {
       "id": "investment-content",
-      "type": "fromTo",
+      "type": "stages",
       "target": "[data-anim='investment-content']",
       "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
-      "from": { "opacity": 0, "y": 60, "filter": "blur(18px)" },
-      "to": { "opacity": 1, "y": 0, "filter": "blur(0px)" },
+      "from": {},
+      "to": {},
       "duration": 0,
-      "delay": 0,
       "stagger": 0,
       "ease": "power3.out",
+      "stages": [
+        { "id": "hidden", "progress": 0, "values": { "opacity": 0, "y": 60, "filter": "blur(18px)" } },
+        { "id": "entering", "progress": 0.05, "values": { "opacity": 0, "y": 60, "filter": "blur(18px)" } },
+        { "id": "shown", "progress": 0.22, "values": { "opacity": 1, "y": 0, "filter": "blur(0px)" } },
+        { "id": "hold", "progress": 0.72, "values": { "opacity": 1, "y": 0, "filter": "blur(0px)" } },
+        { "id": "leaving", "progress": 1, "values": { "opacity": 0, "y": -40, "filter": "blur(18px)" } }
+      ],
       "estimated": false
     }
   ]

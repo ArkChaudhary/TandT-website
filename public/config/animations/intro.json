@@ -4,17 +4,29 @@
   "animations": [
     {
       "id": "intro-hero-fade",
-      "type": "fromTo",
+      "type": "stages",
       "target": "[data-anim='intro-content']",
       "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
-      "from": { "opacity": 1, "scale": 1 },
-      "to": { "opacity": 0, "scale": 0.5 },
+      "from": {},
+      "to": {},
       "duration": 0,
-      "delay": 0,
       "stagger": 0,
       "ease": "none",
+      "stages": [
+        { "id": "visible", "progress": 0, "values": { "opacity": 1, "scale": 1 } },
+        { "id": "text-gone", "progress": 0.35, "values": { "opacity": 0, "scale": 0.5625 } },
+        { "id": "scale-done", "progress": 0.4, "values": { "opacity": 0, "scale": 0.5 } },
+        { "id": "held", "progress": 1, "values": { "opacity": 0, "scale": 0.5 } }
+      ],
       "breakpoints": {
-        "mobile": { "from": { "opacity": 1, "scale": 1, "y": 0 } }
+        "mobile": {
+          "stages": [
+            { "id": "visible", "progress": 0, "values": { "opacity": 1, "scale": 1, "y": 0 } },
+            { "id": "text-gone", "progress": 0.35, "values": { "opacity": 0, "scale": 0.5625, "y": -40 } },
+            { "id": "scale-done", "progress": 0.4, "values": { "opacity": 0, "scale": 0.5, "y": -60 } },
+            { "id": "held", "progress": 1, "values": { "opacity": 0, "scale": 0.5, "y": -60 } }
+          ]
+        }
       },
       "estimated": false
     },
