@@ -1,7 +1,8 @@
 // Styles are linked from index.html so they also apply with JavaScript disabled.
-import { loadAnimationConfigs } from './core/config-loader.js';
+import { loadAnimationConfigs, loadSiteConfig } from './core/config-loader.js';
 import { loadAssets, loadOptionalAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
+import { initContactForm } from './components/contact-form.js';
 import { Loader } from './controllers/loader.js';
 import { initScroll } from './controllers/scroll.js';
 import { initNavigation } from './controllers/navigation.js';
@@ -28,6 +29,8 @@ const state = {
   configErrors: [],
   configWarnings: [],
   assets: null,
+  siteConfig: null,
+  contactForm: null,
   lenis: null,
   navigation: null,
   scroll: null,
@@ -57,8 +60,9 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
 
 (async () => {
   try {
-    const [configResult, assetResult] = await Promise.all([
+    const [configResult, siteResult, assetResult] = await Promise.all([
       loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
+      loadSiteConfig().catch((error) => ({ config: null, errors: [error.message] })),
       loadAssets('/config/assets.json', (progress) => loader.update(progress)).catch((error) => ({
         total: 0,
         loaded: 0,
@@ -71,8 +75,9 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
       })),
     ]);
 
-    state.configErrors.push(...(configResult.errors || []));
+    state.configErrors.push(...(configResult.errors || []), ...(siteResult.errors || []));
     state.configWarnings.push(...(configResult.warnings || []));
+    state.siteConfig = siteResult.config;
     state.assets = assetResult;
     state.engine.configs = configResult.configs || [];
     state.configErrors.forEach((message) => console.error('[config]', message));
@@ -93,6 +98,7 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     state.engine.init();
     ScrollTrigger.refresh();
     state.navigation = initNavigation(state.lenis, { reducedMotion });
+    state.contactForm = initContactForm({ config: state.siteConfig, lenis: state.lenis });
   } catch (error) {
     console.error('[boot]', error);
   } finally {

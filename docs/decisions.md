@@ -19,7 +19,13 @@
 - Cursor: observed Unicorn Studio scene loaded by chunk `afdc74784cb0a780.js`: `UnicornStudio.addScene({ elementId: "unicorn", filePath: "/cursor-trail.json" })`; `cursor-trail.json` has `gradient`, `mouseDraw`, `pixelate` effects.
 - User decision (T4): **rebuild the cursor effect independently in canvas/Three.js; do not use the Unicorn Studio runtime.** No third-party Unicorn dependency will be added.
 
+## Contact form CTA (T13)
+
+- Owner decision: every "Schedule a Call" link (`.header-cta` and `.button`) opens a native `<dialog>` containing the contact form.
+- Each CTA keeps `href="#get-started"` so the no-JS fallback still reaches the section.
+- The form remains in mock mode; a live endpoint can be set later in `public/config/site.json`.
+
 ## Open decisions
 
-- T13: where the contact form should send data (mock mode until decided).
+- T13: where the contact form should send data in live mode (mock mode until decided).
 - T14: exact visual match of the rebuilt cursor effect cannot be verified without a recording; accept approximation.

@@ -100,7 +100,7 @@ async function expectStaticLayout(page) {
 
   const groups = [
     { selector: 'h1', min: 1 },
-    { selector: 'h2:not(.visually-hidden)', min: 4 },
+    { selector: 'main h2:not(.visually-hidden)', min: 4 },
     { selector: '.problem-card', min: 5 },
     { selector: '.solution-card', min: 12 },
     { selector: '.investment-inner > p:last-child', min: 1 },

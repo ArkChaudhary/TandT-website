@@ -237,12 +237,13 @@ Made:
 - Cursor/hero effect: rebuild independently in canvas/Three.js. No Unicorn Studio runtime (owner decision, T4).
 - Live site is the reference for visuals and behaviour; saved HTML is the reference for copy and initial states; only the `.backup` chunk is trusted for animation maths.
 - Contact form: mock mode, no real endpoint, endpoint configurable later (owner decision).
+- "Schedule a Call" links (`.header-cta`, `.button`) open a native contact dialog; `href="#get-started"` remains the no-JS fallback (owner decision, T13).
 - Project stays local-only for now.
 - Developer override: `?motion=1` forces full motion, `?motion=0` forces static. The owner's OS reports `prefers-reduced-motion: reduce`, so the default view on their machine is the static mode.
 
 Open (do not decide without asking the owner):
-- Where the contact form sends data (needed before any real sending).
-- Whether "Schedule a Call" opens a Cal.com booking (the original uses `data-cal-link="grilledpixels/30min"`, which is someone else's calendar), a configurable URL, or the contact form.
+- Where the contact form sends data in live mode (needed before any real sending).
+- Whether the contact form needs a real backend after the mock-mode build is reviewed.
 - Font and image licences; ownership of the copy, name and client logos.
 - Exact visual match of the cursor effect (no recording exists; approximation accepted).
 

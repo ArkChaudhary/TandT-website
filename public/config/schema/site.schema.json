@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grilledpixels.local/schema/site.schema.json",
+  "title": "Site config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "form"],
+  "properties": {
+    "version": { "const": 1 },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "endpoint", "mockDelayMs", "successMessage", "errorMessage"],
+      "properties": {
+        "mode": { "enum": ["mock", "live"] },
+        "endpoint": { "type": "string" },
+        "mockDelayMs": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "successMessage": { "type": "string", "minLength": 1 },
+        "errorMessage": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

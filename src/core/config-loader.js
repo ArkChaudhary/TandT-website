@@ -72,3 +72,65 @@ export async function loadAnimationConfigs(manifestPath = '/config/manifest.json
 
   return { configs, errors, warnings, manifest };
 }
+
+export const DEFAULT_SITE_CONFIG = {
+  version: 1,
+  form: {
+    mode: 'mock',
+    endpoint: '',
+    mockDelayMs: 800,
+    successMessage: 'Thanks - your message has been received.',
+    errorMessage: 'Something went wrong. Please try again.',
+  },
+};
+
+/** Clone the defaults so a failed validation cannot mutate the exported object. */
+function defaultSiteConfig() {
+  return {
+    version: 1,
+    form: { ...DEFAULT_SITE_CONFIG.form },
+  };
+}
+
+/**
+ * Load the site config with the same Ajv field-level errors as animation
+ * configs. Any failure falls back to the safe mock defaults; live mode with no
+ * endpoint is a config error and must never produce a request.
+ */
+export async function loadSiteConfig(
+  configPath = '/config/site.json',
+  schemaPath = '/config/schema/site.schema.json'
+) {
+  try {
+    const [data, schema] = await Promise.all([loadJson(configPath), loadJson(schemaPath)]);
+    const validate = ajv.compile(schema);
+    if (!validate(data)) {
+      return {
+        config: defaultSiteConfig(),
+        errors: formatValidationErrors(validate.errors, configPath),
+      };
+    }
+
+    const config = {
+      version: data.version,
+      form: { ...DEFAULT_SITE_CONFIG.form, ...(data.form || {}) },
+    };
+    const errors = [];
+    if (!['mock', 'live'].includes(config.form.mode)) {
+      errors.push(`${configPath} /form/mode: unsupported mode "${config.form.mode}" (using mock)`);
+      config.form.mode = 'mock';
+    }
+    if (config.form.mode === 'live' && !String(config.form.endpoint || '').trim()) {
+      errors.push(
+        `${configPath} /form/endpoint: mode is "live" but endpoint is empty; no request will be sent`
+      );
+    }
+    if (!Number.isFinite(config.form.mockDelayMs) || config.form.mockDelayMs < 0) {
+      errors.push(`${configPath} /form/mockDelayMs: must be a non-negative number (using 800)`);
+      config.form.mockDelayMs = DEFAULT_SITE_CONFIG.form.mockDelayMs;
+    }
+    return { config, errors };
+  } catch (error) {
+    return { config: defaultSiteConfig(), errors: [error.message] };
+  }
+}

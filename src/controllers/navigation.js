@@ -2,6 +2,17 @@
  * Navigation: active-state on scroll, smooth anchor scroll, and hash sync.
  * Works with or without Lenis (reduced-motion keeps native scroll).
  */
+
+/** Shared click rules: only plain primary-button left clicks are hijacked. */
+export function isPlainAnchorClick(event) {
+  return !event.defaultPrevented
+    && event.button === 0
+    && !event.metaKey
+    && !event.ctrlKey
+    && !event.shiftKey
+    && !event.altKey;
+}
+
 export function initNavigation(lenis, { reducedMotion = false } = {}) {
   const links = Array.from(document.querySelectorAll('.site-nav a[data-section]'));
   const sections = links
@@ -115,9 +126,11 @@ export function initNavigation(lenis, { reducedMotion = false } = {}) {
 
   // In-page nav clicks.
   const onDocumentClick = (event) => {
-    if (event.defaultPrevented) return;
-    if (event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainAnchorClick(event)) return;
+
+    // Contact CTAs keep their #get-started href for no-JS users, but the form
+    // component owns their plain clicks. Let modified clicks fall through.
+    if (event.target.closest('[data-contact-dialog]')) return;
 
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;

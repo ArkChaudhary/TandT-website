@@ -36,7 +36,7 @@
       <a href="#why-me" data-section="why-me">Why Me</a>
       <a href="#get-started" data-section="get-started">Get Started</a>
     </nav>
-    <a class="header-cta" href="#get-started">Schedule a Call</a>
+    <a class="header-cta" href="#get-started" data-contact-dialog>Schedule a Call</a>
   </header>
 
   <main>
@@ -47,7 +47,7 @@
       <div class="intro-inner" data-anim="intro-content">
         <h1 id="intro-title">Commerce,<span>Elevated</span></h1>
         <p>UX-driven ecommerce design that improves conversion, retention, and average order value — not just how your store looks.</p>
-        <a class="button" href="#get-started" data-label="cursor">Schedule a Call</a>
+        <a class="button" href="#get-started" data-label="cursor" data-contact-dialog>Schedule a Call</a>
       </div>
     </section>
 
@@ -154,10 +154,42 @@
           <span>Ready to <em>unlock</em></span>
           <span>what you're <em>missing</em>?</span>
         </h2>
-        <a class="button" href="#get-started" data-label="cursor" aria-label="Schedule a call">Schedule a Call</a>
+        <a class="button" href="#get-started" data-label="cursor" aria-label="Schedule a call" data-contact-dialog>Schedule a Call</a>
       </div>
     </section>
   </main>
+
+  <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-dialog-title">
+    <div class="contact-dialog__inner">
+      <button type="button" class="contact-close" data-contact-close aria-label="Close contact form">&times;</button>
+      <h2 id="contact-dialog-title">Schedule a Call</h2>
+      <p class="contact-intro">Tell me what you are working on and I will get back to you.</p>
+      <form id="contact-form" class="contact-form" novalidate data-state="idle">
+        <div class="contact-field">
+          <label for="contact-name">Name</label>
+          <input id="contact-name" name="name" type="text" autocomplete="name" aria-describedby="contact-name-error" />
+          <p class="contact-field-error" id="contact-name-error" data-error-for="name"></p>
+        </div>
+        <div class="contact-field">
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" autocomplete="email" aria-describedby="contact-email-error" />
+          <p class="contact-field-error" id="contact-email-error" data-error-for="email"></p>
+        </div>
+        <div class="contact-field">
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" rows="4" aria-describedby="contact-message-error"></textarea>
+          <p class="contact-field-error" id="contact-message-error" data-error-for="message"></p>
+        </div>
+        <div class="contact-honeypot" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" class="button contact-submit" data-contact-submit>Send message</button>
+        <button type="button" class="contact-retry" data-contact-retry hidden>Try again</button>
+        <p class="contact-status" id="contact-status" data-contact-status role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>

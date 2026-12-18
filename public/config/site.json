@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "form": {
+    "mode": "mock",
+    "endpoint": "",
+    "mockDelayMs": 800,
+    "successMessage": "Thanks - your message has been received.",
+    "errorMessage": "Something went wrong. Please try again."
+  }
+}
