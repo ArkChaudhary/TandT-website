@@ -7,8 +7,16 @@ import { loadAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
 import { Loader } from './controllers/loader.js';
 
-const debug = new URLSearchParams(location.search).get('debug') === '1';
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const debug = params.get('debug') === '1';
+// FR-12: respect the OS reduced-motion setting. `?motion=1` is an explicit
+// local debug override so developers can test animations without changing OS.
+const motionOverride = params.get('motion');
+const reducedMotion = motionOverride === '1'
+  ? false
+  : motionOverride === '0'
+    ? true
+    : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = {
   engine: new AnimationEngine({ reducedMotion, debug }),
