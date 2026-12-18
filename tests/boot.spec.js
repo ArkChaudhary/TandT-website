@@ -188,6 +188,44 @@ test('loader gets loader--done class while still attached before removal', async
   expect(seen).toBe(true);
 });
 
+test('undeclared font family is reported and page still opens', async ({ page }) => {
+  const manifestPath = path.resolve(process.cwd(), 'public/config/assets.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const patched = {
+    ...manifest,
+    assets: [
+      ...(manifest.assets || []),
+      {
+        path: '/assets/fonts/at-hauss-mono-regular.woff2',
+        type: 'font',
+        required: true,
+        family: 'doesNotExist',
+        weight: '400',
+        style: 'normal',
+      },
+    ],
+  };
+
+  await page.route('**/config/assets.json', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(patched),
+    });
+  });
+
+  await gotoAndWaitForLoaderGone(page, '/?motion=1');
+
+  const state = await page.evaluate(() => ({
+    hasLoader: !!document.getElementById('loader'),
+    missing: (window.__clone.assets?.missing || []).map((m) => ({ path: m.path, message: m.message })),
+  }));
+
+  expect(state.hasLoader).toBe(false);
+  expect(state.missing.some((m) => m.message.includes('font not declared or not loaded'))).toBe(true);
+  await expectSectionsExist(page);
+});
+
 test('with javaScriptEnabled false the six sections are visible and loader is not displayed', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

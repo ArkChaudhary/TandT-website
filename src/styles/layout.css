@@ -2,13 +2,23 @@
    intro 500vh, problem 740vh, solution 760vh, investment 400vh,
    why-me and get-started 100vh. */
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html.lenis {
+    scroll-behavior: auto;
+  }
 }
 
 html,
 body {
   overflow-x: clip;
+}
+
+section[tabindex='-1']:focus {
+  outline: none;
 }
 
 .section {

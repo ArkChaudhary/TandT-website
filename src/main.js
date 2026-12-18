@@ -26,6 +26,7 @@ const state = {
   assets: null,
   lenis: null,
   navigation: null,
+  scroll: null,
   debug,
   reducedMotion,
 };
@@ -57,9 +58,11 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     state.configErrors.forEach((message) => console.error('[config]', message));
 
     // Init scroll before animations so ScrollTrigger uses Lenis' scroll position.
-    state.lenis = initScroll({ reducedMotion });
+    const scrollController = initScroll({ reducedMotion });
+    state.scroll = scrollController;
+    state.lenis = scrollController?.lenis ?? null;
     state.engine.init();
-    state.navigation = initNavigation(state.lenis);
+    state.navigation = initNavigation(state.lenis, { reducedMotion });
   } catch (error) {
     console.error('[boot]', error);
   } finally {

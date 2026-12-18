@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Shared test helpers for Playwright specs.
  * Use with ?motion=1 so full-motion mode is deterministic regardless of OS setting.
  */
@@ -9,7 +9,7 @@ export async function gotoFull(page, hash = '') {
   await page.waitForFunction(() => window.__clone !== undefined);
   await page.waitForFunction(() => {
     const loader = document.getElementById('loader');
-    return !!loader && loader.classList.contains('loader--done');
+    return !loader || loader.classList.contains('loader--done');
   });
 }
 
@@ -42,4 +42,29 @@ export async function computed(page, selector, prop) {
     if (!el) throw new Error(`Element not found: ${selector}`);
     return getComputedStyle(el)[prop];
   }, { selector, prop });
+}
+
+export async function gotoMotion(page, { motion = '1', hash = '', reducedMotion } = {}) {
+  if (reducedMotion) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+  const url = `/?motion=${motion}${hash}`;
+  await page.goto(url);
+  await page.waitForFunction(() => window.__clone !== undefined);
+  await page.waitForFunction(() => {
+    const loader = document.getElementById('loader');
+    return !loader;
+  });
+}
+
+export async function waitForRaf(page, frames = 2) {
+  await page.evaluate((frames) => new Promise((resolve) => {
+    let remaining = frames;
+    const step = () => {
+      remaining -= 1;
+      if (remaining <= 0) resolve();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }), frames);
 }

@@ -79,10 +79,12 @@ export class Loader {
       if (this.element?.parentNode) this.element.remove();
     };
     if (this.element) {
-      this.element.addEventListener('transitionend', (event) => {
+      const onTransitionEnd = (event) => {
         if (event.target !== this.element) return;
+        this.element.removeEventListener('transitionend', onTransitionEnd);
         remove();
-      }, { once: true });
+      };
+      this.element.addEventListener('transitionend', onTransitionEnd);
       setTimeout(remove, 600);
     }
   }

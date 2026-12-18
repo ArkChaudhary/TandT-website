@@ -2,12 +2,15 @@
  * Navigation: active-state on scroll, smooth anchor scroll, and hash sync.
  * Works with or without Lenis (reduced-motion keeps native scroll).
  */
-export function initNavigation(lenis) {
+export function initNavigation(lenis, { reducedMotion = false } = {}) {
   const links = Array.from(document.querySelectorAll('.site-nav a[data-section]'));
   const sections = links
     .map((link) => document.getElementById(link.dataset.section))
     .filter(Boolean);
-  if (!links.length || !sections.length) return;
+  if (!links.length || !sections.length) return { destroy() {} };
+
+  let isProgrammaticScroll = false;
+  let scrollFallbackTimer = null;
 
   const setActive = (id) => {
     links.forEach((link) => {
@@ -18,53 +21,140 @@ export function initNavigation(lenis) {
     });
   };
 
-  // Use IntersectionObserver for active-state; avoids depending on ScrollTrigger.
+  const clearProgrammaticScroll = () => {
+    isProgrammaticScroll = false;
+    if (scrollFallbackTimer) {
+      clearTimeout(scrollFallbackTimer);
+      scrollFallbackTimer = null;
+    }
+  };
+
+  const getActiveSectionId = () => {
+    const probeY = window.innerHeight * 0.2;
+    const containing = sections.filter((section) => {
+      const rect = section.getBoundingClientRect();
+      return rect.top <= probeY && rect.bottom > probeY;
+    });
+    const picked = containing[containing.length - 1] || sections[0];
+    return picked?.id || null;
+  };
+
+  const syncActiveFromScroll = () => {
+    if (isProgrammaticScroll) return;
+    const id = getActiveSectionId();
+    if (!id) return;
+    setActive(id);
+    const hash = `#${id}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  };
+
+  // Use IntersectionObserver as a scroll-position signal; active section is the
+  // one whose box contains the viewport probe line (top 20%, per rootMargin).
   const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      const id = visible.target.id;
-      setActive(id);
-      const hash = `#${id}`;
-      if (location.hash !== hash) history.replaceState(null, '', hash);
+    () => {
+      syncActiveFromScroll();
     },
-    { rootMargin: '-20% 0px -55% 0px', threshold: [0, 0.25, 0.5] }
+    { rootMargin: '-20% 0px -55% 0px', threshold: 0 }
   );
   sections.forEach((section) => observer.observe(section));
 
-  const scrollToId = (id, immediate = false) => {
+  const focusTarget = (target) => {
+    if (!target) return;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    try {
+      target.focus({ preventScroll: true });
+    } catch {
+      target.focus();
+    }
+  };
+
+  const scrollToId = (id, { immediate = false, updateHash = false, moveFocus = false } = {}) => {
     const target = document.getElementById(id);
     if (!target) return false;
-    if (lenis) {
-      lenis.scrollTo(target, { offset: 0, immediate });
-    } else {
-      target.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'start' });
-    }
+
+    isProgrammaticScroll = true;
+    if (scrollFallbackTimer) clearTimeout(scrollFallbackTimer);
+
     setActive(id);
+    if (updateHash) {
+      const hash = `#${id}`;
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    }
+    if (moveFocus) focusTarget(target);
+
+    const onDone = () => {
+      clearProgrammaticScroll();
+      const landedId = getActiveSectionId() || id;
+      setActive(landedId);
+      const landedHash = `#${landedId}`;
+      if (location.hash !== landedHash) history.replaceState(null, '', landedHash);
+      if (moveFocus) focusTarget(target);
+    };
+
+    if (lenis) {
+      lenis.scrollTo(target, {
+        offset: 0,
+        immediate,
+        onComplete: onDone,
+      });
+    } else {
+      target.scrollIntoView({ behavior: immediate ? 'instant' : 'smooth', block: 'start' });
+      // No Lenis callback in native mode; use a short fallback.
+      scrollFallbackTimer = setTimeout(onDone, immediate ? 0 : 1500);
+    }
+
+    // Safety fallback for Lenis (e.g. interrupted/stopped scroll).
+    if (lenis) {
+      scrollFallbackTimer = setTimeout(() => {
+        if (isProgrammaticScroll) onDone();
+      }, 1500);
+    }
+
     return true;
   };
 
   // In-page nav clicks.
-  document.addEventListener('click', (event) => {
+  const onDocumentClick = (event) => {
+    if (event.defaultPrevented) return;
+    if (event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
     const id = link.getAttribute('href')?.slice(1);
     if (!id || !document.getElementById(id)) return;
+
     event.preventDefault();
-    scrollToId(id);
-    history.pushState(null, '', `#${id}`);
-  });
+    const hash = `#${id}`;
+    const shouldPushHash = location.hash !== hash;
+    scrollToId(id, { immediate: reducedMotion || !lenis, updateHash: false, moveFocus: true });
+    if (shouldPushHash) history.pushState(null, '', hash);
+  };
 
   // Deep link on load / back-forward.
-  const syncHash = (immediate = false) => {
+  const onHashChange = () => {
     const id = location.hash.slice(1);
-    if (id) scrollToId(id, immediate);
+    if (!id) return;
+    scrollToId(id, { immediate: reducedMotion || !lenis, updateHash: false, moveFocus: false });
   };
-  window.addEventListener('hashchange', () => syncHash(false));
-  syncHash(true);
 
-  // Default active state.
-  setActive(location.hash.slice(1) || sections[0].id);
+  document.addEventListener('click', onDocumentClick);
+  window.addEventListener('hashchange', onHashChange);
+
+  // Initial sync.
+  const initialId = location.hash.slice(1);
+  if (initialId && document.getElementById(initialId)) {
+    scrollToId(initialId, { immediate: true, updateHash: false, moveFocus: false });
+  } else {
+    setActive(getActiveSectionId() || sections[0].id);
+  }
+
+  return {
+    destroy() {
+      clearProgrammaticScroll();
+      observer.disconnect();
+      document.removeEventListener('click', onDocumentClick);
+      window.removeEventListener('hashchange', onHashChange);
+    },
+  };
 }
