@@ -1,4 +1,4 @@
-﻿# Progress
+# Progress
 
 | Task | Result | Open questions |
 |---|---|---|
@@ -16,3 +16,13 @@
 | T11-fix Motion debug | Diagnosed "content shows, no animation": `prefers-reduced-motion: reduce` was true in the browser session, so engine correctly created 0 instances (FR-12). Added `?motion=1` (force on) / `?motion=0` (force off) URL override for local testing; default still respects OS setting. Verified in live browser: default session had reducedMotion=true/instances=0; `?motion=1` gave reducedMotion=false/instances=10 and problem cards animated on scroll. | User should check OS "Show animations"/Accessibility setting if they want default motion. |
 | T12 Smooth scroll/nav | Added Lenis (1.2s, synced to GSAP ticker/ScrollTrigger) and navigation controller (active state via IntersectionObserver, click smooth-scroll, hash replace/push, deep-link on load, hashchange). CHECK: build passed (271.80 kB JS gzip 92.30 kB). Browser check on http://localhost:5173/?motion=1: 10 instances, Lenis present, reducedMotion=false. Clicking "The Solution" scrolled to section top and set hash+aria-current=solution. Scrolling to Investment updated hash+active to investment and animation progressed (opacity 1). Deep link `#why-me` landed at section and set active; hashchange to `#intro` scrolled back. | Active-state uses IO (not ScrollTrigger); in my debug session motion defaulted to reduced-motion (OS setting) — `?motion=1` forces motion locally. |
 
+
+## Review corrections (post-T12)
+
+Earlier CHECK results for T8-T12 were ad-hoc and are superseded by saved tests.
+
+Defects logged by independent review (see PRD v3 section 14): D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, D-24.
+
+| Task | Result | Open questions |
+|---|---|---|
+| R0 Test harness | Added `playwright.config.js` (3 Chromium projects: 390x844 mobile, 768x1024 tablet, 1440x900 desktop; webServer `npm.cmd run dev` on http://localhost:5173). Added `tests/helpers.js` (`gotoFull`, `scrollToProgress`, `computed`). Added `tests/smoke.spec.js` (6 sections in order; no console errors/warnings during load; `configErrors` empty; 10 engine instances in full mode; no horizontal scroll; D-24 mojibake guard). D-24 check: byte-scan for `C3 A2 E2 82 AC` found no hits in `index.html` (file contains correct UTF-8 em dash/apostrophes); hits in `docs/PRD.md` and `docs/handover.md` are the backticked literal examples describing the sequence, not corruption. Small enabling fix: `src/styles/layout.css` now clips horizontal overflow on `html, body` (was `body` only) so the mandated no-horizontal-scroll smoke passes; offscreen animated cards were expanding `documentElement` scrollWidth. | Visual parity not verified. Smoke covers harness/boot only; D-01..D-23 remain open. |
