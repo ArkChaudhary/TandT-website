@@ -61,13 +61,14 @@ export class Loader {
 
     const missingCount = Array.isArray(state?.missing) ? state.missing.length : 0;
     const errorCount = Array.isArray(state?.errors) ? state.errors.length : 0;
-    const problemCount = missingCount + errorCount;
 
     let message = 'Ready';
     if (state?.timedOut) {
       message = 'Continuing with available assets';
-    } else if (problemCount > 0) {
-      message = `Ready - ${problemCount} asset${problemCount === 1 ? '' : 's'} missing`;
+    } else if (missingCount > 0) {
+      message = `Ready - ${missingCount} asset${missingCount === 1 ? '' : 's'} missing`;
+    } else if (errorCount > 0) {
+      message = 'Ready with errors';
     }
 
     if (this.status) this.status.textContent = message;
@@ -78,7 +79,10 @@ export class Loader {
       if (this.element?.parentNode) this.element.remove();
     };
     if (this.element) {
-      this.element.addEventListener('transitionend', remove, { once: true });
+      this.element.addEventListener('transitionend', (event) => {
+        if (event.target !== this.element) return;
+        remove();
+      }, { once: true });
       setTimeout(remove, 600);
     }
   }

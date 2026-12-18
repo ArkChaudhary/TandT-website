@@ -15,9 +15,10 @@ async function confirmFont(asset) {
   const descriptor = fontDescriptor(asset);
   if (!descriptor || !document.fonts?.load) return;
   // Load a small probe; the font file itself was already fetched/cached.
-  await document.fonts.load(descriptor, 'BESbswy');
-  const available = document.fonts.check(descriptor, 'BESbswy');
-  if (!available) throw new Error(`font not available (${descriptor})`);
+  const loaded = await document.fonts.load(descriptor, 'BESbswy');
+  if (!Array.isArray(loaded) || loaded.length === 0) {
+    throw new Error(`font not declared or not loaded (${descriptor})`);
+  }
 }
 
 function loadOne(asset) {
