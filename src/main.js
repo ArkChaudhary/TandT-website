@@ -1,13 +1,11 @@
-import './styles/base.css';
-import './styles/layout.css';
-import './styles/components.css';
-import './styles/responsive.css';
+// Styles are linked from index.html so they also apply with JavaScript disabled.
 import { loadAnimationConfigs } from './core/config-loader.js';
 import { loadAssets, loadOptionalAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
 import { Loader } from './controllers/loader.js';
 import { initScroll } from './controllers/scroll.js';
 import { initNavigation } from './controllers/navigation.js';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug') === '1';
@@ -19,6 +17,12 @@ const reducedMotion = motionOverride === '1'
   : motionOverride === '0'
     ? true
     : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// PRD 7: a change of the OS motion preference reloads so the layout mode and
+// engine are rebuilt from scratch. An explicit ?motion override wins.
+if (motionOverride === null) {
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
+}
 
 const state = {
   engine: new AnimationEngine({ reducedMotion, debug }),
@@ -61,7 +65,16 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     const scrollController = initScroll({ reducedMotion });
     state.scroll = scrollController;
     state.lenis = scrollController?.lenis ?? null;
+    // Static CSS is the default; full-motion tall scenes are enabled only here,
+    // after boot reached the engine step and motion is allowed.
+    if (!reducedMotion) {
+      document.documentElement.dataset.motion = 'full';
+      // Lenis measured the short static document; recompute after the tall
+      // scenes are enabled so anchor targets are not clamped to the old limit.
+      state.lenis?.resize?.();
+    }
     state.engine.init();
+    ScrollTrigger.refresh();
     state.navigation = initNavigation(state.lenis, { reducedMotion });
   } catch (error) {
     console.error('[boot]', error);

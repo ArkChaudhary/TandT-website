@@ -59,6 +59,7 @@
     position: relative;
     inset: auto;
     z-index: 2;
+    grid-template-columns: 1fr;
     margin-top: var(--space-6);
   }
 
@@ -78,6 +79,10 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .problem-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .solution-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .site-nav {

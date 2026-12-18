@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="UX-driven ecommerce design that improves conversion, retention and average order value." />
   <title>Grilled Pixels — Commerce, Elevated</title>
+  <!-- Linked (not JS-imported) so the static layout also applies without JS. -->
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/layout.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -81,7 +86,7 @@
     <section id="solution" class="section section-solution" aria-labelledby="solution-title" tabindex="-1">
       <div class="solution-inner">
       <h2 id="solution-title" class="visually-hidden">The Solution</h2>
-      <div class="solution-lines" data-anim="solution-lines-wrapper" aria-hidden="true">
+      <div class="solution-lines" data-anim="solution-lines-wrapper">
         <div class="solution-line" data-anim="solution-line">DESIGN</div>
         <div class="solution-line" data-anim="solution-line">DECISIONS</div>
         <div class="solution-line" data-anim="solution-line">BACKED BY</div>
@@ -93,7 +98,7 @@
         <p><span>Most will run A/B tests, change</span><span>button colours and have no</span><span>testing strategy.</span></p>
         <p class="solution-iwill">I will...</p>
       </div>
-      <div class="solution-cards" data-anim="solution-cards" aria-hidden="true">
+      <div class="solution-cards" data-anim="solution-cards">
         <article class="solution-card" data-anim="solution-card"><span>001</span><p>Evaluate and redesign user journeys</p></article>
         <article class="solution-card" data-anim="solution-card"><span>002</span><p>Improve interaction systems where every decision supports a purchase action</p></article>
         <article class="solution-card" data-anim="solution-card"><span>003</span><p>Map friction across the full buying funnel</p></article>

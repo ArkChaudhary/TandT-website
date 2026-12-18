@@ -243,13 +243,23 @@ h2 {
   object-fit: contain;
 }
 
+/* STATIC DEFAULT: the statement reads as normal visible text in the flow. */
 .solution-lines {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  inset: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+html[data-motion='full'] .solution-lines {
+  position: absolute;
+  inset: 0;
+  gap: 0;
+  margin-bottom: 0;
   pointer-events: none;
 }
 
@@ -282,25 +292,45 @@ h2 {
   text-transform: uppercase;
 }
 
+/* STATIC DEFAULT: non-overlapping grid (1 / 2 / 3 columns by breakpoint). */
 .solution-cards {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  pointer-events: auto;
 }
 
 .solution-card {
-  position: absolute;
-  width: min(30rem, 42vw);
+  position: relative;
+  inset: auto;
+  width: 100%;
   padding: var(--space-4);
   border: 1px solid var(--color-line);
   background: var(--color-veil-heavy);
 }
 
-.solution-card:nth-child(odd) { left: var(--space-7); }
-.solution-card:nth-child(even) { right: var(--space-7); }
-.solution-card:nth-child(3n) { top: 12%; }
-.solution-card:nth-child(3n+1) { top: 42%; }
-.solution-card:nth-child(3n+2) { top: 72%; }
+html[data-motion='full'] .solution-cards {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin-top: 0;
+  pointer-events: none;
+}
+
+html[data-motion='full'] .solution-card {
+  position: absolute;
+  width: min(30rem, 42vw);
+}
+
+html[data-motion='full'] .solution-card:nth-child(odd) { left: var(--space-7); right: auto; }
+html[data-motion='full'] .solution-card:nth-child(even) { right: var(--space-7); left: auto; }
+html[data-motion='full'] .solution-card:nth-child(3n) { top: 12%; }
+html[data-motion='full'] .solution-card:nth-child(3n+1) { top: 42%; }
+html[data-motion='full'] .solution-card:nth-child(3n+2) { top: 72%; }
 
 .solution-card span {
   display: block;

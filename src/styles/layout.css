@@ -1,6 +1,5 @@
-/* Section layout. Scroll lengths match the live reference:
-   intro 500vh, problem 740vh, solution 760vh, investment 400vh,
-   why-me and get-started 100vh. */
+/* Section layout. Static layout is the default. Full-motion tall pinned scenes
+   are enabled only by html[data-motion='full'] (set in main.js). */
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -21,42 +20,52 @@ section[tabindex='-1']:focus {
   outline: none;
 }
 
+/* STATIC DEFAULT: normal document flow, readable content, no sticky scenes. */
 .section {
   position: relative;
   width: 100%;
+  min-height: 100svh;
+  padding: calc(var(--space-10) + var(--space-6)) var(--space-4) var(--space-10);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   isolation: isolate;
 }
 
-.section-intro { height: 500vh; }
-.section-problem { height: 740vh; }
-.section-solution { height: 760vh; }
-.section-investment { height: 400vh; }
-.section-why,
-.section-get-started { height: 100vh; }
+/* Intro and Get Started posters are cover layers behind the content, never
+   flex siblings that consume flow space. */
+.section-intro,
+.section-get-started {
+  display: block;
+}
 
 .intro-media,
-.get-started-media,
-.why-media {
+.get-started-media {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.why-media {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  width: 100%;
+  height: 28svh;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
 }
 
 .intro-media img,
 .why-media > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   opacity: 0.42;
-}
-
-.intro-media {
-  position: sticky;
-  top: 0;
-  height: 100vh;
 }
 
 .intro-inner,
@@ -65,17 +74,19 @@ section[tabindex='-1']:focus {
 .investment-inner,
 .why-inner,
 .get-started-inner {
-  position: sticky;
-  top: 0;
+  position: relative;
+  inset: auto;
   width: 100%;
   max-width: var(--container);
-  height: 100vh;
+  height: auto;
+  min-height: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-5);
+  z-index: 1;
 }
 
 .section-problem,
@@ -86,4 +97,59 @@ section[tabindex='-1']:focus {
 
 .section-why {
   background: var(--color-hero-veil-strong);
+}
+
+.static-content {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+/* FULL MOTION: tall pinned scenes. */
+html[data-motion='full'] .section {
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0;
+}
+
+html[data-motion='full'] .section-intro { height: 500vh; }
+html[data-motion='full'] .section-problem { height: 740vh; }
+html[data-motion='full'] .section-solution { height: 760vh; }
+html[data-motion='full'] .section-investment { height: 400vh; }
+html[data-motion='full'] .section-why,
+html[data-motion='full'] .section-get-started { height: 100vh; }
+
+html[data-motion='full'] .intro-media,
+html[data-motion='full'] .get-started-media,
+html[data-motion='full'] .why-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+html[data-motion='full'] .intro-media {
+  position: sticky;
+  inset: 0 0 auto 0;
+  height: 100vh;
+}
+
+html[data-motion='full'] .intro-media img,
+html[data-motion='full'] .why-media > img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+html[data-motion='full'] .intro-inner,
+html[data-motion='full'] .problem-inner,
+html[data-motion='full'] .solution-inner,
+html[data-motion='full'] .investment-inner,
+html[data-motion='full'] .why-inner,
+html[data-motion='full'] .get-started-inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
