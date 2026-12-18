@@ -46,21 +46,27 @@
     max-height: 6rem;
   }
 
-  .solution-card {
-    position: relative;
-    inset: auto !important;
-    width: 100%;
+  /* Static cards stay a normal 1-column grid. In full mode the cards remain
+     absolutely positioned inside the pinned 100vh box and are animated. */
+  html[data-motion='full'] .solution-card {
+    width: 86vw;
     max-width: none;
-    margin-top: var(--space-2);
-    pointer-events: auto;
+    left: 7vw !important;
+    right: auto !important;
+    margin-top: 0;
+    pointer-events: none;
+  }
+
+  html[data-motion='full'] .solution-cards {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    margin-top: 0;
   }
 
   .solution-cards {
-    position: relative;
-    inset: auto;
-    z-index: 2;
     grid-template-columns: 1fr;
-    margin-top: var(--space-6);
   }
 
   .solution-lines {

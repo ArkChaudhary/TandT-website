@@ -1,37 +1,44 @@
-# Layout comparison (T7)
+# Layout comparison
 
-Static screenshots of the clone were captured at 390x844, 768x1024 and 1440x900 for all six sections (`docs/clone-screenshots/`). I cannot visually inspect images in this environment, so comparison used DOM metrics from Playwright plus the reference screenshots in `docs/screenshots/`; the user should review the images visually.
+## What the numbers actually mean
 
-## Measured equivalence
+The section heights in full-motion mode are copied constants from the reference
+(`intro 500vh`, `problem 740vh`, `solution 760vh`, `investment 400vh`, `why-me`
+and `get-started 100vh`). The earlier "Measured equivalence" table simply showed
+that those same constants were applied to both pages; it was **not** evidence of
+visual parity. Equal heights and equal heading font sizes do not prove that the
+content sits in the same place, has the same copy wrapping, or animates the same
+way.
 
-| Width | Section | Live height / heading font | Clone height / heading font |
-|---|---|---|---|
-| 390x844 | intro | 4220px / 42px | 4220px / 42px |
-| 390x844 | problem | 6246px / 32px | 6246px / 32px |
-| 390x844 | solution | 6414px / 15px | 6414px / 15px |
-| 390x844 | investment | 3376px / 28px | 3376px / 28px |
-| 390x844 | why | 844px / 28px | 844px / 28px |
-| 390x844 | get-started | 844px / 32px | 844px / 32px |
-| 768x1024 | intro | 5120px / 80px | 5120px / 79.872px |
-| 768x1024 | problem | 7578px / 48px | 7578px / 48px |
-| 768x1024 | solution | 7782px / 15px | 7782px / 15px |
-| 768x1024 | investment | 4096px / 33.792px | 4096px / 33.792px |
-| 768x1024 | why | 1024px / 32.256px | 1024px / 32.256px |
-| 768x1024 | get-started | 1024px / 39.936px | 1024px / 39.936px |
-| 1440x900 | intro | 4500px / 140px | 4500px / 140px |
-| 1440x900 | problem | 6660px / 48px | 6660px / 48px |
-| 1440x900 | solution | 6840px / 15px | 6840px / 15px |
-| 1440x900 | investment | 3600px / 56px | 3600px / 56px |
-| 1440x900 | why | 900px / 56px | 900px / 56px |
-| 1440x900 | get-started | 900px / 64px | 900px / 64px |
+No visual parity is certified by an automated agent. Screenshots are saved for
+the owner to review:
 
-`document.documentElement.scrollWidth === clientWidth` at all three widths (390, 768, 1440): no horizontal scroll.
+- static layout: `docs/clone-screenshots/static/`
+- full-motion layout: `docs/clone-screenshots/full/`
+
+## Current state
+
+- Static layout (default, reduced motion, no JS and boot failure) is normal flow:
+  auto-height sections, poster images behind content, readable grids and no
+  `position: sticky`. Content is not hidden with `aria-hidden`.
+- Full-motion layout (`html[data-motion='full']`, set only after a successful
+  boot with motion allowed) keeps the copied tall-section constants. Intro and
+  Get Started posters are cover layers that overlap the pinned content.
+- Solution cards in static mode form a non-overlapping grid (1 / 2 / 3 columns).
+  In full mode they are absolutely positioned inside the pinned 100vh box; the
+  mobile breakpoint keeps them pinned with narrower cards and a smaller x
+  amplitude. Those mobile values are **estimated** (also marked
+  `estimated: true` in `public/config/animations/solution.json`).
+- The hidden `#solution-title` no longer has a hard-coded 15px font size; it is
+  visually hidden and its size is irrelevant.
 
 ## Remaining differences (expected, later tasks)
 
-1. Live uses Three.js canvases in intro/why and a Unicorn cursor scene; clone currently shows a static poster/image. WebGL is planned for T14.
-2. Scroll-scrubbed animation is now implemented for Intro, Problem, Solution and Investment (T8/T10/T11). Why Me and Get Started DOM content is static by design (A-12/A-14); their canvas effects remain T14.
-3. Navigation active state, Lenis smooth scrolling and URL hash handling are not wired until T12.
-4. Contact form/booking widget is not present until T13.
-5. Intro heading at 768px is 79.872px vs live 80px (sub-pixel clamp difference only).
-6. Visual styling is an approximation from extracted tokens; pixel-level comparison requires a human review of `docs/screenshots/` vs `docs/clone-screenshots/`.
+1. Live uses Three.js canvases in intro/why and a Unicorn cursor scene; the clone
+   currently shows a static poster/image. WebGL is planned for T14.
+2. Why Me and Get Started DOM content is static by design (A-12/A-14); their
+   canvas effects remain T14.
+3. The contact form/booking widget is not present until T13. The "Schedule a
+   Call" target is still an open owner decision.
+4. Visual styling is an approximation from extracted tokens; pixel-level
+   comparison requires a human review of the saved screenshots.

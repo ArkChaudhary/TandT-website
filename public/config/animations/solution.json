@@ -55,6 +55,17 @@
         { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": 18 } },
         { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": 18 } }
       ],
+      "breakpoints": {
+        "mobile": {
+          "stages": [
+            { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": -10, "yVh": 122, "rotation": -12 } },
+            { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": -10, "yVh": 122, "rotation": -12 } },
+            { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
+            { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": 12 } },
+            { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": 12 } }
+          ]
+        }
+      },
       "estimated": true
     },
     {
@@ -74,6 +85,17 @@
         { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": -18 } },
         { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": -18 } }
       ],
+      "breakpoints": {
+        "mobile": {
+          "stages": [
+            { "id": "offscreen", "progress": 0, "values": { "opacity": 0, "xVw": 10, "yVh": 122, "rotation": 12 } },
+            { "id": "waiting", "progress": 0.42, "values": { "opacity": 0, "xVw": 10, "yVh": 122, "rotation": 12 } },
+            { "id": "centre", "progress": 0.68, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
+            { "id": "leaving", "progress": 0.93, "values": { "opacity": 1, "xVw": 0, "yVh": -122, "rotation": -12 } },
+            { "id": "gone", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -140, "rotation": -12 } }
+          ]
+        }
+      },
       "estimated": true
     }
   ]

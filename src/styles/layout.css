@@ -113,6 +113,12 @@ html[data-motion='full'] .section {
   padding: 0;
 }
 
+/* Intro is a single block stacking context so the sticky poster and sticky
+   content occupy the same full-width layer (not two flex siblings). */
+html[data-motion='full'] .section-intro {
+  display: block;
+}
+
 html[data-motion='full'] .section-intro { height: 500vh; }
 html[data-motion='full'] .section-problem { height: 740vh; }
 html[data-motion='full'] .section-solution { height: 760vh; }
@@ -128,10 +134,20 @@ html[data-motion='full'] .why-media {
   z-index: -1;
 }
 
+/* Both layers stick at top 0 inside the same tall section. A negative bottom
+   margin lets the content overlap the poster, so the image fills the viewport
+   for the entire pin without relying on z-index: -1. */
 html[data-motion='full'] .intro-media {
   position: sticky;
   inset: 0 0 auto 0;
+  z-index: 0;
+  width: 100%;
   height: 100vh;
+  margin-bottom: -100vh;
+}
+
+html[data-motion='full'] .intro-inner {
+  z-index: 1;
 }
 
 html[data-motion='full'] .intro-media img,

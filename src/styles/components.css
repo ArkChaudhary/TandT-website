@@ -177,11 +177,6 @@ h2 {
   font-size: var(--text-display);
 }
 
-#solution-title {
-  font-size: 15px;
-  text-transform: none;
-}
-
 .intro-inner h1 span,
 .investment-inner h2 em,
 .get-started-inner h2 em {
