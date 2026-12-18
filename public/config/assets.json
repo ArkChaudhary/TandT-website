@@ -2,34 +2,173 @@
   "version": 1,
   "timeoutMs": 6000,
   "assets": [
-    { "path": "/assets/fonts/untitled-sans-regular.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/untitled-sans-italic.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/untitled-sans-medium.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/untitled-sans-bold.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/tronica-mono-regular.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/at-hauss-mono-regular.woff2", "type": "font", "required": true },
-    { "path": "/assets/fonts/at-hauss-mono-medium.woff2", "type": "font", "required": true },
-    { "path": "/assets/icons/traffic.png", "type": "image", "required": true },
-    { "path": "/assets/icons/product-page.png", "type": "image", "required": true },
-    { "path": "/assets/icons/checkout-friction.png", "type": "image", "required": true },
-    { "path": "/assets/icons/stores.png", "type": "image", "required": true },
-    { "path": "/assets/icons/mobile-ux.png", "type": "image", "required": true },
-    { "path": "/assets/images/hero-poster.webp", "type": "image", "required": true, "label": "Intro poster" },
-    { "path": "/assets/images/ecommerce-uj.png", "type": "image", "required": true, "label": "Why me image" },
-    { "path": "/assets/images/urbanjungle.png", "type": "image", "required": true },
-    { "path": "/assets/images/halfords.png", "type": "image", "required": true },
-    { "path": "/assets/images/missguided.png", "type": "image", "required": true },
-    { "path": "/assets/images/cooplands.png", "type": "image", "required": true },
-    { "path": "/assets/images/maria-akerberg.png", "type": "image", "required": true },
-    { "path": "/assets/images/pyb.png", "type": "image", "required": true },
-    { "path": "/assets/images/ecommerce-gamermerch.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-mariaakerberg-home.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-mariaakerberg.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-mos.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-photoscoper.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-pyb.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-retreats.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-studio713.png", "type": "image", "required": false },
-    { "path": "/assets/images/ecommerce-uj-cart.png", "type": "image", "required": false }
+    {
+      "path": "/assets/fonts/untitled-sans-regular.woff2",
+      "type": "font",
+      "required": true,
+      "family": "untitledSans",
+      "weight": "400",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/fonts/untitled-sans-italic.woff2",
+      "type": "font",
+      "required": true,
+      "family": "untitledSans",
+      "weight": "400",
+      "style": "italic"
+    },
+    {
+      "path": "/assets/fonts/untitled-sans-medium.woff2",
+      "type": "font",
+      "required": true,
+      "family": "untitledSans",
+      "weight": "500",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/fonts/untitled-sans-bold.woff2",
+      "type": "font",
+      "required": true,
+      "family": "untitledSans",
+      "weight": "600",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/fonts/tronica-mono-regular.woff2",
+      "type": "font",
+      "required": true,
+      "family": "tronicaMono",
+      "weight": "400",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/fonts/at-hauss-mono-regular.woff2",
+      "type": "font",
+      "required": true,
+      "family": "atHaussMono",
+      "weight": "400",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/fonts/at-hauss-mono-medium.woff2",
+      "type": "font",
+      "required": true,
+      "family": "atHaussMono",
+      "weight": "500",
+      "style": "normal"
+    },
+    {
+      "path": "/assets/icons/traffic.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/icons/product-page.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/icons/checkout-friction.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/icons/stores.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/icons/mobile-ux.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/hero-poster.webp",
+      "type": "image",
+      "required": true,
+      "label": "Intro poster"
+    },
+    {
+      "path": "/assets/images/ecommerce-uj.png",
+      "type": "image",
+      "required": true,
+      "label": "Why me image"
+    },
+    {
+      "path": "/assets/images/urbanjungle.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/halfords.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/missguided.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/cooplands.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/maria-akerberg.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/pyb.png",
+      "type": "image",
+      "required": true
+    },
+    {
+      "path": "/assets/images/ecommerce-gamermerch.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-mariaakerberg-home.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-mariaakerberg.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-mos.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-photoscoper.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-pyb.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-retreats.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-studio713.png",
+      "type": "image",
+      "required": false
+    },
+    {
+      "path": "/assets/images/ecommerce-uj-cart.png",
+      "type": "image",
+      "required": false
+    }
   ]
 }

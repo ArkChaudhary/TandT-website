@@ -18,7 +18,10 @@
           "path": { "type": "string", "minLength": 1 },
           "type": { "enum": ["image", "font", "data"] },
           "required": { "type": "boolean" },
-          "label": { "type": "string" }
+          "label": { "type": "string" },
+          "family": { "type": "string", "minLength": 1 },
+          "weight": { "type": ["string", "number"] },
+          "style": { "type": "string" }
         }
       }
     }

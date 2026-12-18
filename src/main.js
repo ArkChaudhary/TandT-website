@@ -3,7 +3,7 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/responsive.css';
 import { loadAnimationConfigs } from './core/config-loader.js';
-import { loadAssets } from './core/asset-loader.js';
+import { loadAssets, loadOptionalAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
 import { Loader } from './controllers/loader.js';
 import { initScroll } from './controllers/scroll.js';
@@ -25,6 +25,7 @@ const state = {
   configErrors: [],
   assets: null,
   lenis: null,
+  navigation: null,
   debug,
   reducedMotion,
 };
@@ -35,19 +36,37 @@ loader.start();
 loader.update({ loaded: 0, failed: 0, total: 0 });
 
 (async () => {
-  const [configResult, assetResult] = await Promise.all([
-    loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
-    loadAssets('/config/assets.json', (progress) => loader.update(progress)),
-  ]);
+  try {
+    const [configResult, assetResult] = await Promise.all([
+      loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
+      loadAssets('/config/assets.json', (progress) => loader.update(progress)).catch((error) => ({
+        total: 0,
+        loaded: 0,
+        failed: 0,
+        missing: [],
+        errors: [error?.message || String(error)],
+        timedOut: false,
+        done: true,
+        optional: [],
+      })),
+    ]);
 
-  state.configErrors = configResult.errors;
-  state.assets = assetResult;
-  state.engine.configs = configResult.configs;
-  configResult.errors.forEach((message) => console.error('[config]', message));
+    state.configErrors = configResult.errors || [];
+    state.assets = assetResult;
+    state.engine.configs = configResult.configs || [];
+    state.configErrors.forEach((message) => console.error('[config]', message));
 
-  // Init scroll before animations so ScrollTrigger uses Lenis' scroll position.
-  state.lenis = initScroll({ reducedMotion });
-  state.engine.init();
-  state.navigation = initNavigation(state.lenis);
-  loader.finish(assetResult);
+    // Init scroll before animations so ScrollTrigger uses Lenis' scroll position.
+    state.lenis = initScroll({ reducedMotion });
+    state.engine.init();
+    state.navigation = initNavigation(state.lenis);
+  } catch (error) {
+    console.error('[boot]', error);
+  } finally {
+    loader.finish(state.assets);
+  }
+
+  // Optional assets do not gate the loader or block boot.
+  loadOptionalAssets(state.assets?.optional);
 })();
+
