@@ -68,6 +68,11 @@ test.describe('navigation', () => {
 
   test('Ctrl+click on a nav link is not intercepted', async ({ page }) => {
     await gotoFull(page);
+    // The initial IntersectionObserver callback can replace the empty hash
+    // with the active section a frame after the loader settles. Wait for that
+    // initial state before taking the baseline, otherwise the assertion races
+    // against normal navigation initialisation.
+    await page.waitForFunction(() => location.hash !== '');
     const beforeHash = await page.evaluate(() => location.hash);
 
     const result = await page.evaluate(() => {
