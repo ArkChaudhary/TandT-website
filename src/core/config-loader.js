@@ -73,6 +73,41 @@ export async function loadAnimationConfigs(manifestPath = '/config/manifest.json
   return { configs, errors, warnings, manifest };
 }
 
+/**
+ * Load the on-demand Three.js scene configs. Each file is validated against
+ * the scene schema; invalid files are reported with file path and field but do
+ * not stop the other scenes from loading.
+ */
+export async function loadSceneConfigs(manifestPath = '/config/scenes/manifest.json') {
+  const manifest = await loadJson(manifestPath);
+  const validate = ajv.compile(await loadJson(manifest.schema));
+  const configs = [];
+  const errors = [];
+  const warnings = [];
+  const seenNames = new Map();
+
+  for (const path of manifest.scenes || []) {
+    try {
+      const data = await loadJson(path);
+      if (!validate(data)) {
+        errors.push(...formatValidationErrors(validate.errors, path));
+        continue;
+      }
+      const name = data.name;
+      if (seenNames.has(name)) {
+        errors.push(`${path} /name: duplicate scene name "${name}" (first seen in ${seenNames.get(name)})`);
+      } else {
+        seenNames.set(name, path);
+      }
+      configs.push({ path, config: data });
+    } catch (error) {
+      errors.push(error.message);
+    }
+  }
+
+  return { configs, errors, warnings, manifest };
+}
+
 export const DEFAULT_SITE_CONFIG = {
   version: 1,
   form: {

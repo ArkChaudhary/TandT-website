@@ -20,7 +20,7 @@
 
 | ID | Section | Selector | Trigger | From | To | Duration | Easing | Stagger | Mobile difference | Confidence |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A-01 | Intro | `#intro canvas` (Three.js) | load / scroll `top top -> bottom bottom` | hero scene visible, text opacity 1, scale 1 | text opacity `max(0,1-progress/0.35)`, scale `max(0.5,1-progress/0.4*0.5)`; scene progress = scroll progress | 0 (scrub) | linear progress | none | Same behaviour; canvas DPR capped `[1,2]` | from code |
+| A-01 | Intro | `#intro canvas` (Three.js) | load / scroll `top top -> bottom bottom` | hero scene visible, text opacity 1, scale 1 | text opacity `max(0,1-progress/0.35)`, scale `max(0.5,1-progress/0.4*0.5)`; scene progress = scroll progress | 0 (scrub) | linear progress | none | Same behaviour; canvas DPR capped `[1,2]` | camera/fog/helix from code; mesh/material rendering estimated |
 | A-02 | Intro | nav indicator | active section change | current `y` | new `y` | 0.55 s | `power3.out` | none | same | from code |
 | A-03 | Intro | nav link click | interaction | current scroll | target section, offset +2 | 1.2 s (Lenis) | Lenis default | none | same | from code |
 | A-04 | Problem | `h2 span` / `p span` (SplitText words) | scroll `top top -> bottom bottom`, scrub, `trigger.window [0,0.28]` | word opacity 0 | opacity ramped over first 28% of progress; per-word window `0.28/n`, ramp `0.62*window` | 0 (scrub) | cubic out `1-(1-x)^3` | `0.28/n` progress per word | same | from code |
@@ -70,6 +70,7 @@ Notes on the clone implementation:
 - After the V1 fix, the clone uses the quoted `xPercent:-50,yPercent:-50` offsets with CSS `top:50%;left:50%`; the `x`, `y`, `rotation` and `autoAlpha` maths is unchanged. The opaque near-black body behind `.solution-inner { overflow:hidden }` made clipped outgoing cards look like black margins, so the clone also hides cards whose rotated box is not fully inside the pinned viewport. That viewport cull is **estimated** (`orbit.viewportCull:true`, `"estimated":true`) and is not a reference value.
 - With 18 split words the exact `0.28/n` word window makes p=0.14 the boundary where word 9 starts (opacity 0). The saved test checks the partial-ramp condition at p=0.144 and documents this instead of silently changing the formula.
 - A-06's clip-path and final fade are not in the exact quotes; the 0.86-1.0 opacity fade is marked `estimated: true` on that stage.
+- T14a (hero): `camera.position/fov`, fog `near/far`, `groupRotation` and all `helix` constants except `cardCount` are from the trusted `.backup` scene setup. The card count, box geometry, materials, lights and aspect scaling are implementation choices, so `params.estimated` and the scene root `estimated` are `true`. The canvas is JS-added in full mode only; static mode and WebGL/context-loss fallback keep the poster.
 
 ## Decisions recorded
 

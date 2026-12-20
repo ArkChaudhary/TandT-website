@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Three.js scene configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "name",
+    "container",
+    "section",
+    "scrollStart",
+    "scrollEnd",
+    "renderer",
+    "camera",
+    "intersection",
+    "tokens",
+    "params"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "enum": ["hero", "why-me", "get-started"] },
+    "container": { "type": "string", "minLength": 1 },
+    "section": { "type": "string", "minLength": 1 },
+    "scrollStart": { "type": "string", "minLength": 1 },
+    "scrollEnd": { "type": "string", "minLength": 1 },
+    "estimated": { "type": "boolean" },
+    "fog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "near", "far"],
+      "properties": {
+        "token": { "type": "string", "minLength": 1 },
+        "near": { "type": "number", "minimum": 0 },
+        "far": { "type": "number", "minimum": 0 }
+      }
+    },
+    "renderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dpr"],
+      "properties": {
+        "antialias": { "type": "boolean" },
+        "alpha": { "type": "boolean" },
+        "powerPreference": { "type": "string" },
+        "dpr": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0.5 }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "fov", "lookAt"],
+      "properties": {
+        "position": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        },
+        "fov": { "type": "number", "minimum": 1, "maximum": 170 },
+        "lookAt": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        }
+      }
+    },
+    "intersection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootMargin", "threshold"],
+      "properties": {
+        "rootMargin": { "type": "string" },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "images": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["estimated"],
+      "properties": {
+        "estimated": { "type": "boolean" }
+      }
+    }
+  }
+}

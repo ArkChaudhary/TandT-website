@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "hero",
+  "container": "#intro .intro-media",
+  "section": "#intro",
+  "scrollStart": "top top",
+  "scrollEnd": "bottom bottom",
+  "renderer": {
+    "antialias": true,
+    "alpha": true,
+    "powerPreference": "high-performance",
+    "dpr": [1, 2]
+  },
+  "camera": {
+    "position": [0, -1.1, 8.2],
+    "fov": 38,
+    "lookAt": [0, 0.35, 0]
+  },
+  "fog": {
+    "token": "fog",
+    "near": 6,
+    "far": 13
+  },
+  "intersection": {
+    "rootMargin": "0px",
+    "threshold": 0
+  },
+  "tokens": {
+    "fog": "--color-bg-solid",
+    "card": "--color-accent",
+    "cardAlt": "--color-text-soft",
+    "light": "--color-text"
+  },
+  "params": {
+    "groupRotation": [0.12, 0.2, 0.04],
+    "helix": {
+      "radius": 1.55,
+      "turns": 2.35,
+      "totalHeight": 7.4,
+      "yStart": -8.2,
+      "yEnd": 13.2,
+      "spin": 11.9380520837,
+      "cardHeight": 1.38,
+      "curveRadius": 2.35,
+      "bank": 1,
+      "gap": 0.32,
+      "minAspect": 0.85,
+      "maxAspect": 1.7,
+      "cardCount": 12
+    },
+    "lights": {
+      "ambient": 0.62,
+      "directional": 1.05
+    },
+    "estimated": true
+  },
+  "estimated": true
+}

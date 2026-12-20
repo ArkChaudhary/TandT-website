@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "schema": "/config/schema/scene.schema.json",
+  "scenes": [
+    "/config/scenes/hero.json"
+  ]
+}

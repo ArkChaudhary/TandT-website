@@ -1,11 +1,12 @@
 // Styles are linked from index.html so they also apply with JavaScript disabled.
-import { loadAnimationConfigs, loadSiteConfig } from './core/config-loader.js';
+import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig } from './core/config-loader.js';
 import { loadAssets, loadOptionalAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';
 import { initContactForm } from './components/contact-form.js';
 import { Loader } from './controllers/loader.js';
 import { initScroll } from './controllers/scroll.js';
 import { initNavigation } from './controllers/navigation.js';
+import { initScenes } from './core/scene-controller.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const params = new URLSearchParams(location.search);
@@ -31,6 +32,8 @@ const state = {
   assets: null,
   siteConfig: null,
   contactForm: null,
+  scenes: {},
+  sceneController: null,
   lenis: null,
   navigation: null,
   scroll: null,
@@ -60,8 +63,9 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
 
 (async () => {
   try {
-    const [configResult, siteResult, assetResult] = await Promise.all([
+    const [configResult, sceneResult, siteResult, assetResult] = await Promise.all([
       loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
+      loadSceneConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
       loadSiteConfig().catch((error) => ({ config: null, errors: [error.message] })),
       loadAssets('/config/assets.json', (progress) => loader.update(progress)).catch((error) => ({
         total: 0,
@@ -75,8 +79,12 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
       })),
     ]);
 
-    state.configErrors.push(...(configResult.errors || []), ...(siteResult.errors || []));
-    state.configWarnings.push(...(configResult.warnings || []));
+    state.configErrors.push(
+      ...(configResult.errors || []),
+      ...(sceneResult.errors || []),
+      ...(siteResult.errors || [])
+    );
+    state.configWarnings.push(...(configResult.warnings || []), ...(sceneResult.warnings || []));
     state.siteConfig = siteResult.config;
     state.assets = assetResult;
     state.engine.configs = configResult.configs || [];
@@ -96,6 +104,19 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
       state.lenis?.resize?.();
     }
     state.engine.init();
+    state.sceneController = initScenes({
+      configs: sceneResult.configs || [],
+      reducedMotion,
+      onError: (message) => {
+        state.configErrors.push(message);
+        console.error('[config]', message);
+      },
+      onWarning: (message) => {
+        state.configWarnings.push(message);
+        console.warn('[config]', message);
+      },
+    });
+    state.scenes = state.sceneController.scenes;
     ScrollTrigger.refresh();
     state.navigation = initNavigation(state.lenis, { reducedMotion });
     state.contactForm = initContactForm({ config: state.siteConfig, lenis: state.lenis });

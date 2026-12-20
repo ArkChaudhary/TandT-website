@@ -192,6 +192,28 @@ h2 {
   line-height: var(--leading-body);
 }
 
+/* JS-added Three.js canvases. The poster/background underneath stays visible
+   until a renderer is ready and after any context loss. */
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scene-canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+#why-me .why-media.is-scene-ready > img,
+#why-me .why-media.is-scene-ready .why-logos {
+  opacity: 0;
+}
+
 .section-problem h2 {
   font-size: var(--text-problem);
 }
