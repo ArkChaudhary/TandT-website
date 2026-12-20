@@ -179,7 +179,7 @@ Visual parity cannot be certified by an agent that cannot view images. Such item
 | P3 Asset loader | Built; defects D-01 to D-03 open (blocker) |
 | P4 Section animations | Built for Intro, Problem, Solution, Investment; D-08 to D-11 open. Why Me and Get Started have no animation by design (A-12, A-14) |
 | P5 Lenis and navigation | Built (T12); defects D-14 to D-17 open |
-| P6 3D and cursor | Hero Three.js scene added on demand with fallback (T14a); Why Me/Get Started scenes and cursor pending |
+| P6 3D and cursor | Hero and Why Me Three.js scenes added on demand with fallback (T14a/T14b); Get Started scene and cursor pending |
 | P7 Form and added features | Not started |
 | P8 QA and optimisation | Not started |
 

@@ -2,6 +2,7 @@
   "version": 1,
   "schema": "/config/schema/scene.schema.json",
   "scenes": [
-    "/config/scenes/hero.json"
+    "/config/scenes/hero.json",
+    "/config/scenes/why-me.json"
   ]
 }

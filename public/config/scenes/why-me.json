@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "why-me",
+  "container": "#why-me .why-media",
+  "section": "#why-me",
+  "scrollStart": "top bottom",
+  "scrollEnd": "bottom top",
+  "renderer": {
+    "antialias": true,
+    "alpha": true,
+    "powerPreference": "high-performance",
+    "dpr": [1, 2]
+  },
+  "camera": {
+    "position": [0, 2.2, 8.5],
+    "fov": 42,
+    "lookAt": [0, 0, 0]
+  },
+  "intersection": {
+    "rootMargin": "40% 0px",
+    "threshold": 0
+  },
+  "tokens": {
+    "fog": "--color-bg-solid",
+    "card": "--color-accent",
+    "cardAlt": "--color-text-soft",
+    "light": "--color-text"
+  },
+  "images": [
+    "/assets/images/urbanjungle.png",
+    "/assets/images/halfords.png",
+    "/assets/images/missguided.png",
+    "/assets/images/cooplands.png",
+    "/assets/images/maria-akerberg.png",
+    "/assets/images/pyb.png"
+  ],
+  "params": {
+    "radiusX": 2.2,
+    "radiusZ": 2,
+    "tiltX": 16,
+    "tiltXEnd": -22,
+    "tiltZ": 28,
+    "tiltZEnd": -6,
+    "cx": 0.12,
+    "cy": 0.06,
+    "speed": 0.16,
+    "scrollTurns": 0.85,
+    "bank": 1,
+    "curveRadius": 1.6,
+    "plane": [3.2, 2.7],
+    "imageCount": 12,
+    "vignetteSize": 512,
+    "estimated": true
+  },
+  "estimated": true
+}

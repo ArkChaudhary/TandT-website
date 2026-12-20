@@ -5,7 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // full motion is active.
 const LOADERS = {
   hero: () => import('../scenes/hero.js'),
-  // T14b/T14c add their dynamic loaders when those scene modules land.
+  'why-me': () => import('../scenes/why-me.js'),
+  // T14c adds its dynamic loader when that scene module lands.
 };
 
 function readTokens(mapping = {}) {
@@ -148,6 +149,12 @@ export function initScenes({
       };
       scenes[name] = record;
       records.push(record);
+      Object.defineProperty(record, 'texturesLoaded', {
+        get: () => record.impl?.texturesLoaded ?? 0,
+      });
+      Object.defineProperty(record, 'rotation', {
+        get: () => record.impl?.rotation ?? null,
+      });
 
       const observer = new IntersectionObserver(
         (entries) => {
