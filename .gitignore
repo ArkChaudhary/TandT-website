@@ -3,5 +3,8 @@ dist/
 test-results/
 .playwright/
 
+# Generated screenshots are local review artefacts; docs/screenshots/ stays tracked.
+docs/clone-screenshots/
+
 # S1 refactor baseline snapshots (temporary)
 tests/refactor-baseline.spec.js-snapshots/

@@ -4,7 +4,7 @@ You are taking over a half-built project. You have no memory of earlier work. Th
 
 ## 1. The project in one paragraph
 
-An independent, configuration-driven rebuild of the Grilled Pixels ecommerce showcase website (six sections: Intro, The Problem, The Solution, Investment, Why Me, Get Started). It lives in `D:\site\Clone`. The original site (Next.js) is reference only and sits in `D:\site` (read-only). The rebuild is vanilla HTML/CSS/JS built with Vite, with GSAP (ScrollTrigger, SplitText), Lenis smooth scroll, Three.js (not used yet), Ajv config validation, and Playwright. Animation behaviour is described in JSON (`public/config/animations/*.json`) and executed by one engine (`src/core/animation-engine.js`).
+An independent, configuration-driven rebuild of the Grilled Pixels ecommerce showcase website (six sections: Intro, The Problem, The Solution, Investment, Why Me, Get Started). It lives in `D:\site\Clone`. The original site (Next.js) is reference only and sits in `D:\site` (read-only). The rebuild is vanilla HTML/CSS/JS built with Vite, with GSAP (ScrollTrigger, SplitText), Lenis smooth scroll, lazy Three.js scenes, Ajv config validation, and Playwright. Animation behaviour is described in JSON (`public/config/animations/*.json`) and executed by the engine in `src/core/animation-engine.js`, with value maths and type builders in sibling modules.
 
 ## 2. Operating rules (follow all of them)
 
@@ -34,30 +34,43 @@ Deviations from the task card: <list or "none">
 Open questions: <list or "none">
 ```
 
-## 4. Current state (as of commit 2feb2c4 on branch main)
+## 4. Current state (S1 refactor checkpoint, after commit 41bddd1)
 
-Done and committed: T1-T12 (setup, inventory, reference analysis, scaffold, tokens/assets, markup/layout, config engine, asset loader, Problem/Intro/Solution/Investment animations, Lenis and navigation). Not started: contact form, Three.js scenes, cursor effect, extra features, production work.
+Done and committed: T1-T12, review corrections R0-R5, T13 contact form, T14a-T14c Three.js scenes, V1 visual fixes, TASK 1/TASK 2 reports, and S1 steps 1-5. S1 step 6 consolidates this handover, updates its file map and moves generated screenshots out of git. Not started: S1 final report, the H1 hero rebuild, T15 and later tasks.
 
-An independent code review after T12 found the defects listed in `docs/PRD.md` section 14 (D-01 to D-24). Earlier "CHECK passed" statements in `docs/progress.md` were ad-hoc and missed those. Do not trust them. Fix the defects (tasks R0-R5) before building anything new.
+An independent code review after T12 found defects D-01 to D-24 in `docs/PRD.md` section 14. Earlier "CHECK passed" statements in `docs/progress.md` were ad-hoc; only saved Playwright results in the progress table are current evidence. R0-R5 addressed those defects, and the later committed tasks record their own saved results.
 
 ### File map
 
 ```
-index.html                         six sections, data-anim hooks, nav, header
-src/main.js                        boot: motion preference, Loader, load configs + assets, Lenis, engine.init, navigation
-src/core/config-loader.js          loadJson, loadAnimationConfigs (manifest -> configs, Ajv validation)
-src/core/asset-loader.js           loadAssets (manifest of fonts/images, timeout 6000 ms, never rejects - SEE D-01)
-src/core/animation-engine.js       AnimationEngine: fromTo, textReveal, sequence, stages; matchMedia breakpoints
-src/controllers/loader.js          JS-created full-screen loader
+index.html                         six sections, data-anim hooks, nav, header, section comments
+src/main.js                        boot: motion preference, loader, configs/assets, Lenis, engine, scenes, navigation
+src/core/animation-engine.js       AnimationEngine: triggers, create/replay/destroy, matchMedia breakpoints
+src/core/animation-values.js       breakpoint, easing, interpolation and viewport-value helpers
+src/core/animation-types.js        fromTo, stages, textReveal, orbit and sequence builders
+src/core/config-loader.js          loadJson, animation/site/scene configs, Ajv validation
+src/core/asset-loader.js           loadAssets (never rejects; required/optional split)
+src/core/scene-controller.js       lazy scene imports, one RAF, pause/resize/fallback, __clone.scenes
+src/core/three-utils.js            shared Three.js helpers (clamp, lerp, colours, tokens, disposal)
+src/controllers/loader.js          adopts the #loader markup in index.html and removes it when done
 src/controllers/scroll.js          Lenis synced to GSAP ticker
 src/controllers/navigation.js      active state (IntersectionObserver), click/hash handling
-src/styles/                        tokens.css base.css layout.css components.css responsive.css
+src/components/contact-form.js     native dialog, mock submission, validation and honeypot
+src/styles/                        tokens.css, base.css, layout.css, header.css, dialog.css
+src/sections/<name>/<name>.css     section CSS plus its responsive rules
+src/sections/intro/hero-scene.js   lazy hero scene
+src/sections/why-me/why-me-scene.js lazy Why Me scene
+src/sections/get-started/          get-started-scene.js plus heat-field.js simulation
 public/config/manifest.json        lists schema + 6 animation files
+public/config/scenes/manifest.json lists scene configs
 public/config/assets.json          29 assets (some optional and unused)
-public/config/animations/*.json    intro, problem, solution, investment, why-me (empty), get-started (empty)
-public/config/schema/*.json        animation.schema.json, assets.schema.json
+public/config/animations/*.json    intro, problem, solution, investment, why-me, get-started
+public/config/scenes/*.json        hero, why-me, get-started scene parameters
+public/config/site.json            contact endpoint mode (mock by default)
+public/config/schema/*.json        animation, assets, site and scene schemas
 public/assets/{fonts,icons,images} downloaded/copied assets
 docs/                              PRD.md, asset-inventory.md, animation-map.md, decisions.md, layout-diff.md, progress.md, screenshots/, clone-screenshots/
+tests/refactor-baseline.spec.js    visual safety net for S1 (snapshots ignored)
 ```
 
 ### How things work (so you do not have to rediscover it)
@@ -67,8 +80,8 @@ docs/                              PRD.md, asset-inventory.md, animation-map.md,
 - `stages` animations are keyframes: `[{progress, values}]` applied per target, with a per-target stagger offset (`stagger * index`, capped at 0.8, remaining range rescaled).
 - `xVw`/`yVh` in JSON values mean viewport-width/height percentages; the engine converts them to `x`/`y` pixels.
 - Breakpoint overrides live in each animation's `breakpoints.{mobile,tablet,desktop}`.
-- `window.__clone` exposes `{engine, configErrors, assets, lenis, navigation, debug, reducedMotion}` for tests.
-- URL flags: `?motion=1` forces motion ON, `?motion=0` forces it OFF, `?debug=1` shows ScrollTrigger markers. The owner's OS reports `prefers-reduced-motion: reduce`, so WITHOUT `?motion=1` their browser shows the no-animation path. That path is currently broken (D-04, D-05). Playwright's default is no-preference, so tests see animations without the flag, but pass `?motion=1` explicitly in tests anyway.
+- `window.__clone` exposes `{engine, configErrors, configWarnings, assets, lenis, navigation, scenes, debug, reducedMotion}` for tests.
+- URL flags: `?motion=1` forces motion ON, `?motion=0` forces it OFF, `?debug=1` shows ScrollTrigger markers. The owner's OS reports `prefers-reduced-motion: reduce`, so WITHOUT `?motion=1` their browser shows the static path. R3 implemented and tested that path. Playwright's default is no-preference, but tests pass `?motion=1` explicitly for deterministic full-motion checks.
 - The original animation maths is documented in `docs/animation-map.md` (rows A-01 to A-16). The only trustworthy original source is `D:\site\_next\static\chunks\1c6f03684e000bfd.js.backup`. Search it for `data-roll-line`, `data-orbit-card`, `SplitText`, `ScrollTrigger`. Do not use the un-suffixed `1c6f...js` or `.broken-attempt`.
 
 ### Decisions already made (do not reopen)
@@ -211,60 +224,3 @@ Do not continue to T13 until the owner has reviewed the screenshots from R3 and 
 - T16: debug panel, motion toggle, progress bar, adaptive 3D quality, verify config hot-reload (D-23).
 - T17: production work (D-20, D-21, SEO, CI, performance budget).
 - T18: final QA.
-
-## 5. Consolidated report (TASK 1, TASK 2, T14a, T14b, T14c)
-
-### TASK 1 - V1 visual fixes
-
-Task: TASK 1 (V1: problem heading clipping and solution card placement)
-Commit: `46e0e4f8111e37a9fc22e4fe5a499a4f1964bf55`
-Files changed: `docs/animation-map.md`, `docs/progress.md`, `public/config/animations/solution.json`, `public/config/schema/animation.schema.json`, `src/core/animation-engine.js`, `src/styles/{tokens,layout,components,responsive}.css`, `tests/animation-values.spec.js`, `tests/full-geometry.spec.js`, and regenerated `docs/clone-screenshots/full/` PNGs.
-Tests added/changed: `tests/full-geometry.spec.js`: `V1 full-mode geometry > problem heading lines stay below the header and above the viewport bottom at all six viewports`; `V1 full-mode geometry > solution cards stay inside the viewport and are not clipped at all six viewports`; `V1 full-mode geometry > refresh V1 screenshots at the requested viewports and progress samples`. `tests/animation-values.spec.js` was updated for the restored `xPercent/yPercent:-50` orbit centre.
-Commands run + result: `npm.cmd test` -> `14 skipped`, `184 passed (2.6m)`. `npm.cmd run build` -> `dist/index.html 11.32 kB`, CSS `16.81 kB`, JS `286.21 kB / gzip 97.25 kB`, `built in 676ms`. Revert proof: removing the safe centre/top padding made `problem heading lines stay below the header and above the viewport bottom at all six viewports` fail with `1 failed`; `git restore src/styles/layout.css` restored `1 passed`.
-Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/full/problem-p{005,02,05}-{1366x650,1440x900,390x844}.png` and `docs/clone-screenshots/full/solution-p{03..09}-{1366x650,1440x900,390x844}.png`.
-Deviations from the task card: the viewport cull that hides clipped outgoing cards is explicitly estimated in JSON/docs; no visual-equality claim was made.
-Open questions: none beyond PRD section 15.
-
-### TASK 2 - skipped-test audit
-
-Task: TASK 2 (skipped-test audit)
-Commit: `d88711b30da15ae56da46780238bb5ef908e48ef`
-Files changed: `docs/progress.md` only (a complete table of all 14 skips with reasons and saved targeted results).
-Tests added/changed: no test code changed. Audited `tests/animation-values.spec.js` (six `desktop geometry check` skips per mobile/tablet = 12 skips) and `tests/full-layout.spec.js` (`mobile breakpoint only` skip on tablet/desktop = 2 skips). No `test.fixme`, no unconditional `test.skip(...)`, and no hidden failure was found.
-Commands run + result: `npm.cmd test` -> `14 skipped`, `184 passed (1.4m)`; `npm.cmd test -- tests/animation-values.spec.js --project=desktop --reporter=list` -> `10 passed (15.3s)`; `npm.cmd test -- tests/full-layout.spec.js --project=mobile --reporter=list` -> `1 passed (5.6s)`; build passed in `508ms`. Revert proof: forcing mobile cards to `position:relative` made `mobile solution cards stay pinned, visible and inside the viewport` fail with all 12 positions `relative`; `git restore src/styles/responsive.css` restored `1 passed`.
-Not verified / needs owner visual review: no new screenshots; the audited viewport-only skips need no visual review.
-Deviations from the task card: none.
-Open questions: none.
-
-### T14a - Three.js hero
-
-Task: T14a (Three.js hero scene)
-Commit: `131c9a1a7079e638b191def31a32b60a6d0bd414`
-Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `public/config/scenes/{manifest,hero}.json`, `public/config/schema/scene.schema.json`, `src/core/{config-loader,scene-controller}.js`, `src/main.js`, `src/scenes/{shared,hero}.js`, `src/styles/components.css`, `tests/three-hero.spec.js`, and `docs/clone-screenshots/three/hero-p01-*.png`.
-Tests added/changed: `tests/three-hero.spec.js`: `static mode keeps the poster and never imports a scene module`; `full mode adds an aria-hidden canvas after a lazy import`; `route-patched hero config reaches the renderer`; `an invalid scene field is reported with file and field and keeps the poster`; `the frame loop pauses off screen and on document.hidden, then resumes`; `context loss and missing WebGL fall back without console errors`; `a browser without WebGL keeps the poster and skips Three.js`; `resize recomputes renderer size with DPR capped at 2`; `save hero scene screenshots for owner visual review`.
-Commands run + result: targeted desktop `9 passed (18.3s)`; full suite `211 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.06 kB`, JS `292.14 kB / gzip 99.31 kB`, lazy `hero` chunk `530.21 kB / gzip 130.77 kB`, `built in 458ms`); the initial JS chunk contains no `WebGLRenderer`. Revert proof: changing the loop to `cardCount - 1` made `route-patched hero config reaches the renderer` fail (`Expected: 6`, `Received: 5`); `git restore src/scenes/hero.js` restored `1 passed (5.5s)`.
-Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/hero-p01-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
-Deviations from the task card: camera/fog/helix constants are from the trusted backup; card count, box geometry, materials, lights and aspect scaling are implementation choices and are marked `estimated: true` in JSON and `docs/animation-map.md`.
-Open questions: none beyond PRD section 15.
-
-### T14b - Three.js Why Me
-
-Task: T14b (Three.js Why Me canvas)
-Commit: `04dce6b64712afc475eeb88eb868cdfffc2d1fba`
-Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `public/config/scenes/{manifest,why-me}.json`, `src/core/scene-controller.js`, `src/scenes/why-me.js`, `tests/three-why.spec.js`, and `docs/clone-screenshots/three/why-me-p05-*.png`.
-Tests added/changed: `tests/three-why.spec.js`: `full mode builds the 3D image column instead of the static logo strip`; `route-patched Why Me config changes the rendered card count`; `Why Me scroll progress drives the group tilt`; `save Why Me scene screenshots for owner visual review`.
-Commands run + result: targeted desktop `4 passed (12.1s)`; full suite `223 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.06 kB`, JS `292.54 kB / gzip 99.51 kB`, lazy `hero` `1.64 kB` and `why-me` `2.13 kB` chunks sharing a `540.82 kB / gzip 133.12 kB` Three.js chunk, `built in 496ms`). Revert proof: changing the loop to `imageCount - 1` made `route-patched Why Me config changes the rendered card count` fail (`Expected: 6`, `Received: 5`); `git restore src/scenes/why-me.js` restored `1 passed (5.5s)`.
-Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/why-me-p05-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
-Deviations from the task card: the original `/logos/...` were unavailable, so the 12 planes reuse the six local logo assets already in `assets.json`; plane materials and the 512px radial vignette are implementation choices and are marked estimated. No optional `ecommerce-*.png` is fetched at boot.
-Open questions: asset/copy/logo rights remain a PRD section 15 decision.
-
-### T14c - Three.js Get Started heat scene
-
-Task: T14c (Three.js Get Started heat canvas)
-Commit: HEAD (`T14c get-started`; the exact hash is reported in the handover message after this commit)
-Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `docs/handover.md`, `public/config/scenes/{manifest,get-started}.json`, `public/config/schema/scene.schema.json`, `src/core/scene-controller.js`, `src/scenes/{shared,get-started}.js`, `src/styles/tokens.css`, `tests/three-get-started.spec.js`, and `docs/clone-screenshots/three/get-started-p00-*.png`.
-Tests added/changed: `tests/three-get-started.spec.js`: `static mode keeps the background and never imports a scene module`; `full mode adds an aria-hidden heat canvas after a lazy import`; `route-patched heat config changes the simulation grid`; `an invalid heat field is reported with file and field and keeps the background`; `pointer movement steers the heat field with a 16-point tail`; `CTA pointerenter and pointerleave drive calm mode`; `offscreen pause stops frames and detaches the pointer listener`; `a browser without WebGL keeps the static background and skips Three.js`; `save Get Started scene screenshots for owner visual review`.
-Commands run + result: targeted desktop `9 passed (33.7s)`; corrected all-project route recheck `3 passed (12.9s)`; isolated tablet loader recheck `1 passed (11.7s)`; corrected full suite `250 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.25 kB`, JS `292.89 kB / gzip 99.65 kB`, lazy `hero` `1.64 kB`, `why-me` `2.13 kB`, `get-started` `6.25 kB`, shared Three.js `541.03 kB / gzip 133.22 kB`, `built in 501ms`); the initial JS chunk contains no `WebGLRenderer`. Revert proof is recorded in the handover message after commit.
-Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/get-started-p00-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
-Deviations from the task card: orthographic camera values and the shared DPR cap `[1,2]` are estimated (the reference canvas used DPR 1); palette floats live only in `tokens.css`. The first full run caught a mobile-only grid patch error in the new test and one load-related tablet loader timeout; both were rechecked and the corrected full suite passed.
-Open questions: exact cursor visual match and PRD section 15 decisions remain open; T15 was not started.
