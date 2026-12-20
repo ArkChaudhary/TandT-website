@@ -2,3 +2,6 @@
 dist/
 test-results/
 .playwright/
+
+# S1 refactor baseline snapshots (temporary)
+tests/refactor-baseline.spec.js-snapshots/
