@@ -1,0 +1,72 @@
+/* Why Me section: static logo strip and its lazy 3D column. */
+
+.why-media {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  width: 100%;
+  height: 28svh;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
+}
+
+.why-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.section-why {
+  background: var(--color-hero-veil-strong);
+}
+
+html[data-motion='full'] .why-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+html[data-motion='full'] .why-media > img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+#why-me .why-media.is-scene-ready > img,
+#why-me .why-media.is-scene-ready .why-logos {
+  opacity: 0;
+}
+
+.why-inner h2 {
+  font-size: var(--text-why);
+}
+
+.why-inner h2 > span {
+  display: block;
+}
+
+.why-logos {
+  position: absolute;
+  inset: auto var(--space-6) var(--space-6) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.why-logos img {
+  width: auto;
+  height: 2.4rem;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .why-media > img {
+    opacity: 0.22;
+  }
+}

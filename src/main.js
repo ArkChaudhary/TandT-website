@@ -1,4 +1,8 @@
 // Styles are linked from index.html so they also apply with JavaScript disabled.
+// Cascade order: base -> layout -> header -> intro -> problem -> solution ->
+// investment -> why-me -> get-started -> dialog. Section CSS lives beside its
+// section under src/sections/<name>/<name>.css; responsive rules stay with the
+// section or shared file they affect. Keep this order when adding a section.
 import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig } from './core/config-loader.js';
 import { loadAssets, loadOptionalAssets } from './core/asset-loader.js';
 import { AnimationEngine } from './core/animation-engine.js';

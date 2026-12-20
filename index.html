@@ -5,11 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="UX-driven ecommerce design that improves conversion, retention and average order value." />
   <title>Grilled Pixels — Commerce, Elevated</title>
-  <!-- Linked (not JS-imported) so the static layout also applies without JS. -->
+  <!-- Linked (not JS-imported) so the static layout also applies without JS.
+       Order reproduces the original cascade: base -> global layout -> header
+       -> six section files -> dialog. Section files also contain their own
+       responsive rules, so no separate responsive.css is needed. -->
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/layout.css" />
-  <link rel="stylesheet" href="/src/styles/components.css" />
-  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/header.css" />
+  <link rel="stylesheet" href="/src/sections/intro/intro.css" />
+  <link rel="stylesheet" href="/src/sections/problem/problem.css" />
+  <link rel="stylesheet" href="/src/sections/solution/solution.css" />
+  <link rel="stylesheet" href="/src/sections/investment/investment.css" />
+  <link rel="stylesheet" href="/src/sections/why-me/why-me.css" />
+  <link rel="stylesheet" href="/src/sections/get-started/get-started.css" />
+  <link rel="stylesheet" href="/src/styles/dialog.css" />
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">

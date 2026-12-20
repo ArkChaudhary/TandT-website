@@ -1,0 +1,103 @@
+/* The Problem section: statement, cards and their full-mode pin. */
+
+.section-problem {
+  background: var(--color-bg-solid);
+}
+
+html[data-motion='full'] .section-problem {
+  height: 740vh;
+}
+
+/* The pinned column is taller than a short viewport. Safe centring keeps its
+   first line below the fixed header instead of overflowing the top edge. */
+html[data-motion='full'] .problem-inner {
+  justify-content: center;
+  justify-content: safe center;
+  padding-top: var(--header-height);
+  padding-bottom: var(--space-4);
+}
+
+.section-problem h2 {
+  font-size: var(--text-problem);
+}
+
+.section-problem h2 span,
+.problem-aside {
+  display: block;
+}
+
+.problem-aside {
+  margin-top: var(--space-7);
+  font-size: var(--text-fluid-sm);
+}
+
+.problem-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.problem-card {
+  min-height: 24rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  background: var(--color-veil);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.problem-card h3 {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+  text-transform: uppercase;
+}
+
+.problem-card img {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .problem-cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  .problem-card {
+    min-height: 12rem;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .problem-card img {
+    width: 6rem;
+    max-height: 6rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .problem-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 720px) {
+  html[data-motion='full'] .problem-card {
+    min-height: 18rem;
+  }
+
+  html[data-motion='full'] .problem-card img {
+    max-height: 8rem;
+  }
+
+  html[data-motion='full'] .problem-aside {
+    margin-top: var(--space-4);
+  }
+}
