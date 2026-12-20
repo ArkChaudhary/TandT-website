@@ -284,6 +284,7 @@ function buildOrbitApply(values, targets) {
   const rotationSwing = orbit.rotationSwing ?? 12;
   const visibleBefore = orbit.visibleBefore ?? -0.04;
   const visibleAfter = orbit.visibleAfter ?? 1.12;
+  const viewportCull = orbit.viewportCull === true;
 
   return (progress) => {
     const master = windowProgress(progress, [start, end]);
@@ -301,8 +302,23 @@ function buildOrbitApply(values, targets) {
       const l = clamp01(local + wobble * Math.sin(2 * Math.PI * local));
       const y = mapRange(0, 1, height, -height, l);
       const rotation = sign * (rotationBase + rotationSwing * xShape) * Math.cos(local * Math.PI);
-      const autoAlpha = n > visibleBefore && n < visibleAfter ? 1 : 0;
-      gsap.set(target, { x, y, rotation, autoAlpha });
+      let autoAlpha = n > visibleBefore && n < visibleAfter ? 1 : 0;
+      if (autoAlpha && viewportCull) {
+        // Estimated: the original relies on overflow:hidden to clip cards that
+        // leave the pinned box. The clone hides those cards instead, so their
+        // computed opacity matches what the owner can actually see.
+        const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        const w = target.offsetWidth || 0;
+        const h = target.offsetHeight || 0;
+        const radians = Math.abs(rotation) * Math.PI / 180;
+        const halfW = (w * Math.cos(radians) + h * Math.sin(radians)) / 2;
+        const halfH = (w * Math.sin(radians) + h * Math.cos(radians)) / 2;
+        const cx = window.innerWidth / 2 + x;
+        const cy = window.innerHeight / 2 + y;
+        autoAlpha = cx - halfW >= -1 && cx + halfW <= window.innerWidth + 1
+          && cy - halfH >= headerBottom - 1 && cy + halfH <= window.innerHeight + 1 ? 1 : 0;
+      }
+      gsap.set(target, { xPercent: -50, yPercent: -50, x, y, rotation, autoAlpha });
     });
   };
 }

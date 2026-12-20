@@ -315,21 +315,29 @@ html[data-motion='full'] .solution-lines {
 html[data-motion='full'] .solution-cards {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: block;
   margin-top: 0;
   pointer-events: none;
 }
 
+/* Original placement is top:50%/left:50% plus GSAP xPercent/yPercent:-50.
+   The orbit x/y values are therefore relative to the screen centre. */
 html[data-motion='full'] .solution-card {
   position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
   width: min(30rem, 42vw);
+  height: 14rem;
+  overflow: hidden;
+  pointer-events: auto;
 }
 
-html[data-motion='full'] .solution-card:nth-child(odd) { left: var(--space-7); right: auto; }
-html[data-motion='full'] .solution-card:nth-child(even) { right: var(--space-7); left: auto; }
-html[data-motion='full'] .solution-card:nth-child(3n) { top: 12%; }
-html[data-motion='full'] .solution-card:nth-child(3n+1) { top: 42%; }
-html[data-motion='full'] .solution-card:nth-child(3n+2) { top: 72%; }
+html[data-motion='full'] .solution-card p {
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
 
 .solution-card span {
   display: block;

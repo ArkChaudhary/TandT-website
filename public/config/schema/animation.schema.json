@@ -100,7 +100,9 @@
         "rotationSwing": { "type": "number" },
         "yWobble": { "type": "number", "minimum": 0, "maximum": 1 },
         "visibleBefore": { "type": "number" },
-        "visibleAfter": { "type": "number" }
+        "visibleAfter": { "type": "number" },
+        "viewportCull": { "type": "boolean" },
+        "estimated": { "type": "boolean" }
       }
     },
     "step": {

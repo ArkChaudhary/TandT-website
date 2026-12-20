@@ -63,16 +63,17 @@
   html[data-motion='full'] .solution-card {
     width: 86vw;
     max-width: none;
-    left: 7vw !important;
+    top: 50%;
+    left: 50% !important;
     right: auto !important;
     margin-top: 0;
-    pointer-events: none;
+    pointer-events: auto;
   }
 
   html[data-motion='full'] .solution-cards {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 2;
     display: block;
     margin-top: 0;
   }
@@ -105,6 +106,20 @@
 
   .site-nav {
     gap: var(--space-3);
+  }
+}
+
+@media (max-height: 720px) {
+  html[data-motion='full'] .problem-card {
+    min-height: 18rem;
+  }
+
+  html[data-motion='full'] .problem-card img {
+    max-height: 8rem;
+  }
+
+  html[data-motion='full'] .problem-aside {
+    margin-top: var(--space-4);
   }
 }
 

@@ -27,6 +27,13 @@ function translateX(transform) {
   return values.length === 16 ? values[12] : values[4];
 }
 
+async function orbitTranslateX(page, index = 0) {
+  const transform = await transformOf(page, '.solution-card', index);
+  const width = await page.evaluate((i) => document.querySelectorAll('.solution-card')[i].offsetWidth, index);
+  // GSAP combines x with xPercent:-50, so the matrix translation includes -w/2.
+  return translateX(transform) + width / 2;
+}
+
 function translateY(transform) {
   const values = matrixParts(transform);
   return values.length === 16 ? values[13] : values[5];
@@ -158,20 +165,22 @@ test.describe('animation values and engine contract', () => {
     const atStart = await page.evaluate(() => Array.from(document.querySelectorAll('.solution-card'))
       .map((el) => ({
         x: getComputedStyle(el).transform,
+        offset: el.offsetWidth / 2,
         opacity: Number(getComputedStyle(el).opacity),
       })));
     for (const card of atStart.filter((item) => item.opacity > 0)) {
-      expect(Math.abs(translateX(card.x))).toBeLessThanOrEqual(1);
+      expect(Math.abs(translateX(card.x) + card.offset)).toBeLessThanOrEqual(1);
     }
 
     await scrollToProgress(page, 'solution', 1);
     const atEnd = await page.evaluate(() => Array.from(document.querySelectorAll('.solution-card'))
       .map((el) => ({
         x: getComputedStyle(el).transform,
+        offset: el.offsetWidth / 2,
         opacity: Number(getComputedStyle(el).opacity),
       })));
     for (const card of atEnd.filter((item) => item.opacity > 0)) {
-      expect(Math.abs(translateX(card.x))).toBeLessThanOrEqual(1);
+      expect(Math.abs(translateX(card.x) + card.offset)).toBeLessThanOrEqual(1);
     }
 
     const viewportWidth = page.viewportSize().width;
@@ -179,13 +188,13 @@ test.describe('animation values and engine contract', () => {
     const amplitude = Math.min(orbit.xRatio * viewportWidth, orbit.xMax);
     for (const index of [0, 1]) {
       await scrollToProgress(page, 'solution', midFor(index));
-      const transform = await transformOf(page, '.solution-card', index);
+      const x = await orbitTranslateX(page, index);
       const opacity = await page.evaluate((i) => Number(getComputedStyle(
         document.querySelectorAll('.solution-card')[i]
       ).opacity), index);
       expect(opacity).toBe(1);
       const sign = index % 2 === 0 ? -1 : 1;
-      expect(translateX(transform)).toBeCloseTo(sign * amplitude, 1);
+      expect(x).toBeCloseTo(sign * amplitude, 1);
     }
   });
 
@@ -206,8 +215,8 @@ test.describe('animation values and engine contract', () => {
     const span = 1 + (count - 1) * orbit.stagger;
     const mid = orbit.window[0] + (0.5 / span) * (orbit.window[1] - orbit.window[0]);
     await scrollToProgress(page, 'solution', mid);
-    const orbitBefore = await transformOf(page, '.solution-card');
-    expect(translateX(orbitBefore)).toBeCloseTo(-Math.min(orbit.xRatio * 1440, orbit.xMax), 1);
+    const orbitBefore = await orbitTranslateX(page);
+    expect(orbitBefore).toBeCloseTo(-Math.min(orbit.xRatio * 1440, orbit.xMax), 1);
 
     await page.setViewportSize({ width: 1920, height: 900 });
     await waitForRaf(page, 3);
@@ -219,8 +228,8 @@ test.describe('animation values and engine contract', () => {
     expect(Math.abs(translateX(problemAfter) - expectedAfter)).toBeLessThanOrEqual(1);
 
     await scrollToProgress(page, 'solution', mid);
-    const orbitAfter = await transformOf(page, '.solution-card');
-    expect(translateX(orbitAfter)).toBeCloseTo(-Math.min(orbit.xRatio * 1920, orbit.xMax), 1);
+    const orbitAfter = await orbitTranslateX(page);
+    expect(orbitAfter).toBeCloseTo(-Math.min(orbit.xRatio * 1920, orbit.xMax), 1);
   });
 
   test('scrubbed values match going forward and backward', async ({ page }) => {

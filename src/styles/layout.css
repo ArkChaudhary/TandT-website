@@ -150,6 +150,15 @@ html[data-motion='full'] .intro-inner {
   z-index: 1;
 }
 
+/* The pinned column is taller than a short viewport. Safe centring keeps its
+   first line below the fixed header instead of overflowing the top edge. */
+html[data-motion='full'] .problem-inner {
+  justify-content: center;
+  justify-content: safe center;
+  padding-top: var(--header-height);
+  padding-bottom: var(--space-4);
+}
+
 html[data-motion='full'] .intro-media img,
 html[data-motion='full'] .why-media > img {
   position: static;

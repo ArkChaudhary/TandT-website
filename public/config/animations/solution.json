@@ -80,7 +80,28 @@
         "rotationSwing": 12,
         "yWobble": 0.12,
         "visibleBefore": -0.04,
-        "visibleAfter": 1.12
+        "visibleAfter": 1.12,
+        "viewportCull": true,
+        "estimated": true
+      },
+      "breakpoints": {
+        "mobile": {
+          "orbit": {
+            "window": [0.42, 0.93],
+            "xRatio": 0.03,
+            "xMax": 360,
+            "xPower": 1.25,
+            "yVh": 122,
+            "stagger": 0.15,
+            "startRotation": 6,
+            "rotationSwing": 12,
+            "yWobble": 0.12,
+            "visibleBefore": -0.04,
+            "visibleAfter": 1.12,
+            "viewportCull": true,
+            "estimated": true
+          }
+        }
       },
       "estimated": false
     }
