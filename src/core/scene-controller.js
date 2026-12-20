@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const LOADERS = {
   hero: () => import('../scenes/hero.js'),
   'why-me': () => import('../scenes/why-me.js'),
-  // T14c adds its dynamic loader when that scene module lands.
+  'get-started': () => import('../scenes/get-started.js'),
 };
 
 function readTokens(mapping = {}) {
@@ -149,11 +149,28 @@ export function initScenes({
       };
       scenes[name] = record;
       records.push(record);
-      Object.defineProperty(record, 'texturesLoaded', {
-        get: () => record.impl?.texturesLoaded ?? 0,
+      const exposedGetters = {
+        texturesLoaded: 0,
+        rotation: null,
+        calmTarget: 0,
+        calm: 0,
+        mx: 0,
+        my: 0,
+        energy: 0,
+        pointerListening: false,
+        heatMax: 0,
+        tailLength: 0,
+      };
+      for (const [key, fallback] of Object.entries(exposedGetters)) {
+        Object.defineProperty(record, key, {
+          get: () => record.impl?.[key] ?? fallback,
+        });
+      }
+      Object.defineProperty(record, 'pointerState', {
+        get: () => record.impl?.pointerState ?? { clientX: 0, clientY: 0, hasPoint: false },
       });
-      Object.defineProperty(record, 'rotation', {
-        get: () => record.impl?.rotation ?? null,
+      Object.defineProperty(record, 'grid', {
+        get: () => record.impl?.grid ?? { w: 0, h: 0, cell: 0 },
       });
 
       const observer = new IntersectionObserver(

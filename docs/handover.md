@@ -211,3 +211,60 @@ Do not continue to T13 until the owner has reviewed the screenshots from R3 and 
 - T16: debug panel, motion toggle, progress bar, adaptive 3D quality, verify config hot-reload (D-23).
 - T17: production work (D-20, D-21, SEO, CI, performance budget).
 - T18: final QA.
+
+## 5. Consolidated report (TASK 1, TASK 2, T14a, T14b, T14c)
+
+### TASK 1 - V1 visual fixes
+
+Task: TASK 1 (V1: problem heading clipping and solution card placement)
+Commit: `46e0e4f8111e37a9fc22e4fe5a499a4f1964bf55`
+Files changed: `docs/animation-map.md`, `docs/progress.md`, `public/config/animations/solution.json`, `public/config/schema/animation.schema.json`, `src/core/animation-engine.js`, `src/styles/{tokens,layout,components,responsive}.css`, `tests/animation-values.spec.js`, `tests/full-geometry.spec.js`, and regenerated `docs/clone-screenshots/full/` PNGs.
+Tests added/changed: `tests/full-geometry.spec.js`: `V1 full-mode geometry > problem heading lines stay below the header and above the viewport bottom at all six viewports`; `V1 full-mode geometry > solution cards stay inside the viewport and are not clipped at all six viewports`; `V1 full-mode geometry > refresh V1 screenshots at the requested viewports and progress samples`. `tests/animation-values.spec.js` was updated for the restored `xPercent/yPercent:-50` orbit centre.
+Commands run + result: `npm.cmd test` -> `14 skipped`, `184 passed (2.6m)`. `npm.cmd run build` -> `dist/index.html 11.32 kB`, CSS `16.81 kB`, JS `286.21 kB / gzip 97.25 kB`, `built in 676ms`. Revert proof: removing the safe centre/top padding made `problem heading lines stay below the header and above the viewport bottom at all six viewports` fail with `1 failed`; `git restore src/styles/layout.css` restored `1 passed`.
+Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/full/problem-p{005,02,05}-{1366x650,1440x900,390x844}.png` and `docs/clone-screenshots/full/solution-p{03..09}-{1366x650,1440x900,390x844}.png`.
+Deviations from the task card: the viewport cull that hides clipped outgoing cards is explicitly estimated in JSON/docs; no visual-equality claim was made.
+Open questions: none beyond PRD section 15.
+
+### TASK 2 - skipped-test audit
+
+Task: TASK 2 (skipped-test audit)
+Commit: `d88711b30da15ae56da46780238bb5ef908e48ef`
+Files changed: `docs/progress.md` only (a complete table of all 14 skips with reasons and saved targeted results).
+Tests added/changed: no test code changed. Audited `tests/animation-values.spec.js` (six `desktop geometry check` skips per mobile/tablet = 12 skips) and `tests/full-layout.spec.js` (`mobile breakpoint only` skip on tablet/desktop = 2 skips). No `test.fixme`, no unconditional `test.skip(...)`, and no hidden failure was found.
+Commands run + result: `npm.cmd test` -> `14 skipped`, `184 passed (1.4m)`; `npm.cmd test -- tests/animation-values.spec.js --project=desktop --reporter=list` -> `10 passed (15.3s)`; `npm.cmd test -- tests/full-layout.spec.js --project=mobile --reporter=list` -> `1 passed (5.6s)`; build passed in `508ms`. Revert proof: forcing mobile cards to `position:relative` made `mobile solution cards stay pinned, visible and inside the viewport` fail with all 12 positions `relative`; `git restore src/styles/responsive.css` restored `1 passed`.
+Not verified / needs owner visual review: no new screenshots; the audited viewport-only skips need no visual review.
+Deviations from the task card: none.
+Open questions: none.
+
+### T14a - Three.js hero
+
+Task: T14a (Three.js hero scene)
+Commit: `131c9a1a7079e638b191def31a32b60a6d0bd414`
+Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `public/config/scenes/{manifest,hero}.json`, `public/config/schema/scene.schema.json`, `src/core/{config-loader,scene-controller}.js`, `src/main.js`, `src/scenes/{shared,hero}.js`, `src/styles/components.css`, `tests/three-hero.spec.js`, and `docs/clone-screenshots/three/hero-p01-*.png`.
+Tests added/changed: `tests/three-hero.spec.js`: `static mode keeps the poster and never imports a scene module`; `full mode adds an aria-hidden canvas after a lazy import`; `route-patched hero config reaches the renderer`; `an invalid scene field is reported with file and field and keeps the poster`; `the frame loop pauses off screen and on document.hidden, then resumes`; `context loss and missing WebGL fall back without console errors`; `a browser without WebGL keeps the poster and skips Three.js`; `resize recomputes renderer size with DPR capped at 2`; `save hero scene screenshots for owner visual review`.
+Commands run + result: targeted desktop `9 passed (18.3s)`; full suite `211 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.06 kB`, JS `292.14 kB / gzip 99.31 kB`, lazy `hero` chunk `530.21 kB / gzip 130.77 kB`, `built in 458ms`); the initial JS chunk contains no `WebGLRenderer`. Revert proof: changing the loop to `cardCount - 1` made `route-patched hero config reaches the renderer` fail (`Expected: 6`, `Received: 5`); `git restore src/scenes/hero.js` restored `1 passed (5.5s)`.
+Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/hero-p01-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
+Deviations from the task card: camera/fog/helix constants are from the trusted backup; card count, box geometry, materials, lights and aspect scaling are implementation choices and are marked `estimated: true` in JSON and `docs/animation-map.md`.
+Open questions: none beyond PRD section 15.
+
+### T14b - Three.js Why Me
+
+Task: T14b (Three.js Why Me canvas)
+Commit: `04dce6b64712afc475eeb88eb868cdfffc2d1fba`
+Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `public/config/scenes/{manifest,why-me}.json`, `src/core/scene-controller.js`, `src/scenes/why-me.js`, `tests/three-why.spec.js`, and `docs/clone-screenshots/three/why-me-p05-*.png`.
+Tests added/changed: `tests/three-why.spec.js`: `full mode builds the 3D image column instead of the static logo strip`; `route-patched Why Me config changes the rendered card count`; `Why Me scroll progress drives the group tilt`; `save Why Me scene screenshots for owner visual review`.
+Commands run + result: targeted desktop `4 passed (12.1s)`; full suite `223 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.06 kB`, JS `292.54 kB / gzip 99.51 kB`, lazy `hero` `1.64 kB` and `why-me` `2.13 kB` chunks sharing a `540.82 kB / gzip 133.12 kB` Three.js chunk, `built in 496ms`). Revert proof: changing the loop to `imageCount - 1` made `route-patched Why Me config changes the rendered card count` fail (`Expected: 6`, `Received: 5`); `git restore src/scenes/why-me.js` restored `1 passed (5.5s)`.
+Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/why-me-p05-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
+Deviations from the task card: the original `/logos/...` were unavailable, so the 12 planes reuse the six local logo assets already in `assets.json`; plane materials and the 512px radial vignette are implementation choices and are marked estimated. No optional `ecommerce-*.png` is fetched at boot.
+Open questions: asset/copy/logo rights remain a PRD section 15 decision.
+
+### T14c - Three.js Get Started heat scene
+
+Task: T14c (Three.js Get Started heat canvas)
+Commit: HEAD (`T14c get-started`; the exact hash is reported in the handover message after this commit)
+Files changed: `docs/PRD.md`, `docs/animation-map.md`, `docs/progress.md`, `docs/handover.md`, `public/config/scenes/{manifest,get-started}.json`, `public/config/schema/scene.schema.json`, `src/core/scene-controller.js`, `src/scenes/{shared,get-started}.js`, `src/styles/tokens.css`, `tests/three-get-started.spec.js`, and `docs/clone-screenshots/three/get-started-p00-*.png`.
+Tests added/changed: `tests/three-get-started.spec.js`: `static mode keeps the background and never imports a scene module`; `full mode adds an aria-hidden heat canvas after a lazy import`; `route-patched heat config changes the simulation grid`; `an invalid heat field is reported with file and field and keeps the background`; `pointer movement steers the heat field with a 16-point tail`; `CTA pointerenter and pointerleave drive calm mode`; `offscreen pause stops frames and detaches the pointer listener`; `a browser without WebGL keeps the static background and skips Three.js`; `save Get Started scene screenshots for owner visual review`.
+Commands run + result: targeted desktop `9 passed (33.7s)`; corrected all-project route recheck `3 passed (12.9s)`; isolated tablet loader recheck `1 passed (11.7s)`; corrected full suite `250 passed`, `14 skipped`; build passed (`index.html 11.32 kB`, CSS `17.25 kB`, JS `292.89 kB / gzip 99.65 kB`, lazy `hero` `1.64 kB`, `why-me` `2.13 kB`, `get-started` `6.25 kB`, shared Three.js `541.03 kB / gzip 133.22 kB`, `built in 501ms`); the initial JS chunk contains no `WebGLRenderer`. Revert proof is recorded in the handover message after commit.
+Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/get-started-p00-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
+Deviations from the task card: orthographic camera values and the shared DPR cap `[1,2]` are estimated (the reference canvas used DPR 1); palette floats live only in `tokens.css`. The first full run caught a mobile-only grid patch error in the new test and one load-related tablet loader timeout; both were rechecked and the corrected full suite passed.
+Open questions: exact cursor visual match and PRD section 15 decisions remain open; T15 was not started.

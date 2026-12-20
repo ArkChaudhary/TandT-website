@@ -41,6 +41,15 @@ export function colorToRgba(value, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Parse a CSS custom property holding a comma/space separated RGB triplet. */
+export function tokenToVector3(value) {
+  const parts = String(value || '')
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number);
+  return parts.length === 3 && parts.every(Number.isFinite) ? parts : null;
+}
+
 export function disposeObject(object) {
   object.traverse?.((node) => {
     node.geometry?.dispose?.();

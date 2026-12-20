@@ -69,6 +69,15 @@
   --color-text-muted: rgba(255, 255, 255, 0.4); /* estimated from observed alpha values */
   --color-focus: #ee344a;
 
+  /* T14c heat shader palette. Exact float triplets recovered from the trusted
+     backup shader; kept here so JS/JSON hold no colour literals. */
+  --color-heat-black: 0, 0, 0;
+  --color-heat-ember: 0.22, 0.015, 0.03;
+  --color-heat-brand: 0.933, 0.204, 0.29;
+  --color-heat-orange: 1, 0.4, 0.07;
+  --color-heat-gold: 1, 0.78, 0.2;
+  --color-heat-white: 1, 0.97, 0.88;
+
   /* Fonts */
   --font-sans: 'untitledSans', Arial, sans-serif;
   --font-mono: 'atHaussMono', Arial, sans-serif;
