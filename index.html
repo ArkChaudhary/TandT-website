@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/src/styles/dialog.css" />
 </head>
 <body>
+  <!-- Boot UI: the JS loader adopts this element and removes it when ready. -->
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader__inner">
       <p class="loader__brand">Grilled Pixels</p>
@@ -31,6 +32,7 @@
   <noscript><style>.loader{display:none !important}</style></noscript>
   <a class="skip-link" href="#intro">Skip to content</a>
 
+  <!-- Site header and primary navigation. -->
   <header class="site-header">
     <a class="brand" href="#intro" aria-label="Grilled Pixels home">
       <span class="brand-name">Adam</span>
@@ -48,7 +50,9 @@
     <a class="header-cta" href="#get-started" data-contact-dialog>Schedule a Call</a>
   </header>
 
+  <!-- Main sections; DOM order matches the nav and animation manifests. -->
   <main>
+    <!-- Intro: poster, heading, paragraph and primary CTA. -->
     <section id="intro" class="section section-intro" aria-labelledby="intro-title" tabindex="-1">
       <div class="intro-media" data-anim="intro-hero">
         <img src="/assets/images/hero-poster.webp" alt="Abstract ecommerce interface collage" />
@@ -60,6 +64,7 @@
       </div>
     </section>
 
+    <!-- The Problem: heading, aside and five problem cards. -->
     <section id="problem" class="section section-problem" aria-labelledby="problem-title" tabindex="-1">
       <div class="problem-inner" data-anim="problem-wrapper">
         <h2 id="problem-title">
@@ -92,6 +97,7 @@
       </div>
     </section>
 
+    <!-- The Solution: statement, copy and twelve solution cards. -->
     <section id="solution" class="section section-solution" aria-labelledby="solution-title" tabindex="-1">
       <div class="solution-inner">
       <h2 id="solution-title" class="visually-hidden">The Solution</h2>
@@ -124,6 +130,7 @@
       </div>
     </section>
 
+    <!-- Investment: engagement heading, price and scope copy. -->
     <section id="investment" class="section section-investment" aria-labelledby="investment-title" tabindex="-1">
       <div class="investment-inner" data-anim="investment-content">
         <h2 id="investment-title"><span>E-commerce</span><em>Transformation</em><span>Engagement</span></h2>
@@ -132,6 +139,7 @@
       </div>
     </section>
 
+    <!-- Why Me: credentials heading and work/logo media. -->
     <section id="why-me" class="section section-why" aria-labelledby="why-title" tabindex="-1">
       <div class="why-inner">
         <h2 id="why-title" data-anim="why-lines">
@@ -156,6 +164,7 @@
       </div>
     </section>
 
+    <!-- Get Started: closing heading, CTA and full-motion heat background. -->
     <section id="get-started" class="section section-get-started" aria-labelledby="get-started-title" tabindex="-1">
       <div class="get-started-media" data-anim="get-started-fire" aria-hidden="true"></div>
       <div class="get-started-inner">
@@ -168,6 +177,7 @@
     </section>
   </main>
 
+  <!-- Contact dialog: mock submission mode unless a live endpoint is configured. -->
   <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-dialog-title">
     <div class="contact-dialog__inner">
       <button type="button" class="contact-close" data-contact-close aria-label="Close contact form">&times;</button>
@@ -200,6 +210,7 @@
     </div>
   </dialog>
 
+  <!-- Single JS entry point; all scenes remain lazy imports. -->
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
