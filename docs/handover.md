@@ -34,9 +34,9 @@ Deviations from the task card: <list or "none">
 Open questions: <list or "none">
 ```
 
-## 4. Current state (S1 refactor checkpoint, after commit 41bddd1)
+## 4. Current state (S1 final cleanup)
 
-Done and committed: T1-T12, review corrections R0-R5, T13 contact form, T14a-T14c Three.js scenes, V1 visual fixes, TASK 1/TASK 2 reports, and S1 steps 1-5. S1 step 6 consolidates this handover, updates its file map and moves generated screenshots out of git. Not started: S1 final report, the H1 hero rebuild, T15 and later tasks.
+Done: T1-T12, review corrections R0-R5, T13 contact form, T14a-T14c Three.js scenes, V1 visual fixes, TASK 1/TASK 2 reports, and S1 steps 1-7. S1 step 7 removes the temporary visual safety net and records the final proof in `docs/progress.md`. Not started: the H1 hero rebuild, T15 and later tasks.
 
 An independent code review after T12 found defects D-01 to D-24 in `docs/PRD.md` section 14. Earlier "CHECK passed" statements in `docs/progress.md` were ad-hoc; only saved Playwright results in the progress table are current evidence. R0-R5 addressed those defects, and the later committed tasks record their own saved results.
 
@@ -70,7 +70,6 @@ public/config/site.json            contact endpoint mode (mock by default)
 public/config/schema/*.json        animation, assets, site and scene schemas
 public/assets/{fonts,icons,images} downloaded/copied assets
 docs/                              PRD.md, asset-inventory.md, animation-map.md, decisions.md, layout-diff.md, progress.md, screenshots/, clone-screenshots/
-tests/refactor-baseline.spec.js    visual safety net for S1 (snapshots ignored)
 ```
 
 ### How things work (so you do not have to rediscover it)

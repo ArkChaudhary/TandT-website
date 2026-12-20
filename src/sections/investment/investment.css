@@ -1,21 +1,11 @@
 /* Investment section: statement, price and closing copy. */
 
-.section-investment {
-  background: var(--color-bg-solid);
-}
-
 html[data-motion='full'] .section-investment {
   height: 400vh;
 }
 
 .investment-inner {
   max-width: var(--container-narrow);
-}
-
-.investment-inner h2 em {
-  display: block;
-  color: var(--color-accent);
-  font-style: normal;
 }
 
 .investment-inner h2 {

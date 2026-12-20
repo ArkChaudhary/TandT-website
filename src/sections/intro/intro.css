@@ -1,14 +1,5 @@
 /* Intro section: static poster layer, pinned scroll scene and typography. */
 
-.intro-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
-}
-
 html[data-motion='full'] .section-intro {
   display: block;
 }
@@ -33,22 +24,8 @@ html[data-motion='full'] .intro-inner {
   z-index: 1;
 }
 
-html[data-motion='full'] .intro-media img {
-  position: static;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
-}
-
 .intro-inner h1 {
   font-size: var(--text-display);
-}
-
-.intro-inner h1 span {
-  display: block;
-  color: var(--color-accent);
-  font-style: normal;
 }
 
 .intro-inner p {

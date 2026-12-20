@@ -1,9 +1,5 @@
 /* The Problem section: statement, cards and their full-mode pin. */
 
-.section-problem {
-  background: var(--color-bg-solid);
-}
-
 html[data-motion='full'] .section-problem {
   height: 740vh;
 }
@@ -19,11 +15,6 @@ html[data-motion='full'] .problem-inner {
 
 .section-problem h2 {
   font-size: var(--text-problem);
-}
-
-.section-problem h2 span,
-.problem-aside {
-  display: block;
 }
 
 .problem-aside {

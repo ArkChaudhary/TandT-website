@@ -49,6 +49,38 @@ section[tabindex='-1']:focus {
   pointer-events: none;
 }
 
+/* Shared declarations stay grouped here so the built CSS preserves the
+   pre-refactor cascade and size; section files only add their own rules. */
+.section-problem,
+.section-solution,
+.section-investment {
+  background: var(--color-bg-solid);
+}
+
+.intro-media img,
+.why-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.intro-inner h1 span,
+.investment-inner h2 em,
+.get-started-inner h2 em {
+  display: block;
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+.section-problem h2 span,
+.problem-aside,
+.solution-copy span {
+  display: block;
+}
+
 .static-content {
   width: 100%;
   max-width: var(--container);
@@ -85,10 +117,20 @@ html[data-motion='full'] .section {
 }
 
 html[data-motion='full'] .intro-media,
-html[data-motion='full'] .get-started-media {
+html[data-motion='full'] .get-started-media,
+html[data-motion='full'] .why-media {
   position: absolute;
   inset: 0;
   z-index: -1;
+}
+
+html[data-motion='full'] .intro-media img,
+html[data-motion='full'] .why-media > img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
 }
 
 html[data-motion='full'] .section-why,

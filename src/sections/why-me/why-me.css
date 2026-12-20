@@ -10,31 +10,8 @@
   overflow: hidden;
 }
 
-.why-media > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
-}
-
 .section-why {
   background: var(--color-hero-veil-strong);
-}
-
-html[data-motion='full'] .why-media {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-
-html[data-motion='full'] .why-media > img {
-  position: static;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
 }
 
 #why-me .why-media.is-scene-ready > img,

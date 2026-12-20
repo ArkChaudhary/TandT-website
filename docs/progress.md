@@ -76,6 +76,7 @@ Audit result: no hidden failure found. The viewport-only skips are legitimate: t
 | S1-4 scene relocation | Moved lazy scenes beside their sections: `src/sections/intro/hero-scene.js`, `src/sections/why-me/why-me-scene.js`, `src/sections/get-started/get-started-scene.js`. Shared helpers moved to `src/core/three-utils.js`; the 359-line Get Started scene split into `get-started-scene.js` (202 lines, renderer/shader/API) and `heat-field.js` (168 lines, simulation). `scene-controller.js` keeps the same lazy dynamic imports; Three.js still lands only in the shared lazy chunk. Tests now assert the new module URLs (static-mode assertion is stricter: no `*-scene.js` or `heat-field.js` request). Baseline spec: `4 passed`, `2 skipped`, zero screenshot diffs. Targeted three-scene run: `70 passed`, `2 skipped`. Full suite: `254 passed`, `16 skipped` (3.3m); `npm.cmd run build` passed (index 11.54 kB, CSS 17.85 kB, initial JS 292.93 kB / gzip 99.67 kB; lazy hero 1.65 kB, why-me 2.14 kB, get-started 6.35 kB; shared Three.js 541.03 kB). | No visual change intended; baseline and three-scene screenshots unchanged. Owner visual review still needed. Open decisions unchanged.|
 | S1-5 markup landmarks | Added HTML comment banners in `index.html` for the boot UI, header/nav, main section list, each of the six sections, contact dialog and JS entry point. No elements, attributes, copy or order changed. Baseline spec: `4 passed`, `2 skipped`, zero screenshot diffs. Full suite: `254 passed`, `16 skipped` (3.1m); `npm.cmd run build` passed (`index.html 12.30 kB` because Vite preserves the comments, CSS 17.85 kB, initial JS 292.93 kB / gzip 99.67 kB; lazy and shared chunks unchanged). | Comments are not rendered; visual parity still owner-review only. Open decisions unchanged.|
 | S1-6 docs and git hygiene | Moved the consolidated TASK 1/TASK 2/T14a/T14b/T14c section-3 reports from `docs/handover.md` into `docs/progress.md` and restored the handover to its instruction/task-card form. Refreshed its current state, current file map, `window.__clone` description and static-mode note; corrected the T14c report to the exact commit `a1877cd`. A scan found no stale `src/scenes` or removed-CSS references in `src/` or `public/config/`. Added `docs/clone-screenshots/` to `.gitignore` (`test-results/` was already ignored) and used `git rm -r --cached docs/clone-screenshots` to untrack all 120 generated PNGs without deleting them: 120 remain on disk, `docs/screenshots/` still has 18 tracked files. Baseline spec: `4 passed`, `2 skipped`, zero screenshot diffs. Full suite: `254 passed`, `16 skipped` (2.9m); `npm.cmd run build` passed (`index.html 12.30 kB`, CSS 17.85 kB, initial JS 292.93 kB / gzip 99.67 kB; lazy and shared chunks unchanged). | Docs/git only; no runtime behaviour or visual change intended. Screenshots remain for owner review on disk but no longer in git. Open decisions unchanged.|
+| S1-7 final cleanup and proof | Regrouped the six shared CSS declarations that the S1-2 split had duplicated into section files; the built stylesheet fell from 17.85 kB to 17.48 kB (baseline 17.25 kB, +1.33%). Verified the rule multiset matches `f0066dc` exactly and the baseline safety net still gives `4 passed`, `2 skipped`, zero screenshot diffs. Removed `tests/refactor-baseline.spec.js` and its ignored snapshots after that proof, so a fresh checkout does not need generated snapshots to run `npm test`. Final suite: `250 passed`, `14 skipped` (3.0m); `npm.cmd run build` passed (`index.html 12.30 kB`, CSS 17.48 kB / gzip 3.96 kB, initial JS 292.93 kB / gzip 99.67 kB; lazy hero 1.65 kB, why-me 2.14 kB, get-started 6.35 kB; shared Three.js 541.03 kB). Initial JS chunk has no `WebGLRenderer`; largest `src/` file is 248 lines. | Zero-diff baseline covers 15 fixed views; broader visual parity still needs owner review. `index.html` is +8.66% because Vite preserves the step-5 comments; JS/CSS bundles are within 2%. Open decisions unchanged.|
 
 ## Consolidated reports (moved from docs/handover.md)
 
@@ -137,3 +138,63 @@ Commands run + result: targeted desktop `9 passed (33.7s)`; corrected all-projec
 Not verified / needs owner visual review: visual parity is NOT verified because I cannot view images. Screenshots: `docs/clone-screenshots/three/get-started-p00-{1366x650,1440x900,390x844}-{desktop,mobile,tablet}.png`.
 Deviations from the task card: orthographic camera values and the shared DPR cap `[1,2]` are estimated (the reference canvas used DPR 1); palette floats live only in `tokens.css`. The first full run caught a mobile-only grid patch error in the new test and one load-related tablet loader timeout; both were rechecked and the corrected full suite passed.
 Open questions: exact cursor visual match and PRD section 15 decisions remain open; T15 was not started.
+ 
+
+## S1 final report
+
+Task: S1 (pure refactor: baseline safety net, CSS/section structure, engine split, scene relocation and documentation cleanup)
+Commit: HEAD (`git rev-parse HEAD` at S1-7 completion)
+Files changed: `.gitignore`; `docs/handover.md`; `docs/progress.md`; `index.html`; `src/main.js`; `src/core/{animation-engine,animation-values,animation-types,scene-controller,three-utils}.js`; `src/styles/{layout,header,dialog}.css`; `src/sections/intro/{intro.css,hero-scene.js}`; `src/sections/problem/problem.css`; `src/sections/solution/solution.css`; `src/sections/investment/investment.css`; `src/sections/why-me/{why-me.css,why-me-scene.js}`; `src/sections/get-started/{get-started.css,get-started-scene.js,heat-field.js}`; `tests/{navigation,three-hero,three-why,three-get-started}.spec.js`; `tests/refactor-baseline.spec.js` (added for the safety net, then removed in S1-7). Commit chain: `f0066dc` (baseline), `47bb3dc` (test race fix), `6ebf8e5` (S1-2), `0f0c6c0` (S1-3), `b4b329d` (S1-4), `41bddd1` (S1-5), `c9a24ce` (S1-6), S1-7 (HEAD).
+Tests added/changed: `tests/refactor-baseline.spec.js`: `static mode section screenshots`, `full mode section screenshots at fixed progress` (added in S1-1, removed in S1-7 after the final zero-diff proof). `tests/navigation.spec.js`: `Ctrl+click on a nav link is not intercepted` stabilised by waiting for the initial non-empty hash; assertion unchanged. `tests/three-hero.spec.js`: static-mode request check and lazy-import URL updated for `hero-scene.js`. `tests/three-why.spec.js`: lazy-import URL updated for `why-me-scene.js`. `tests/three-get-started.spec.js`: static-mode request check and lazy-import URL updated for `get-started-scene.js`/`heat-field.js`.
+Commands run + result: final baseline proof before removal: `npm.cmd test -- tests/refactor-baseline.spec.js --reporter=list` -> `4 passed`, `2 skipped`, zero screenshot diffs. Final suite after removal: `npm.cmd test -- --reporter=line` -> `250 passed`, `14 skipped` (3.0m). `npm.cmd run build` -> passed (`index.html 12.30 kB / gzip 3.36 kB`, CSS `17.48 kB / gzip 3.96 kB`, initial JS `292.93 kB / gzip 99.67 kB`, lazy hero `1.65 kB`, why-me `2.14 kB`, get-started `6.35 kB`, shared Three.js `541.03 kB / gzip 133.22 kB`, `built in 347ms`). Grep of `dist/assets/index-*.js` found no `WebGLRenderer`; the largest `src/` file is 248 lines. Bundle deltas from `f0066dc`: initial JS `+0.01%`, gzip `+0.02%`, CSS `+1.33%`, lazy chunks `+0.47%` to `+1.60%`, shared chunk `0%`. Each numbered step had its own full suite and build pass before commit.
+Not verified / needs owner visual review: visual parity is NOT certified by an agent that cannot view images. The zero-diff safety net covered 15 fixed views before removal; broader review still needs the saved screenshots under `docs/clone-screenshots/` (`static/`, `full/`, `contact/`, `three/` and the root viewport PNGs). Those files remain on disk but are ignored/untracked from S1-6 onward; `docs/screenshots/` remains tracked.
+Deviations from the task card: Vite preserves the step-5 HTML comment banners, so built `index.html` is `11.32 -> 12.30 kB` (`+8.66%`) although all JS/CSS bundles are within 2%. The temporary baseline spec/snapshots were removed in the final commit rather than kept, so a fresh checkout does not require generated snapshots. The S1-2 CSS split initially duplicated six shared declarations; S1-7 regrouped them in `layout.css` to restore the byte budget, with a zero-diff baseline recheck.
+Open questions: none blocking S1. H1 may start. PRD section 15 items remain open: real contact endpoint/backend, font/image/copy/name/logo rights, and exact cursor visual match.
+
+### Before/after line-count table
+
+Counts use PowerShell `Get-Content | Measure-Object -Line`.
+
+| Before (`f0066dc`) | Lines | After (S1) | Lines |
+|---|---:|---|---:|
+| `src/core/animation-engine.js` | 458 | `src/core/animation-engine.js` + `animation-values.js` + `animation-types.js` | 165 + 180 + 157 |
+| `src/styles/components.css` | 497 | `src/styles/header.css` + `dialog.css` + six section CSS files | 169 + 125 + 30 + 79 + 140 + 25 + 41 + 11 |
+| `src/styles/responsive.css` | 106 | responsive rules co-located with each section CSS file | included above |
+| `src/styles/layout.css` | 162 | `src/styles/layout.css` | 177 |
+| `src/scenes/hero.js` | 79 | `src/sections/intro/hero-scene.js` | 79 |
+| `src/scenes/why-me.js` | 117 | `src/sections/why-me/why-me-scene.js` | 117 |
+| `src/scenes/get-started.js` | 359 | `src/sections/get-started/get-started-scene.js` + `heat-field.js` | 202 + 168 |
+| `src/scenes/shared.js` | 58 | `src/core/three-utils.js` | 58 |
+
+### New `src/` file tree
+
+```
+src/
+  components/contact-form.js                 248
+  controllers/loader.js                       81
+  controllers/navigation.js                  149
+  controllers/scroll.js                        34
+  core/animation-engine.js                   165
+  core/animation-types.js                    157
+  core/animation-values.js                   180
+  core/asset-loader.js                       130
+  core/config-loader.js                      156
+  core/scene-controller.js                   246
+  core/three-utils.js                         58
+  main.js                                    126
+  sections/get-started/get-started.css         11
+  sections/get-started/get-started-scene.js   202
+  sections/get-started/heat-field.js          168
+  sections/intro/hero-scene.js                 79
+  sections/intro/intro.css                     30
+  sections/investment/investment.css           25
+  sections/problem/problem.css                 79
+  sections/solution/solution.css              140
+  sections/why-me/why-me.css                   41
+  sections/why-me/why-me-scene.js              117
+  styles/base.css                              41
+  styles/dialog.css                           125
+  styles/header.css                           169
+  styles/layout.css                           177
+  styles/tokens.css                           129
+```

@@ -1,9 +1,5 @@
 /* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
 
-.section-solution {
-  background: var(--color-bg-solid);
-}
-
 html[data-motion='full'] .section-solution {
   height: 760vh;
 }
@@ -52,10 +48,6 @@ html[data-motion='full'] .solution-lines {
   max-width: var(--container-narrow);
   margin: 0 auto;
   text-align: center;
-}
-
-.solution-copy span {
-  display: block;
 }
 
 .solution-copy p {

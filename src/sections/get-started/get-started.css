@@ -4,12 +4,6 @@
   text-align: center;
 }
 
-.get-started-inner h2 em {
-  display: block;
-  color: var(--color-accent);
-  font-style: normal;
-}
-
 .get-started-inner h2 {
   font-size: var(--text-get-started);
   margin-bottom: var(--space-7);
