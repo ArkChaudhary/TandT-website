@@ -39,7 +39,7 @@ test.describe('T14b Three.js Why Me scene', () => {
     expect(await page.evaluate(() => window.__clone.scenes['why-me'].objectCount)).toBe(12);
     expect(await page.evaluate(() =>
       getComputedStyle(document.querySelector('#why-me .why-logos')).opacity)).toBe('0');
-    expect(requests.some((url) => url.includes('/src/scenes/why-me.js'))).toBe(true);
+    expect(requests.some((url) => url.includes('/src/sections/why-me/why-me-scene.js'))).toBe(true);
   });
 
   test('route-patched Why Me config changes the rendered card count', async ({ page }) => {

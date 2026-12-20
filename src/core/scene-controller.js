@@ -4,9 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // (and Three.js itself) are not fetched unless the matching config exists and
 // full motion is active.
 const LOADERS = {
-  hero: () => import('../scenes/hero.js'),
-  'why-me': () => import('../scenes/why-me.js'),
-  'get-started': () => import('../scenes/get-started.js'),
+  hero: () => import('../sections/intro/hero-scene.js'),
+  'why-me': () => import('../sections/why-me/why-me-scene.js'),
+  'get-started': () => import('../sections/get-started/get-started-scene.js'),
 };
 
 function readTokens(mapping = {}) {

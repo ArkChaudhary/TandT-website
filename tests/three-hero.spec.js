@@ -20,7 +20,7 @@ test.describe('T14a Three.js hero scene', () => {
     await gotoMotion(page, { motion: '0' });
 
     expect(await page.locator('canvas.scene-canvas').count()).toBe(0);
-    expect(requests.some((url) => url.includes('/src/scenes/'))).toBe(false);
+    expect(requests.some((url) => url.includes('-scene.js') || url.includes('heat-field.js'))).toBe(false);
     expect(await page.locator('#intro .intro-media img').isVisible()).toBe(true);
   });
 
@@ -33,7 +33,7 @@ test.describe('T14a Three.js hero scene', () => {
     const canvas = page.locator('canvas[data-scene="hero"]');
     await expect(canvas).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas).toHaveAttribute('data-ready', 'true');
-    expect(requests.some((url) => url.includes('/src/scenes/hero.js'))).toBe(true);
+    expect(requests.some((url) => url.includes('/src/sections/intro/hero-scene.js'))).toBe(true);
     expect(requests.some((url) => url.includes('three'))).toBe(true);
   });
 

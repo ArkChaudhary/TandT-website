@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, disposeObject } from './shared.js';
+import { clamp, disposeObject } from '../../core/three-utils.js';
 
 export function createScene({ canvas, config, palette }) {
   const settings = config.params.helix;

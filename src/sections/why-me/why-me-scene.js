@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, colorToRgba, degrees, disposeObject, lerp } from './shared.js';
+import { clamp, colorToRgba, degrees, disposeObject, lerp } from '../../core/three-utils.js';
 
 export function createScene({ canvas, config, palette }) {
   const params = config.params;

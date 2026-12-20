@@ -20,7 +20,7 @@ test.describe('T14c Three.js Get Started heat scene', () => {
     await gotoMotion(page, { motion: '0' });
 
     expect(await page.locator('canvas.scene-canvas').count()).toBe(0);
-    expect(requests.some((url) => url.includes('/src/scenes/'))).toBe(false);
+    expect(requests.some((url) => url.includes('-scene.js') || url.includes('heat-field.js'))).toBe(false);
     await expect(page.locator('#get-started .get-started-media')).toBeVisible();
   });
 
@@ -37,7 +37,7 @@ test.describe('T14c Three.js Get Started heat scene', () => {
     const canvas = page.locator('canvas[data-scene="get-started"]');
     await expect(canvas).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas).toHaveAttribute('data-ready', 'true');
-    expect(requests.some((url) => url.includes('/src/scenes/get-started.js'))).toBe(true);
+    expect(requests.some((url) => url.includes('/src/sections/get-started/get-started-scene.js'))).toBe(true);
     expect(requests.some((url) => url.includes('three'))).toBe(true);
     expect(errors).toEqual([]);
   });
