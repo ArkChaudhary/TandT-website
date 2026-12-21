@@ -1,4 +1,6 @@
-﻿# Asset inventory (P0, T2)
+Archived 2026-12-21: clone phase. Paths and instructions here are out of date.
+
+# Asset inventory (P0, T2)
 
 Reference root: `D:\site` (read-only). Clone root: `D:\site\Clone`.
 
@@ -132,3 +134,5 @@ The seven font files were absent locally, so they were downloaded from the live 
 ## CHECK
 
 Every file found by `Get-ChildItem -Recurse -File D:\site` outside `Clone` is listed above. Every media file and icon (local PNGs plus referenced fonts) has an entry. Hash comparison done with `Get-FileHash`; results recorded. Needs follow-up in T3/T6: live URL for comparison and font file availability.
+Archived 2026-12-21: clone phase. Paths and instructions here are out of date.
+

@@ -1,3 +1,5 @@
+Archived 2026-12-21: clone phase. Paths and instructions here are out of date.
+
 # Layout comparison
 
 ## What the numbers actually mean
@@ -42,3 +44,5 @@ the owner to review:
    Call" target is still an open owner decision.
 4. Visual styling is an approximation from extracted tokens; pixel-level
    comparison requires a human review of the saved screenshots.
+Archived 2026-12-21: clone phase. Paths and instructions here are out of date.
+

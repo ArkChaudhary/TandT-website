@@ -1,3 +1,5 @@
+Archived 2026-12-21: clone phase. Paths and instructions here are out of date.
+
 # Progress
 
 | Task | Result | Open questions |
