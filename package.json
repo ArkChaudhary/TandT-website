@@ -1,7 +1,7 @@
 {
-  "name": "grilled-pixels-clone",
-  "version": "1.0.0",
-  "description": "Configuration-driven rebuild of the Grilled Pixels ecommerce showcase site",
+  "name": "TandT-website",
+  "version": "0.1.0",
+  "description": "Configuration-driven, scroll-animated single-page site foundation (Vite, GSAP, Lenis, lazy Three.js)",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "ajv": "^8.20.0",
     "gsap": "^3.15.1",
