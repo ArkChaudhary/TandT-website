@@ -144,6 +144,7 @@ export function initScenes({
         frameCount: 0,
         objectCount: 0,
         cardCount: 0,
+        itemCount: 0,
         size: { width: 0, height: 0, dpr: 1 },
         error: null,
         impl: null,
@@ -155,6 +156,9 @@ export function initScenes({
         rotation: null,
         rotationY: 0,
         positionY: 0,
+        angle: 0,
+        radius: 0,
+        items: [],
         calmTarget: 0,
         calm: 0,
         mx: 0,
@@ -166,7 +170,10 @@ export function initScenes({
       };
       for (const [key, fallback] of Object.entries(exposedGetters)) {
         Object.defineProperty(record, key, {
-          get: () => record.impl?.[key] ?? fallback,
+          get: () => {
+            const value = record.impl?.[key];
+            return value === undefined ? fallback : value;
+          },
         });
       }
       Object.defineProperty(record, 'pointerState', {
@@ -235,6 +242,7 @@ export function initScenes({
         record.impl = impl;
         record.objectCount = impl.objectCount || 0;
         record.cardCount = impl.cardCount ?? impl.objectCount ?? 0;
+        record.itemCount = impl.itemCount ?? impl.cardCount ?? impl.objectCount ?? 0;
         record.ready = true;
         canvas.dataset.ready = 'true';
         container.classList.add('is-scene-ready');

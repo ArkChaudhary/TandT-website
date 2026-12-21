@@ -30,7 +30,7 @@
 | A-08 | Solution | rolling-lines wrapper | same scroll | rotateX 0, autoAlpha 0, blur 16px | rotateX interpolated, autoAlpha 1 then 0 from 80-88%, blur up to 18px | 0 (scrub) | cubic out | none | same | from code |
 | A-09 | Solution | `[data-orbit-card]` (12 cards) | same scroll; master window `[0.42,0.93]` | autoAlpha 0, `x/y` offscreen, rotation ±(6+12a) | `x = ±min(0.22*vw,360)*sin(pi*local)^1.25`, `y` 1.22*vh -> -1.22*vh, rotation cos decay, autoAlpha 1 then 0 | 0 (scrub) | sine/cosine easing | `h = 1+(12-1)*0.15 = 2.65`; card `i` window `local(i) = master*h - 0.15*i`, so global start `0.42+0.51*(0.15*i/h)`, end `0.42+0.51*((1+0.15*i)/h)`; the last card ends at local 1 (global 0.93) | x amplitude uses `0.22*window.innerWidth` (max 360); clone additionally culls cards whose rotated box leaves the pinned viewport (estimated) | orbit maths from code; cull estimated |
 | A-10 | Investment | `#investment [aria-label]` wrapper | scroll `top top -> bottom bottom`, scrub | autoAlpha 0, y 60px, blur 18px | autoAlpha 1 (05-22% progress), y 0, blur 0; reverse fade 72-100% | 0 (scrub) | `1-(1-x)^3` | none | same | from code |
-| A-11 | Why Me | `#why canvas` (Three.js) | IntersectionObserver `rootMargin 40% 0px` + scroll `top bottom -> bottom top` | `frameloop="demand"`, progress 0 | `frameloop="always"`, scene progress = scroll progress | 0 (scrub) | linear | none | same; DPR `[1,2]` | camera/tilt/radius/scroll values from code; planar meshes, local logo images and vignette estimated |
+| A-11 | Why Me | `#why-me .why-media` (absolute canvas layer behind heading) | scroll `top bottom -> bottom top` + continuous clock | image cards orbit around heading center | scroll progress sets orbit phase `e1(progress)*PI*2*scrollTurns` (e1 ramps 0.1..0.9 -> 0.4..0.9) and tilts ring (tiltX/tiltZ lerp by e1); clock adds `elapsed*speed` spin; cards face tangent with banked basis | continuous | continuous | IntersectionObserver `rootMargin:"40% 0px"` switches frameloop `demand/always`; pixelated-transition cover hides canvas | 12 logo/image cards (6 logos repeated), curved planes, radial vignette plane behind cards, DOM radial overlay | camera/lookAt/fog/renderOrder/curve/bank/tangent recovered; exact DOM overlay + depthTest-off layering reproduced; some material/vignette alpha values estimated |
 | A-12 | Why Me | heading lines | load / static | visible | no animation detected in pristine chunk | none | none | none | same | observed from code (no animation) |
 | A-13 | Get Started | `#get-started` heat/fire canvas | IntersectionObserver `rootMargin 240% 0px` + passive global pointermove | warm-started empty heat texture | pointer heat trail, 16-point tail, energy decays `0.88-0.12*calm`; calm on pointer enter of CTA | continuous | exponential smoothing `.08/.22` | none | grid size 7px instead of 10px | camera/grid/tail/smoothing/decay/palette from trusted backup; orthographic camera values and DPR cap `[1,2]` estimated |
 | A-14 | Get Started | heading and CTA | static | visible | no animation detected | none | none | none | same | observed (screenshots) |
@@ -112,3 +112,38 @@ Image order recovered from saved ecommerce HTML: `["/helix/ecommerce-gamermerch.
 ## CHECK
 
 All six sections have rows (Intro A-01..A-03, Problem A-04..A-06, Solution A-07..A-09, Investment A-10, Why Me A-11/A-12, Get Started A-13/A-14); global effects A-15/A-16 are additional. All requested keywords were searched. 18 screenshots exist at the three required widths.
+
+
+### A-11 Why Me (H2) - recovered `.backup` quotes
+
+Verbatim substrings from `D:\site\_next\static\chunks\1c6f03684e000bfd.js.backup` line 1 (trusted pristine chunk):
+
+```js
+let eQ=["/logos/urbanjungle.png","/logos/halfords.png","/logos/missguided.png","/logos/cooplands.png","/logos/maria-akerberg.png","/logos/pyb.png","/logos/urbanjungle.png","/logos/halfords.png","/logos/missguided.png","/logos/cooplands.png","/logos/maria-akerberg.png","/logos/pyb.png"];p.preload([...new Set(eQ)]);
+```
+
+```js
+let eK={radiusX:2.2,radiusZ:2,tiltX:h.MathUtils.degToRad(16),tiltXEnd:h.MathUtils.degToRad(-22),tiltZ:h.MathUtils.degToRad(28),tiltZEnd:h.MathUtils.degToRad(-6),cx:.12,cy:.06,speed:.16,scrollTurns:.85,bank:1,curveRadius:1.6},eJ=[3.2,2.7],e0={progress:0};function e1(e){return h.MathUtils.lerp(.4,.9,h.MathUtils.smoothstep(e,.1,.9))}
+```
+
+```js
+let n=e1(e0.progress);e2.x=h.MathUtils.lerp(eK.tiltX,eK.tiltXEnd,n),e2.z=h.MathUtils.lerp(eK.tiltZ,eK.tiltZEnd,n),t.set(Math.sin(e)*eK.radiusX,0,Math.cos(e)*eK.radiusZ),t.applyEuler(e2),t.x+=eK.cx,t.y+=eK.cy
+```
+
+```js
+let l=i/r*Math.PI*2,...;let n=l+e1(e0.progress)*Math.PI*2*eK.scrollTurns+e;to(n,e5),to(n+.05,e4),... t.position.copy(e5),t.quaternion.copy(tr),t.renderOrder=10*(e5.z>0)
+```
+
+```js
+function tl(){... radialGradient(256,256,61.44,256,256,256);n.addColorStop(0,"rgba(5, 5, 5, 0.88)"),n.addColorStop(.45,"rgba(5, 5, 5, 0.5)"),n.addColorStop(1,"rgba(5, 5, 5, 0)"),... (0,t.jsxs)("mesh",{position:[eK.cx,eK.cy,0],renderOrder:5,children:[(0,t.jsx)("planeGeometry",{args:eJ}),(0,t.jsx)("meshBasicMaterial",{map:e,transparent:!0,depthTest:!1,depthWrite:!1,toneMapped:!1})]})}
+```
+
+```js
+... (0,t.jsx)(i.Canvas,{frameloop:a?"always":"demand",camera:{position:[0,2.2,8.5],fov:42},dpr:[1,2],gl:{antialias:!0,alpha:!0,powerPreference:"high-performance",stencil:!1},onCreated:({gl:e})=>e.setClearColor(0,0),...})
+```
+
+```js
+let e=new IntersectionObserver(([e])=>{e.isIntersecting&&c(!0)},{rootMargin:"40% 0px"}); ... let e=s.ScrollTrigger.create({trigger:r.current,start:"top bottom",end:"bottom top",invalidateOnRefresh:!0,onUpdate:e=>{e0.progress=e.progress}});
+```
+
+DOM/layering recovered: Why Me section uses a full-bleed absolute media container (`eq`: absolute inset:0, z-index:2, pointer-events:none) holding the Canvas behind the heading; the heading/content sits above it (z-index:3) with a radial dark overlay (`background: radial-gradient(ellipse 58% 48% at 50% 46%, rgba(0,0,0,0.62)... )`). There is no front/back canvas split in the recovered code; depth ordering is handled by per-card `renderOrder = 10*(z>0)` plus `depthTest:false/depthWrite:false` and the vignette mesh at `renderOrder:5`. Estimated deviation: original `radiusZ` was 2.0 (ellipse); config uses 2.2 for a circular orbit to satisfy the H2 equal-distance acceptance test and `params.estimated:true` is set. Camera `near/far` not in recovered snippet (schema defaults/values kept).

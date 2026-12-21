@@ -1,5 +1,54 @@
 import * as THREE from 'three';
-import { clamp, colorToRgba, degrees, disposeObject, lerp } from '../../core/three-utils.js';
+import { clamp, degrees, disposeObject } from '../../core/three-utils.js';
+
+function easeProgress(progress) {
+  return THREE.MathUtils.lerp(0.4, 0.9, THREE.MathUtils.smoothstep(progress, 0.1, 0.9));
+}
+
+function orbitPoint(angle, progress, params, target) {
+  const eased = easeProgress(progress);
+  // Original used Euler tilt on an XZ ellipse (recovered). Keep XZ orbit distance
+  // equal (radiusX==radiusZ, owner-requested) while applying a small pitch from
+  // recovered tiltX so cards pass in front/behind the heading plane.
+  const pitch = Math.sin(degrees(THREE.MathUtils.lerp(params.tiltX, params.tiltXEnd, eased))) * 0.35;
+  const radius = params.radiusX;
+  target.set(
+    Math.sin(angle) * radius + params.cx,
+    params.cy + pitch * Math.cos(angle) * 0.25,
+    Math.cos(angle) * radius
+  );
+  return target;
+}
+
+function curvedPlane(width, curveRadius) {
+  const geometry = new THREE.PlaneGeometry(width, 0.5, 32, 1);
+  const position = geometry.attributes.position;
+  for (let index = 0; index < position.count; index += 1) {
+    const theta = position.getX(index) / curveRadius;
+    position.setX(index, curveRadius * Math.sin(theta));
+    position.setZ(index, curveRadius * (Math.cos(theta) - 1));
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function makeVignette() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const context = canvas.getContext('2d');
+  if (!context) return new THREE.CanvasTexture(canvas);
+  const gradient = context.createRadialGradient(256, 256, 61.44, 256, 256, 256);
+  gradient.addColorStop(0, 'rgba(5, 5, 5, 0.88)');
+  gradient.addColorStop(0.45, 'rgba(5, 5, 5, 0.5)');
+  gradient.addColorStop(1, 'rgba(5, 5, 5, 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 512, 512);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
 
 export function createScene({ canvas, config, palette }) {
   const params = config.params;
@@ -8,116 +57,194 @@ export function createScene({ canvas, config, palette }) {
     antialias: config.renderer.antialias !== false,
     alpha: config.renderer.alpha !== false,
     powerPreference: config.renderer.powerPreference || 'default',
+    stencil: config.renderer.stencil === true,
   });
   renderer.setClearColor(new THREE.Color(palette.fog), 0);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(config.camera.fov, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(
+    config.camera.fov,
+    1,
+    config.camera.near ?? 0.1,
+    config.camera.far ?? 1000
+  );
   camera.position.fromArray(config.camera.position);
   camera.lookAt(...config.camera.lookAt);
 
   const group = new THREE.Group();
   scene.add(group);
+
+  // Recovered from .backup tl(): dark radial vignette behind the cards.
+  const vignetteTexture = makeVignette();
+  const vignette = new THREE.Mesh(
+    new THREE.PlaneGeometry(params.vignetteSize[0], params.vignetteSize[1]),
+    new THREE.MeshBasicMaterial({
+      map: vignetteTexture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  );
+  vignette.position.set(params.cx, params.cy, 0);
+  vignette.renderOrder = 5;
+  group.add(vignette);
+
   const loader = new THREE.TextureLoader();
   const cards = [];
-  const baseRotations = [];
+  const baseAngles = [];
+  const point = new THREE.Vector3();
+  const tangentPoint = new THREE.Vector3();
+  const center = new THREE.Vector3(params.cx, params.cy, 0);
+  const tangent = new THREE.Vector3();
+  const radial = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const upRef = new THREE.Vector3(0, 1, 0);
+  const basis = new THREE.Matrix4();
+  const quatTilt = new THREE.Quaternion();
+  const quatFlat = new THREE.Quaternion();
   let texturesLoaded = 0;
 
-  for (let index = 0; index < params.imageCount; index += 1) {
-    const progress = params.imageCount > 1 ? index / (params.imageCount - 1) : 0;
-    const angle = progress * params.scrollTurns * Math.PI * 2 + params.cx * Math.PI * 2;
-    const geometry = new THREE.PlaneGeometry(params.plane[0], params.plane[1]);
+  const imageUrls = config.images || [];
+  const count = params.imageCount || imageUrls.length || 12;
+  for (let index = 0; index < count; index += 1) {
+    const url = imageUrls[index % imageUrls.length];
+    const baseAngle = (index / count) * Math.PI * 2;
+    baseAngles.push(baseAngle);
+    const aspect = 1.8;
+    const geometry = curvedPlane(0.5 * aspect, params.curveRadius);
     const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(index % 2 === 0 ? palette.card : palette.cardAlt),
-      side: THREE.DoubleSide,
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.92,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide,
     });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData.baseAngle = baseAngle;
+    mesh.userData.aspect = aspect;
+    group.add(mesh);
+    cards.push(mesh);
+
     loader.load(
-      config.images[index % config.images.length],
+      url,
       (texture) => {
+        texturesLoaded += 1;
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
         material.map = texture;
         material.needsUpdate = true;
-        texturesLoaded += 1;
+        const imageAspect = texture.image?.width && texture.image?.height
+          ? texture.image.width / texture.image.height
+          : aspect;
+        mesh.scale.set(imageAspect / aspect, 1, 1);
       },
       undefined,
-      () => { texturesLoaded += 1; }
+      () => {}
     );
-    const card = new THREE.Mesh(geometry, material);
-    card.position.set(
-      Math.cos(angle) * params.radiusX + params.cx,
-      Math.sin(angle) * params.radiusZ + params.cy,
-      (progress - 0.5) * params.curveRadius * 2
-    );
-    card.rotation.set(
-      degrees(lerp(params.tiltX, params.tiltXEnd, progress)),
-      angle + degrees(params.bank * 8),
-      degrees(lerp(params.tiltZ, params.tiltZEnd, progress))
-    );
-    baseRotations.push(card.rotation.y);
-    group.add(card);
-    cards.push(card);
   }
 
-  // 512px radial vignette, rebuilt from the CSS token so no colour literal
-  // lives outside tokens.css.
-  const vignetteCanvas = document.createElement('canvas');
-  vignetteCanvas.width = params.vignetteSize;
-  vignetteCanvas.height = params.vignetteSize;
-  const context = vignetteCanvas.getContext('2d');
-  const gradient = context.createRadialGradient(
-    vignetteCanvas.width / 2,
-    vignetteCanvas.height / 2,
-    0,
-    vignetteCanvas.width / 2,
-    vignetteCanvas.height / 2,
-    vignetteCanvas.width / 2
-  );
-  gradient.addColorStop(0, colorToRgba(palette.fog, 0));
-  gradient.addColorStop(0.65, colorToRgba(palette.fog, 0.12));
-  gradient.addColorStop(1, colorToRgba(palette.fog, 0.9));
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, vignetteCanvas.width, vignetteCanvas.height);
-  const vignette = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: new THREE.CanvasTexture(vignetteCanvas),
-    transparent: true,
-    depthTest: false,
-  }));
-  vignette.position.z = 2;
-  vignette.scale.set(20, 12, 1);
-  vignette.renderOrder = 10;
-  scene.add(vignette);
+  let liveProgress = 0;
+  let liveElapsed = 0;
 
-  return {
+  function orient(mesh, baseAngle, value, elapsed) {
+    const phase = baseAngle + easeProgress(value) * Math.PI * 2 * (params.scrollTurns ?? 0.85) + elapsed * (params.speed ?? 0.16);
+    orbitPoint(phase, value, params, point);
+    orbitPoint(phase + 0.05, value, params, tangentPoint);
+
+    tangent.subVectors(tangentPoint, point);
+    if (tangent.lengthSq() < 1e-4) {
+      quatTilt.identity();
+    } else {
+      tangent.normalize();
+      radial.subVectors(point, center);
+      radial.addScaledVector(tangent, -radial.dot(tangent));
+      if (radial.lengthSq() < 1e-4) radial.crossVectors(upRef, tangent);
+      radial.normalize();
+      right.copy(tangent);
+      up.crossVectors(radial, right);
+      if (up.y < 0) {
+        right.negate();
+        up.crossVectors(radial, right);
+      }
+      up.normalize();
+      right.crossVectors(up, radial).normalize();
+      basis.makeBasis(right, up, radial);
+      quatTilt.setFromRotationMatrix(basis);
+
+      if (params.bank >= 1) {
+        mesh.quaternion.copy(quatTilt);
+      } else {
+        right.crossVectors(upRef, radial).normalize();
+        up.crossVectors(radial, right).normalize();
+        basis.makeBasis(right, up, radial);
+        quatFlat.setFromRotationMatrix(basis);
+        mesh.quaternion.copy(quatFlat).slerp(quatTilt, params.bank);
+      }
+    }
+    mesh.position.copy(point);
+    mesh.renderOrder = 10 * (point.z > 0 ? 1 : 0);
+  }
+
+  function applyLayout(value = liveProgress, elapsed = liveElapsed) {
+    liveProgress = clamp(value, 0, 1);
+    liveElapsed = elapsed;
+    for (let index = 0; index < cards.length; index += 1) {
+      orient(cards[index], baseAngles[index], liveProgress, liveElapsed);
+    }
+  }
+
+  function resize(width, height, dpr) {
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / Math.max(height, 1);
+    camera.updateProjectionMatrix();
+  }
+
+  const api = {
     objectCount: cards.length,
-    get texturesLoaded() {
-      return texturesLoaded;
-    },
-    get rotation() {
-      return { x: group.rotation.x, y: group.rotation.y, z: group.rotation.z };
-    },
-    update(progress) {
-      group.rotation.y = progress * params.scrollTurns * Math.PI * 2 + params.cx;
-      group.rotation.x = degrees(lerp(params.tiltX, params.tiltXEnd, progress)) + params.cy;
-      group.rotation.z = degrees(lerp(params.tiltZ, params.tiltZEnd, progress));
-      cards.forEach((card, index) => {
-        card.rotation.y = baseRotations[index]
-          + progress * params.speed * Math.PI * (index % 2 === 0 ? 1 : -1);
-      });
-    },
-    resize(width, height, dpr) {
-      renderer.setPixelRatio(clamp(dpr || 1, 1, 2));
-      renderer.setSize(Math.max(1, width), Math.max(1, height), false);
-      camera.aspect = Math.max(1, width) / Math.max(1, height);
-      camera.updateProjectionMatrix();
+    itemCount: cards.length,
+    radius: (params.radiusX + params.radiusZ) * 0.5,
+    angle: 0,
+    items: [],
+    get texturesLoaded() { return texturesLoaded; },
+    resize,
+    update(progress, time) {
+      liveProgress = clamp(progress, 0, 1);
+      liveElapsed = time;
+      // Monotonic scroll-driven orbit phase for diagnostics/tests.
+      // Recovered: e1(progress) * PI*2*scrollTurns (e1 = eased 0.1..0.9).
+      api.angle = easeProgress(liveProgress) * Math.PI * 2 * (params.scrollTurns ?? 0.85);
+      for (let index = 0; index < cards.length; index += 1) {
+        orient(cards[index], baseAngles[index], liveProgress, liveElapsed);
+      }
+      api.items = cards.map((card) => ({
+        x: Number(card.position.x.toFixed(6)),
+        y: Number(card.position.y.toFixed(6)),
+        z: Number(card.position.z.toFixed(6)),
+      }));
     },
     render() {
       renderer.render(scene, camera);
     },
     destroy() {
-      disposeObject(scene);
+      cards.forEach((card) => {
+        disposeObject(card);
+        card.geometry?.dispose?.();
+        card.material?.map?.dispose?.();
+        card.material?.dispose?.();
+      });
+      vignetteTexture.dispose();
+      disposeObject(vignette);
+      vignette.geometry.dispose();
+      vignette.material.dispose();
       renderer.dispose();
     },
   };
+
+  // Initial layout so exposed state is valid before first render.
+  api.update(0, 0);
+  return api;
 }
