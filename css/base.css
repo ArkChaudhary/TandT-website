@@ -1,0 +1,448 @@
+/* ===== base.css (from src/styles/base.css) ===== */
+:root {
+  color-scheme: dark;
+}
+
+html {
+  font-size: 62.5%;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ===== layout.css (from src/styles/layout.css) ===== */
+/* Global layout. Static layout is the default. Full-motion tall pinned scenes
+   are enabled only by html[data-motion='full'] (set in main.js).
+   Section-specific rules live in src/sections/<name>/<name>.css. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html.lenis {
+    scroll-behavior: auto;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+section[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* STATIC DEFAULT: normal document flow, readable content, no sticky scenes. */
+.section {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  padding: calc(var(--space-10) + var(--space-6)) var(--space-4) var(--space-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+/* Intro and Get Started posters are cover layers behind the content, never
+   flex siblings that consume flow space. */
+.section-intro,
+.section-get-started {
+  display: block;
+}
+
+.intro-media,
+.get-started-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Shared declarations stay grouped here so the built CSS preserves the
+   pre-refactor cascade and size; section files only add their own rules. */
+.section-problem,
+.section-solution,
+.section-investment {
+  background: var(--color-bg-solid);
+}
+
+.intro-media img,
+.why-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.intro-inner h1 span,
+.investment-inner h2 em,
+.get-started-inner h2 em {
+  display: block;
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+.section-problem h2 span,
+.problem-aside,
+.solution-copy span {
+  display: block;
+}
+
+.static-content {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+.intro-inner,
+.problem-inner,
+.solution-inner,
+.investment-inner,
+.why-inner,
+.get-started-inner {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: var(--container);
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  z-index: 1;
+}
+
+/* FULL MOTION: tall pinned scenes. */
+html[data-motion='full'] .section {
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0;
+}
+
+html[data-motion='full'] .intro-media,
+html[data-motion='full'] .get-started-media,
+html[data-motion='full'] .why-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+html[data-motion='full'] .intro-media img,
+html[data-motion='full'] .why-media > img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+html[data-motion='full'] .section-why,
+html[data-motion='full'] .section-get-started {
+  height: 100vh;
+}
+
+html[data-motion='full'] .intro-inner,
+html[data-motion='full'] .problem-inner,
+html[data-motion='full'] .solution-inner,
+html[data-motion='full'] .investment-inner,
+html[data-motion='full'] .why-inner,
+html[data-motion='full'] .get-started-inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+}
+
+/* JS-added Three.js canvases. The poster/background underneath stays visible
+   until a renderer is ready and after any context loss. */
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scene-canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .section {
+    min-height: 100svh;
+    padding: var(--space-10) var(--space-4);
+  }
+}
+
+@media (min-width: 1500px) and (min-height: 1000px) {
+  html {
+    font-size: 0.594vw;
+  }
+}
+
+/* ===== header.css (from src/styles/header.css) ===== */
+/* Header, navigation, buttons and loader. */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-solid);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.loader--done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader__inner {
+  width: min(32rem, 70vw);
+  text-align: center;
+}
+
+.loader__brand {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.loader__bar {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.loader__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.2s linear;
+}
+
+.loader__status {
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xxs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .loader__fill {
+    transition: none;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -10rem;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-hero-veil);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+.brand {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  column-gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+}
+
+.brand-role {
+  grid-column: 1 / -1;
+  font-size: var(--text-xxs);
+  color: var(--color-text-muted);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.site-nav a {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.site-nav a[aria-current='true'] {
+  color: var(--color-text);
+}
+
+.site-nav a::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: var(--space-1);
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.site-nav a.is-active,
+.site-nav a:hover {
+  color: var(--color-text);
+}
+
+.site-nav a[aria-current='true']::after,
+.site-nav a.is-active::after {
+  transform: scaleX(1);
+}
+
+.header-cta,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  background: var(--color-veil-light);
+}
+
+.header-cta:hover,
+.button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .site-nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: var(--space-3);
+  }
+
+  .site-nav a {
+    font-size: var(--text-xxs);
+  }
+
+  .header-cta {
+    padding: var(--space-1) var(--space-3);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .site-nav {
+    gap: var(--space-3);
+  }
+}

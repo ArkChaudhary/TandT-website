@@ -1,0 +1,396 @@
+/* ===== intro.css (from src/sections/intro/intro.css) ===== */
+/* Intro section: static poster layer, pinned scroll scene and typography. */
+
+html[data-motion='full'] .section-intro {
+  display: block;
+}
+
+html[data-motion='full'] .section-intro {
+  height: 500vh;
+}
+
+/* Both layers stick at top 0 inside the same tall section. A negative bottom
+   margin lets the content overlap the poster, so the image fills the viewport
+   for the entire pin without relying on z-index: -1. */
+html[data-motion='full'] .intro-media {
+  position: sticky;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  margin-bottom: -100vh;
+}
+
+html[data-motion='full'] .intro-inner {
+  z-index: 1;
+}
+
+.intro-inner h1 {
+  font-size: var(--text-display);
+}
+
+.intro-inner p {
+  max-width: var(--container-narrow);
+  margin: var(--space-6) 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+/* ===== problem.css (from src/sections/problem/problem.css) ===== */
+/* The Problem section: statement, cards and their full-mode pin. */
+
+html[data-motion='full'] .section-problem {
+  height: 740vh;
+}
+
+/* The pinned column is taller than a short viewport. Safe centring keeps its
+   first line below the fixed header instead of overflowing the top edge. */
+html[data-motion='full'] .problem-inner {
+  justify-content: center;
+  justify-content: safe center;
+  padding-top: var(--header-height);
+  padding-bottom: var(--space-4);
+}
+
+.section-problem h2 {
+  font-size: var(--text-problem);
+}
+
+.problem-aside {
+  margin-top: var(--space-7);
+  font-size: var(--text-fluid-sm);
+}
+
+.problem-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.problem-card {
+  min-height: 24rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  background: var(--color-veil);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.problem-card h3 {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+  text-transform: uppercase;
+}
+
+.problem-card img {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .problem-cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  .problem-card {
+    min-height: 12rem;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .problem-card img {
+    width: 6rem;
+    max-height: 6rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .problem-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 720px) {
+  html[data-motion='full'] .problem-card {
+    min-height: 18rem;
+  }
+
+  html[data-motion='full'] .problem-card img {
+    max-height: 8rem;
+  }
+
+  html[data-motion='full'] .problem-aside {
+    margin-top: var(--space-4);
+  }
+}
+
+/* ===== solution.css (from src/sections/solution/solution.css) ===== */
+/* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
+
+html[data-motion='full'] .section-solution {
+  height: 760vh;
+}
+
+/* The reference pinned box clips orbiting cards at the viewport edge. */
+html[data-motion='full'] .solution-inner {
+  overflow: hidden;
+}
+
+/* STATIC DEFAULT: the statement reads as normal visible text in the flow. */
+.solution-lines {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+html[data-motion='full'] .solution-lines {
+  position: absolute;
+  inset: 0;
+  gap: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+  /* Reference radius is 0.6 * innerHeight (60vh). GSAP also sets the exact
+     radius as transformPerspective on every line, so rotateX reads as a roll. */
+  perspective: 60vh;
+  transform-style: preserve-3d;
+}
+
+.solution-line {
+  font-family: var(--font-display);
+  font-size: var(--text-fluid-sm);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+}
+
+.solution-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.solution-copy p {
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.solution-iwill {
+  margin-top: var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-fluid-sm);
+  text-transform: uppercase;
+}
+
+/* STATIC DEFAULT: non-overlapping grid (1 / 2 / 3 columns by breakpoint). */
+.solution-cards {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  pointer-events: auto;
+}
+
+.solution-card {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  background: var(--color-veil-heavy);
+}
+
+html[data-motion='full'] .solution-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  margin-top: 0;
+  pointer-events: none;
+}
+
+/* Original placement is top:50%/left:50% plus GSAP xPercent/yPercent:-50.
+   The orbit x/y values are therefore relative to the screen centre. */
+html[data-motion='full'] .solution-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: min(30rem, 42vw);
+  height: 14rem;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+html[data-motion='full'] .solution-card p {
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.solution-card span {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.solution-card p {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+@media (max-width: 767px) {
+  /* Static cards stay a normal 1-column grid. In full mode the cards remain
+     absolutely positioned inside the pinned 100vh box and are animated. */
+  html[data-motion='full'] .solution-card {
+    width: 86vw;
+    max-width: none;
+    top: 50%;
+    left: 50% !important;
+    right: auto !important;
+    margin-top: 0;
+    pointer-events: auto;
+  }
+
+  html[data-motion='full'] .solution-cards {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    margin-top: 0;
+  }
+
+  .solution-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .solution-lines {
+    opacity: 0.5;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .solution-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== investment.css (from src/sections/investment/investment.css) ===== */
+/* Investment section: statement, price and closing copy. */
+
+html[data-motion='full'] .section-investment {
+  height: 400vh;
+}
+
+.investment-inner {
+  max-width: var(--container-narrow);
+}
+
+.investment-inner h2 {
+  font-size: var(--text-investment);
+}
+
+.investment-price {
+  margin: var(--space-7) 0 var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  text-transform: uppercase;
+}
+
+.investment-inner > p:last-child {
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+@media (max-width: 767px) {
+  .investment-inner > p:last-child {
+    font-size: var(--text-sm);
+  }
+}
+
+/* ===== why-me.css (from src/sections/why-me/why-me.css) ===== */
+/* Why Me section: static logo strip and its lazy 3D column. */
+
+.why-media {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  width: 100%;
+  height: 28svh;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
+}
+
+.section-why {
+  background: var(--color-hero-veil-strong);
+}
+
+#why-me .why-media.is-scene-ready > img,
+#why-me .why-media.is-scene-ready .why-logos {
+  opacity: 0;
+}
+
+.why-inner h2 {
+  font-size: var(--text-why);
+}
+
+.why-inner h2 > span {
+  display: block;
+}
+
+.why-logos {
+  position: absolute;
+  inset: auto var(--space-6) var(--space-6) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.why-logos img {
+  width: auto;
+  height: 2.4rem;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .why-media > img {
+    opacity: 0.22;
+  }
+}
+
+/* ===== get-started.css (from src/sections/get-started/get-started.css) ===== */
+/* Get Started section: poster, heading, CTA and lazy heat canvas. */
+
+.get-started-inner {
+  text-align: center;
+}
+
+.get-started-inner h2 {
+  font-size: var(--text-get-started);
+  margin-bottom: var(--space-7);
+}
+
+.get-started-media {
+  background: var(--color-hero-veil-strong);
+}
+
