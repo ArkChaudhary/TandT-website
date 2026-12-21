@@ -1,6 +1,6 @@
 import Ajv from 'ajv';
 
-// ===== config-loader.js (from src/core/config-loader.js) =====
+// ===== Config loader =====
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 
@@ -172,7 +172,7 @@ export async function loadSiteConfig(
   }
 }
 
-// ===== asset-loader.js (from src/core/asset-loader.js) =====
+// ===== Asset loader =====
 
 
 function fontDescriptor(asset) {
@@ -318,7 +318,7 @@ export async function loadAssets(manifestPath = '/config/assets.json', onProgres
 export { loadOptionalAssets };
 
 
-// ===== loader.js (from src/controllers/loader.js) =====
+// ===== Loader =====
 /** Visual loader. Markup is in index.html so there is no flash of unstyled page;
  * JS adopts the existing element (or creates it as a fallback). */
 export class Loader {

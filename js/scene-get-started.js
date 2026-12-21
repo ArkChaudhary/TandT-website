@@ -1,4 +1,4 @@
-// ===== get-started-scene.js (from src/sections/get-started/get-started-scene.js) =====
+// ===== Get started scene =====
 import * as THREE from 'three';
 import { clamp, tokenToVector3 } from './scene-helpers.js';
 
@@ -217,7 +217,7 @@ export function createScene({ canvas, config, palette, container }) {
   };
 }
 
-// ===== heat-field.js (from src/sections/get-started/heat-field.js) =====
+// ===== Heat field =====
 
 /* T14c heat field simulation. The grid, 16-point tail, smoothing and decay
    constants are read from get-started.json; this module only advances the

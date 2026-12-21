@@ -1,4 +1,4 @@
-// ===== hero-scene.js (from src/sections/intro/hero-scene.js) =====
+// ===== Hero scene =====
 import * as THREE from 'three';
 import { clamp, lerp, disposeObject } from './scene-helpers.js';
 
@@ -107,7 +107,7 @@ export async function createScene({ canvas, config, palette }) {
   };
 }
 
-// ===== helix-cards.js (from src/sections/intro/helix-cards.js) =====
+// ===== Helix cards =====
 
 // Recovered from the pristine .backup chunk (line 1). B() places a card on a
 // curved helix; the second call with offset 0.08 supplies the forward tangent
@@ -244,7 +244,7 @@ export function createHelixCards({ group, settings, textures }) {
   };
 }
 
-// ===== helix-pixelation.js (from src/sections/intro/helix-pixelation.js) =====
+// ===== Helix pixelation =====
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';

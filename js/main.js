@@ -3,13 +3,10 @@ import 'lenis/dist/lenis.css';
 import gsap from 'gsap';
 
 // Styles are linked from index.html so they also apply with JavaScript disabled.
-// Cascade order: base -> layout -> header -> intro -> problem -> solution ->
-// investment -> why-me -> get-started -> dialog. Section CSS lives beside its
-// section under src/sections/<name>/<name>.css; responsive rules stay with the
-// section or shared file they affect. Keep this order when adding a section.
+// Cascade order: tokens.css -> base.css -> sections.css -> dialog.css.
 import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig, loadAssets, loadOptionalAssets, Loader } from './loading.js';
 import { AnimationEngine } from './animations.js';
-import { initContactForm } from './contact-form.js';
+import { initContactForm, isPlainAnchorClick } from './contact-form.js';
 import { initScenes } from './scenes.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -135,7 +132,7 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
 })();
 
 
-// ===== scroll.js (from src/controllers/scroll.js) =====
+// ===== Scroll =====
 
 /**
  * Smooth scrolling via Lenis, synced to GSAP ScrollTrigger.
@@ -172,21 +169,12 @@ export function initScroll({ reducedMotion = false } = {}) {
   };
 }
 
-// ===== navigation.js (from src/controllers/navigation.js) =====
+// ===== Navigation =====
 /**
  * Navigation: active-state on scroll, smooth anchor scroll, and hash sync.
  * Works with or without Lenis (reduced-motion keeps native scroll).
  */
 
-/** Shared click rules: only plain primary-button left clicks are hijacked. */
-export function isPlainAnchorClick(event) {
-  return !event.defaultPrevented
-    && event.button === 0
-    && !event.metaKey
-    && !event.ctrlKey
-    && !event.shiftKey
-    && !event.altKey;
-}
 
 export function initNavigation(lenis, { reducedMotion = false } = {}) {
   const links = Array.from(document.querySelectorAll('.site-nav a[data-section]'));

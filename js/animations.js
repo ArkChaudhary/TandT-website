@@ -4,7 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-// ===== animation-values.js (from src/core/animation-values.js) =====
+// ===== Animation values =====
 /* Value resolution helpers for the animation engine.
    Kept separate from type builders so timing, easing and viewport maths stay
    identical across every animation type. */
@@ -205,7 +205,7 @@ export {
   stageState,
 };
 
-// ===== animation-types.js (from src/core/animation-types.js) =====
+// ===== Animation types =====
 /* Animation type builders. Each builder turns resolved values into an `apply`
    function; timing, easing and value maths live in animation-values.js. */
 
@@ -362,7 +362,7 @@ export {
   buildSequenceApply,
 };
 
-// ===== animation-engine.js (from src/core/animation-engine.js) =====
+// ===== Animation engine =====
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 

@@ -20,7 +20,7 @@ test.describe('T14a/H1 Three.js hero scene', () => {
     await gotoMotion(page, { motion: '0' });
 
     expect(await page.locator('canvas.scene-canvas').count()).toBe(0);
-    expect(requests.some((url) => url.includes('-scene.js') || url.includes('heat-field.js'))).toBe(false);
+    expect(requests.some((url) => /\/js\/scene-[^/?]+\.js(?:\?|$)/.test(url))).toBe(false);
     expect(await page.locator('#intro .intro-media img').isVisible()).toBe(true);
   });
 

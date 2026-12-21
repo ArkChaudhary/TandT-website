@@ -1,4 +1,4 @@
-// isPlainAnchorClick moved here to avoid a cycle when navigation merged into main.js
+// Shared plain-primary-click rules for navigation and contact triggers.
 export function isPlainAnchorClick(event) {
   return !event.defaultPrevented
     && event.button === 0
