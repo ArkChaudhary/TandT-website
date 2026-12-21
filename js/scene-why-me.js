@@ -50,7 +50,7 @@ function makeVignette() {
   return texture;
 }
 
-export function createScene({ canvas, config, palette }) {
+export function createScene({ canvas, config, palette, container }) {
   const params = config.params;
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -60,6 +60,18 @@ export function createScene({ canvas, config, palette }) {
     stencil: config.renderer.stencil === true,
   });
   renderer.setClearColor(new THREE.Color(palette.fog), 0);
+
+  const frontCanvas = document.createElement('canvas');
+  frontCanvas.className = 'scene-canvas scene-canvas--front';
+  frontCanvas.setAttribute('aria-hidden', 'true');
+  frontCanvas.dataset.ready = 'true';
+  container.parentElement.appendChild(frontCanvas);
+  const front = new THREE.WebGLRenderer({ canvas: frontCanvas, antialias: true, alpha: true });
+  front.setClearColor(0x000000, 0);
+
+  // A plane keeps the side its normal points to.
+  renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)]; // z <= 0
+  front.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)]; // z >= 0
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
@@ -197,10 +209,15 @@ export function createScene({ canvas, config, palette }) {
   }
 
   function resize(width, height, dpr) {
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
+    // Wider ring on wide screens, smaller on phones.
+    params.radiusX = THREE.MathUtils.clamp(camera.aspect * 2, 1.3, 3.4);
+    api.radius = params.radiusX;
+    for (const target of [renderer, front]) {
+      target.setPixelRatio(dpr);
+      target.setSize(width, height, false);
+    }
   }
 
   const api = {
@@ -227,7 +244,10 @@ export function createScene({ canvas, config, palette }) {
       }));
     },
     render() {
+      vignette.visible = true;
       renderer.render(scene, camera);
+      vignette.visible = false; // never draw the dark disc over the heading
+      front.render(scene, camera);
     },
     destroy() {
       cards.forEach((card) => {
@@ -241,6 +261,8 @@ export function createScene({ canvas, config, palette }) {
       vignette.geometry.dispose();
       vignette.material.dispose();
       renderer.dispose();
+      front.dispose();
+      frontCanvas.remove();
     },
   };
 

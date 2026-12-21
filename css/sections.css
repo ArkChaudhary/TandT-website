@@ -132,6 +132,18 @@ html[data-motion='full'] .problem-inner {
   }
 }
 
+@media (max-width: 767px) {
+  html[data-motion='full'] .section-problem h2 { font-size: 2.8rem; }
+  html[data-motion='full'] .problem-aside { margin-top: var(--space-3); font-size: 2rem; }
+  html[data-motion='full'] .problem-cards { margin-top: var(--space-3); gap: var(--space-1); }
+  html[data-motion='full'] .problem-card {
+    min-height: 0;
+    padding: var(--space-2) var(--space-3);
+  }
+  html[data-motion='full'] .problem-card h3 { font-size: var(--text-xxs); }
+  html[data-motion='full'] .problem-card img { width: 3.6rem; max-height: 3.6rem; }
+}
+
 /* ===== Solution ===== */
 /* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
 
@@ -143,6 +155,8 @@ html[data-motion='full'] .section-solution {
 html[data-motion='full'] .solution-inner {
   overflow: hidden;
 }
+
+html[data-motion='full'] .solution-inner { max-width: none; }
 
 /* STATIC DEFAULT: the statement reads as normal visible text in the flow. */
 .solution-lines {
@@ -377,6 +391,10 @@ html[data-motion='full'] .section-investment {
     opacity: 0.22;
   }
 }
+
+html[data-motion='full'] .why-media { height: 100%; margin: 0; }
+html[data-motion='full'] .section-why { height: 300vh; }
+.scene-canvas.scene-canvas--front { z-index: 2; }
 
 /* ===== Get Started ===== */
 /* Get Started section: poster, heading, CTA and lazy heat canvas. */

@@ -23,7 +23,10 @@ async function loadTextures(paths) {
  * recovered; only the camera near/far planes are estimated (see hero.json).
  */
 export async function createScene({ canvas, config, palette }) {
-  const settings = config.params.helix;
+  const base = config.params.helix;
+  const host = canvas.parentElement;
+  const aspect = host.clientWidth / Math.max(host.clientHeight, 1);
+  const settings = base.wide && aspect >= base.wide.minAspect ? { ...base, ...base.wide } : base;
   const imagePaths = config.images || [];
   if (!imagePaths.length) throw new Error('hero scene requires config.images');
 

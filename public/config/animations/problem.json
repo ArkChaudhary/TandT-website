@@ -42,10 +42,10 @@
       "breakpoints": {
         "mobile": {
           "stages": [
-            { "id": "enter", "progress": 0, "values": { "opacity": 0, "xVw": 0, "yVh": 4, "rotation": 6 } },
-            { "id": "settle", "progress": 0.35, "values": { "opacity": 1, "xVw": 0, "yVh": -4, "rotation": 0 } },
-            { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "xVw": 0, "yVh": -4, "rotation": 0 } },
-            { "id": "exit", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -16, "rotation": 0 } }
+            { "id": "enter", "progress": 0, "values": { "opacity": 0, "xVw": 0, "yVh": 6, "rotation": 6 } },
+            { "id": "settle", "progress": 0.35, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
+            { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
+            { "id": "exit", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -12, "rotation": 0 } }
           ]
         }
       },

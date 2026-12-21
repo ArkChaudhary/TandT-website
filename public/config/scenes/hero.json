@@ -52,17 +52,25 @@
       "radius": 1.55,
       "turns": 2.35,
       "totalHeight": 7.4,
-      "yStart": -8.2,
-      "yEnd": 13.2,
-      "spin": 11.9380520837,
+      "yStart": -10.8,
+      "yEnd": 12.0,
+      "spin": 49.9380520837,
       "cardHeight": 1.38,
       "curveRadius": 2.35,
       "bank": 1,
-      "gap": 0.32,
+      "gap": 0.12,
       "minAspect": 0.85,
       "maxAspect": 1.7,
       "cardCount": 12,
-      "estimated": false
+      "estimated": false,
+      "wide": {
+        "minAspect": 1.2,
+        "radius": 2.5,
+        "curveRadius": 3.0,
+        "cardHeight": 1.7,
+        "yStart": -11.0,
+        "yEnd": 12.0
+      }
     },
     "pixelation": {
       "gain": 18,

@@ -171,20 +171,8 @@ export function createScene({ canvas, config, palette, container }) {
     },
     update() {
       if (!field) return;
-      let targetX = 0.5;
-      let targetY = 0.08;
-      let active = false;
-      const rect = container.getBoundingClientRect();
-      if (pointer.hasPoint && rect.bottom > 0 && rect.top < window.innerHeight) {
-        const x = (pointer.clientX - rect.left) / rect.width;
-        const y = 1 - (pointer.clientY - rect.top) / rect.height;
-        if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-          targetX = x;
-          targetY = y;
-          active = true;
-        }
-      }
-      step(field, params, false, calmTarget, active, targetX, targetY);
+      // No pointer input: ambient flames only.
+      step(field, params, false, calmTarget, false, 0.5, 0.08);
     },
     resize(width, height, dpr) {
       const w = Math.max(1, Math.round(width));
