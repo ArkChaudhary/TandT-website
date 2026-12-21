@@ -1,4 +1,4 @@
-/* ===== intro.css (from src/sections/intro/intro.css) ===== */
+/* ===== Intro ===== */
 /* Intro section: static poster layer, pinned scroll scene and typography. */
 
 html[data-motion='full'] .section-intro {
@@ -36,7 +36,7 @@ html[data-motion='full'] .intro-inner {
   line-height: var(--leading-body);
 }
 
-/* ===== problem.css (from src/sections/problem/problem.css) ===== */
+/* ===== Problem ===== */
 /* The Problem section: statement, cards and their full-mode pin. */
 
 html[data-motion='full'] .section-problem {
@@ -132,7 +132,7 @@ html[data-motion='full'] .problem-inner {
   }
 }
 
-/* ===== solution.css (from src/sections/solution/solution.css) ===== */
+/* ===== Solution ===== */
 /* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
 
 html[data-motion='full'] .section-solution {
@@ -294,7 +294,7 @@ html[data-motion='full'] .solution-card p {
   }
 }
 
-/* ===== investment.css (from src/sections/investment/investment.css) ===== */
+/* ===== Investment ===== */
 /* Investment section: statement, price and closing copy. */
 
 html[data-motion='full'] .section-investment {
@@ -327,7 +327,7 @@ html[data-motion='full'] .section-investment {
   }
 }
 
-/* ===== why-me.css (from src/sections/why-me/why-me.css) ===== */
+/* ===== Why Me ===== */
 /* Why Me section: static logo strip and its lazy 3D column. */
 
 .why-media {
@@ -378,7 +378,7 @@ html[data-motion='full'] .section-investment {
   }
 }
 
-/* ===== get-started.css (from src/sections/get-started/get-started.css) ===== */
+/* ===== Get Started ===== */
 /* Get Started section: poster, heading, CTA and lazy heat canvas. */
 
 .get-started-inner {

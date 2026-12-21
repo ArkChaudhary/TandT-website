@@ -1,6 +1,8 @@
+2026-12-21: repo changed from clone to template foundation.
+
 # Decisions
 
-## Reference trust (T3)
+## Reference trust (historical: T3 clone phase)
 
 - Live URL confirmed by user: `https://www.grilledpixels.com/ecommerce/`.
 - Local saved copy served from `D:\site` with `python -m http.server 8000 --directory D:\site` (port 8000 initially held by unrelated stale servers; cleared them).
@@ -13,7 +15,7 @@
 
 **Decision:** the **live site is the trustworthy reference for current visual design and behaviour**. The saved `ecommerce\index.html` remains the trustworthy source for original copy, section order and initial inline states/values. Do not repair the saved files.
 
-## Renderer decision (T4)
+## Renderer decision (historical: T4 clone phase)
 
 - Hero: observed `three.js r181` canvas in `#intro` and `#why`; chunk `1c6f...js.backup` uses `Canvas`, `useThree`, camera position `[0,-1.1,8.2]`, fov 38, DPR `[1,2]`. Decision: rebuild with Three.js, loaded on demand.
 - Cursor: observed Unicorn Studio scene loaded by chunk `afdc74784cb0a780.js`: `UnicornStudio.addScene({ elementId: "unicorn", filePath: "/cursor-trail.json" })`; `cursor-trail.json` has `gradient`, `mouseDraw`, `pixelate` effects.

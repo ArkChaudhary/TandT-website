@@ -47,10 +47,10 @@ textarea {
   outline-offset: 3px;
 }
 
-/* ===== layout.css (from src/styles/layout.css) ===== */
+/* ===== Layout ===== */
 /* Global layout. Static layout is the default. Full-motion tall pinned scenes
    are enabled only by html[data-motion='full'] (set in main.js).
-   Section-specific rules live in src/sections/<name>/<name>.css. */
+   Section-specific rules live in css/sections.css. */
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -250,7 +250,7 @@ h2 {
   }
 }
 
-/* ===== header.css (from src/styles/header.css) ===== */
+/* ===== Header ===== */
 /* Header, navigation, buttons and loader. */
 
 .loader {
