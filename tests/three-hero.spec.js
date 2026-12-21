@@ -33,7 +33,7 @@ test.describe('T14a/H1 Three.js hero scene', () => {
     const canvas = page.locator('canvas[data-scene="hero"]');
     await expect(canvas).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas).toHaveAttribute('data-ready', 'true');
-    expect(requests.some((url) => url.includes('/src/sections/intro/hero-scene.js'))).toBe(true);
+    expect(requests.some((url) => url.includes('/js/scene-hero.js'))).toBe(true);
     expect(requests.some((url) => url.includes('three'))).toBe(true);
   });
 

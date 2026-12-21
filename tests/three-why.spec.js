@@ -67,7 +67,7 @@ test.describe('T14b/H2 Three.js Why Me scene', () => {
     expect(state.logosOpacity).toBe('0');
     expect(state.ready).toBe(true);
     expect(state.itemCount).toBe(12);
-    expect(requests.some((url) => url.includes('/src/sections/why-me/why-me-scene.js'))).toBe(true);
+    expect(requests.some((url) => url.includes('/js/scene-why-me.js'))).toBe(true);
   });
 
   test('Why Me items orbit on an XZ ring at equal distance from the vertical axis', async ({ page }) => {
