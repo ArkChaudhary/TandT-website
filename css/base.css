@@ -1,3 +1,5 @@
+@import './tokens.css';
+
 /* ===== base.css (from src/styles/base.css) ===== */
 :root {
   color-scheme: dark;
