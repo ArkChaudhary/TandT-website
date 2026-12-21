@@ -143,6 +143,7 @@ export function initScenes({
         progress: 0,
         frameCount: 0,
         objectCount: 0,
+        cardCount: 0,
         size: { width: 0, height: 0, dpr: 1 },
         error: null,
         impl: null,
@@ -152,6 +153,8 @@ export function initScenes({
       const exposedGetters = {
         texturesLoaded: 0,
         rotation: null,
+        rotationY: 0,
+        positionY: 0,
         calmTarget: 0,
         calm: 0,
         mx: 0,
@@ -228,9 +231,10 @@ export function initScenes({
         const module = await loader();
         if (disposed) return;
         const palette = readTokens(config.tokens);
-        const impl = module.createScene({ canvas, config, palette, container, section });
+        const impl = await module.createScene({ canvas, config, palette, container, section });
         record.impl = impl;
         record.objectCount = impl.objectCount || 0;
+        record.cardCount = impl.cardCount ?? impl.objectCount ?? 0;
         record.ready = true;
         canvas.dataset.ready = 'true';
         container.classList.add('is-scene-ready');

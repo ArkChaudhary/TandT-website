@@ -9,12 +9,16 @@
     "antialias": true,
     "alpha": true,
     "powerPreference": "high-performance",
+    "stencil": false,
     "dpr": [1, 2]
   },
   "camera": {
     "position": [0, -1.1, 8.2],
     "fov": 38,
-    "lookAt": [0, 0.35, 0]
+    "near": 0.1,
+    "far": 1000,
+    "lookAt": [0, 0.35, 0],
+    "estimated": true
   },
   "fog": {
     "token": "fog",
@@ -26,11 +30,22 @@
     "threshold": 0
   },
   "tokens": {
-    "fog": "--color-bg-solid",
-    "card": "--color-accent",
-    "cardAlt": "--color-text-soft",
-    "light": "--color-text"
+    "fog": "--color-bg-solid"
   },
+  "images": [
+    "/assets/images/ecommerce-gamermerch.png",
+    "/assets/images/ecommerce-mariaakerberg-home.png",
+    "/assets/images/ecommerce-mariaakerberg.png",
+    "/assets/images/ecommerce-mos.png",
+    "/assets/images/ecommerce-photoscoper.png",
+    "/assets/images/ecommerce-pyb.png",
+    "/assets/images/ecommerce-retreats.png",
+    "/assets/images/ecommerce-studio713.png",
+    "/assets/images/ecommerce-uj-cart.png",
+    "/assets/images/ecommerce-uj.png",
+    "/assets/images/ecommerce-gamermerch.png",
+    "/assets/images/ecommerce-mariaakerberg-home.png"
+  ],
   "params": {
     "groupRotation": [0.12, 0.2, 0.04],
     "helix": {
@@ -46,13 +61,18 @@
       "gap": 0.32,
       "minAspect": 0.85,
       "maxAspect": 1.7,
-      "cardCount": 12
+      "cardCount": 12,
+      "estimated": false
     },
-    "lights": {
-      "ambient": 0.62,
-      "directional": 1.05
+    "pixelation": {
+      "gain": 18,
+      "speedMin": 0.01,
+      "speedMax": 1.2,
+      "rise": 14,
+      "fall": 5,
+      "estimated": false
     },
-    "estimated": true
+    "estimated": false
   },
-  "estimated": true
+  "estimated": false
 }

@@ -42,6 +42,7 @@
         "antialias": { "type": "boolean" },
         "alpha": { "type": "boolean" },
         "powerPreference": { "type": "string" },
+        "stencil": { "type": "boolean" },
         "dpr": {
           "type": "array",
           "minItems": 2,
@@ -62,12 +63,15 @@
           "items": { "type": "number" }
         },
         "fov": { "type": "number", "minimum": 1, "maximum": 170 },
+        "near": { "type": "number", "minimum": 0.001 },
+        "far": { "type": "number", "minimum": 0.001 },
         "lookAt": {
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
           "items": { "type": "number" }
-        }
+        },
+        "estimated": { "type": "boolean" }
       }
     },
     "intersection": {

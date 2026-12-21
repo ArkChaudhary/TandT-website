@@ -11,7 +11,7 @@ async function waitForHero(page) {
   }).toBe(true);
 }
 
-test.describe('T14a Three.js hero scene', () => {
+test.describe('T14a/H1 Three.js hero scene', () => {
   test.setTimeout(120000);
 
   test('static mode keeps the poster and never imports a scene module', async ({ page }) => {
@@ -48,13 +48,63 @@ test.describe('T14a Three.js hero scene', () => {
     await waitForHero(page);
 
     const state = await page.evaluate(() => ({
-      cardCount: window.__clone.scenes.hero.config.params.helix.cardCount,
+      cardCount: window.__clone.scenes.hero.cardCount,
       objectCount: window.__clone.scenes.hero.objectCount,
       configErrors: window.__clone.configErrors,
     }));
     expect(state.cardCount).toBe(6);
     expect(state.objectCount).toBe(6);
     expect(state.configErrors).toEqual([]);
+  });
+
+  test('hero exposes cardCount, rotationY, positionY and progress', async ({ page }) => {
+    await gotoFull(page);
+    await waitForHero(page);
+
+    const state = await page.evaluate(() => {
+      const hero = window.__clone.scenes.hero;
+      return {
+        cardCount: hero.cardCount,
+        hasRotationY: typeof hero.rotationY === 'number',
+        hasPositionY: typeof hero.positionY === 'number',
+        hasProgress: typeof hero.progress === 'number',
+        texturesLoaded: hero.texturesLoaded,
+      };
+    });
+    expect(state.cardCount).toBe(12);
+    expect(state.hasRotationY).toBe(true);
+    expect(state.hasPositionY).toBe(true);
+    expect(state.hasProgress).toBe(true);
+    expect(state.texturesLoaded).toBe(10);
+  });
+
+  test('hero scroll progress drives a monotonic rise and rotation', async ({ page }) => {
+    await gotoFull(page);
+    await waitForHero(page);
+
+    const samples = [];
+    for (const progress of [0, 0.25, 0.5]) {
+      await scrollToProgress(page, 'intro', progress);
+      await waitForRaf(page, 3);
+      samples.push(await page.evaluate((progress) => {
+        const hero = window.__clone.scenes.hero;
+        return {
+          progress: hero.progress,
+          positionY: hero.positionY,
+          rotationY: hero.rotationY,
+          expected: progress,
+        };
+      }, progress));
+    }
+
+    expect(samples[0].progress).toBeCloseTo(0, 1);
+    expect(samples[1].progress).toBeCloseTo(0.25, 1);
+    expect(samples[2].progress).toBeCloseTo(0.5, 1);
+    expect(samples[0].positionY).toBeLessThan(samples[1].positionY);
+    expect(samples[1].positionY).toBeLessThan(samples[2].positionY);
+    expect(samples[0].rotationY).toBeLessThan(samples[1].rotationY);
+    expect(samples[1].rotationY).toBeLessThan(samples[2].rotationY);
+    expect(samples[1].rotationY).toBeCloseTo(samples[1].progress * 11.9380520837, 1);
   });
 
   test('an invalid scene field is reported with file and field and keeps the poster', async ({ page }) => {
@@ -175,19 +225,25 @@ test.describe('T14a Three.js hero scene', () => {
   });
 
   test('save hero scene screenshots for owner visual review', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'screenshots captured once on desktop');
     fs.mkdirSync(SHOT_DIR, { recursive: true });
     for (const size of [
       { label: '1440x900', width: 1440, height: 900 },
-      { label: '1366x650', width: 1366, height: 650 },
       { label: '390x844', width: 390, height: 844 },
     ]) {
       await page.setViewportSize({ width: size.width, height: size.height });
-      await gotoFull(page);
-      await waitForHero(page);
-      await scrollToProgress(page, 'intro', 0.1);
-      await page.screenshot({
-        path: path.join(SHOT_DIR, `hero-p01-${size.label}-${testInfo.project.name}.png`),
-      });
+      for (const progress of [0, 0.1, 0.2, 0.35]) {
+        await gotoFull(page);
+        await waitForHero(page);
+        await scrollToProgress(page, 'intro', progress);
+        await waitForRaf(page, 4);
+        await page.screenshot({
+          path: path.join(
+            SHOT_DIR,
+            `hero-p${String(Math.round(progress * 100)).padStart(2, '0')}-${size.label}.png`
+          ),
+        });
+      }
     }
   });
 });
