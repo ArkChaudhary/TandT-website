@@ -8,3 +8,5 @@ docs/clone-screenshots/
 
 # S1 refactor baseline snapshots (temporary)
 tests/refactor-baseline.spec.js-snapshots/
+# Local reference snapshots (contain saved admin-session markup)
+docs/reference/
