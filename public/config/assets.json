@@ -3,59 +3,35 @@
   "timeoutMs": 6000,
   "assets": [
     {
-      "path": "/assets/fonts/untitled-sans-regular.woff2",
+      "path": "/assets/fonts/Inter-latin.woff2",
       "type": "font",
       "required": true,
-      "family": "untitledSans",
+      "family": "Inter",
       "weight": "400",
       "style": "normal"
     },
     {
-      "path": "/assets/fonts/untitled-sans-italic.woff2",
+      "path": "/assets/fonts/Inter-latin-ext.woff2",
       "type": "font",
       "required": true,
-      "family": "untitledSans",
-      "weight": "400",
-      "style": "italic"
-    },
-    {
-      "path": "/assets/fonts/untitled-sans-medium.woff2",
-      "type": "font",
-      "required": true,
-      "family": "untitledSans",
-      "weight": "500",
-      "style": "normal"
-    },
-    {
-      "path": "/assets/fonts/untitled-sans-bold.woff2",
-      "type": "font",
-      "required": true,
-      "family": "untitledSans",
-      "weight": "600",
-      "style": "normal"
-    },
-    {
-      "path": "/assets/fonts/tronica-mono-regular.woff2",
-      "type": "font",
-      "required": true,
-      "family": "tronicaMono",
+      "family": "Inter",
       "weight": "400",
       "style": "normal"
     },
     {
-      "path": "/assets/fonts/at-hauss-mono-regular.woff2",
+      "path": "/assets/fonts/InstrumentSans-latin.woff2",
       "type": "font",
       "required": true,
-      "family": "atHaussMono",
+      "family": "Instrument Sans",
       "weight": "400",
       "style": "normal"
     },
     {
-      "path": "/assets/fonts/at-hauss-mono-medium.woff2",
+      "path": "/assets/fonts/InstrumentSans-latin-ext.woff2",
       "type": "font",
       "required": true,
-      "family": "atHaussMono",
-      "weight": "500",
+      "family": "Instrument Sans",
+      "weight": "400",
       "style": "normal"
     },
     {

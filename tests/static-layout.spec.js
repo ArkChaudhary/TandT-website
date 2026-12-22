@@ -132,15 +132,9 @@ test.describe('static layout mode', () => {
       expect(state.lenis, 'static mode creates no Lenis instance').toBe(null);
       expect(state.instances, 'static mode creates no animations').toBe(0);
 
-      // Navigation still works without the animation engine.
-      await page.click('.site-nav a[data-section="solution"]');
-      await page.waitForFunction(() => location.hash === '#solution');
-      await page.waitForFunction(() => {
-        const section = document.getElementById('solution');
-        return Math.abs(section.getBoundingClientRect().top) < 10;
-      });
-      const active = await page.locator('.site-nav a[aria-current="true"]').getAttribute('data-section');
-      expect(active).toBe('solution');
+      // Shared header navigation still works without the animation engine.
+      await expect(page.locator('.site-nav a[href="/shop/"]')).toBeVisible();
+      await expect(page.locator('.site-header .header-cta')).toHaveAttribute('href', '/bulk-orders/');
     });
   }
 
@@ -152,12 +146,8 @@ test.describe('static layout mode', () => {
     })();
     try {
       await expectStaticLayout(noJsPage);
-      await noJsPage.click('.site-nav a[data-section="solution"]');
-      await expect(noJsPage).toHaveURL(/#solution$/);
-      await noJsPage.waitForFunction(() => {
-        const section = document.getElementById('solution');
-        return Math.abs(section.getBoundingClientRect().top) < 10;
-      });
+      await expect(noJsPage.locator('.site-nav a[href="/shop/"]')).toBeVisible();
+      await expect(noJsPage.locator('.site-header .header-cta')).toHaveAttribute('href', '/bulk-orders/');
     } finally {
       await context.close();
     }

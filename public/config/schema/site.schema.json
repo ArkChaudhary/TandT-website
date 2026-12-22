@@ -1,18 +1,23 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://grilledpixels.local/schema/site.schema.json",
+  "$id": "https://tuskandturtle.local/schema/site.schema.json",
   "title": "Site config",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "form"],
+  "required": ["version", "company", "email", "phone", "whatsapp", "siteUrl", "form"],
   "properties": {
     "version": { "const": 1 },
+    "company": { "type": "string", "minLength": 1 },
+    "email": { "type": "string", "minLength": 1 },
+    "phone": { "type": "string", "minLength": 1 },
+    "whatsapp": { "type": "string", "minLength": 1 },
+    "siteUrl": { "type": "string" },
     "form": {
       "type": "object",
       "additionalProperties": false,
       "required": ["mode", "endpoint", "mockDelayMs", "successMessage", "errorMessage"],
       "properties": {
-        "mode": { "enum": ["mock", "live"] },
+        "mode": { "enum": ["mock", "live", "handoff"] },
         "endpoint": { "type": "string" },
         "mockDelayMs": { "type": "integer", "minimum": 0, "maximum": 10000 },
         "successMessage": { "type": "string", "minLength": 1 },

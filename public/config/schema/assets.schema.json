@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://grilledpixels.local/schema/assets.schema.json",
+  "$id": "https://tuskandturtle.local/schema/assets.schema.json",
   "title": "Asset manifest",
   "type": "object",
   "additionalProperties": false,

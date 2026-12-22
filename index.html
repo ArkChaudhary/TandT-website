@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="UX-driven ecommerce design that improves conversion, retention and average order value." />
-  <title>Grilled Pixels — Commerce, Elevated</title>
-  <!-- Linked (not JS-imported) so the static layout also applies without JS.
-       Cascade order: tokens.css -> base.css -> sections.css -> dialog.css.
-       Section CSS also contains its responsive rules. -->
+  <meta name="description" content="Practical products for your home, kitchen and everyday needs. Browse the catalogue and contact Tusk and Turtle directly to enquire or place a bulk order." />
+  <title>Tusk and Turtle - Everyday essentials</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
   <link rel="stylesheet" href="/css/dialog.css" />
+  <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
-  <!-- Boot UI: the JS loader adopts this element and removes it when ready. -->
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader__inner">
-      <p class="loader__brand">Grilled Pixels</p>
+      <p class="loader__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
       <div class="loader__bar"><span class="loader__fill" style="width:0%"></span></div>
       <p class="loader__status">Loading assets 0/0</p>
     </div>
@@ -25,35 +22,22 @@
   <noscript><style>.loader{display:none !important}</style></noscript>
   <a class="skip-link" href="#intro">Skip to content</a>
 
-  <!-- Site header and primary navigation. -->
-  <header class="site-header">
-    <a class="brand" href="#intro" aria-label="Grilled Pixels home">
-      <span class="brand-name">Adam</span>
-      <span class="brand-name">Roberts</span>
-      <span class="brand-role">Design &amp; Engineering</span>
-    </a>
-    <nav class="site-nav" aria-label="Page sections">
-      <a href="#intro" data-section="intro">Intro</a>
-      <a href="#problem" data-section="problem">The Problem</a>
-      <a href="#solution" data-section="solution">The Solution</a>
-      <a href="#investment" data-section="investment">Investment</a>
-      <a href="#why-me" data-section="why-me">Why Me</a>
-      <a href="#get-started" data-section="get-started">Get Started</a>
-    </nav>
-    <a class="header-cta" href="#get-started" data-contact-dialog>Schedule a Call</a>
-  </header>
+  <!-- @include site-header -->
 
-  <!-- Main sections; DOM order matches the nav and animation manifests. -->
   <main>
     <!-- Intro: poster, heading, paragraph and primary CTA. -->
     <section id="intro" class="section section-intro" aria-labelledby="intro-title" tabindex="-1">
       <div class="intro-media" data-anim="intro-hero">
-        <img src="/assets/images/hero-poster.webp" alt="Abstract ecommerce interface collage" />
+        <img src="/assets/images/hero-poster.webp" alt="A selection of everyday home and kitchen products" />
       </div>
       <div class="intro-inner" data-anim="intro-content">
-        <h1 id="intro-title">Commerce,<span>Elevated</span></h1>
-        <p>UX-driven ecommerce design that improves conversion, retention, and average order value — not just how your store looks.</p>
-        <a class="button" href="#get-started" data-label="cursor" data-contact-dialog>Schedule a Call</a>
+        <p class="eyebrow">Tusk and Turtle</p>
+        <h1 id="intro-title">Everyday essentials.<span>Better value.</span></h1>
+        <p>Practical products for your home, kitchen and everyday needs. Browse, then contact us directly.</p>
+        <div class="hero-actions">
+          <a class="button" href="/shop/">Explore Products</a>
+          <a class="button button--secondary" href="/bulk-orders/">Bulk Enquiries</a>
+        </div>
       </div>
     </section>
 
@@ -170,12 +154,14 @@
     </section>
   </main>
 
+  <!-- @include site-footer -->
+
   <!-- Contact dialog: mock submission mode unless a live endpoint is configured. -->
   <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-dialog-title">
     <div class="contact-dialog__inner">
       <button type="button" class="contact-close" data-contact-close aria-label="Close contact form">&times;</button>
-      <h2 id="contact-dialog-title">Schedule a Call</h2>
-      <p class="contact-intro">Tell me what you are working on and I will get back to you.</p>
+      <h2 id="contact-dialog-title">Contact us</h2>
+      <p class="contact-intro">Tell us what you need and we will get back to you.</p>
       <form id="contact-form" class="contact-form" novalidate data-state="idle">
         <div class="contact-field">
           <label for="contact-name">Name</label>
@@ -203,7 +189,6 @@
     </div>
   </dialog>
 
-  <!-- Single JS entry point; all scenes remain lazy imports. -->
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

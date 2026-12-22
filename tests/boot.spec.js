@@ -89,14 +89,14 @@ for (const motion of ['1', '0']) {
     }
 
     test('aborted required font is reported and page still opens', async ({ page }) => {
-      await page.route('**/assets/fonts/tronica-mono-regular.woff2', (route) => route.abort());
+      await page.route('**/assets/fonts/Inter-latin.woff2', (route) => route.abort());
       await gotoAndWaitForLoaderGone(page, `/?motion=${motion}`);
       const state = await page.evaluate(() => ({
         missing: (window.__clone.assets?.missing || []).map((m) => m.path),
         hasLoader: !!document.getElementById('loader'),
       }));
       expect(state.hasLoader).toBe(false);
-      expect(state.missing).toContain('/assets/fonts/tronica-mono-regular.woff2');
+      expect(state.missing).toContain('/assets/fonts/Inter-latin.woff2');
       await expectSectionsExist(page);
     });
 
@@ -196,7 +196,7 @@ test('undeclared font family is reported and page still opens', async ({ page })
     assets: [
       ...(manifest.assets || []),
       {
-        path: '/assets/fonts/at-hauss-mono-regular.woff2',
+        path: '/assets/fonts/Inter-latin-ext.woff2',
         type: 'font',
         required: true,
         family: 'doesNotExist',

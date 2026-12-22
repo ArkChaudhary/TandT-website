@@ -55,8 +55,8 @@ test.describe('smoke', () => {
     const content = fs.readFileSync(filePath, 'utf8');
     expect(content).not.toContain('\u00E2\u20AC'); // "â€" as decoded chars (mojibake prefix)
     // Also verify the intended characters are present.
-    expect(content).toContain('Grilled Pixels \u2014 Commerce, Elevated');
-    expect(content).toContain('value \u2014 not just');
+    expect(content).toContain('Tusk and Turtle - Everyday essentials');
+    expect(content).toContain('Tusk <span class="brand-amp">&amp;</span> Turtle');
     expect(content).toContain('store\u2019s needs');
     expect(content).toContain('you\u2019ll receive');
   });

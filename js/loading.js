@@ -112,6 +112,11 @@ export async function loadSceneConfigs(manifestPath = '/config/scenes/manifest.j
 
 export const DEFAULT_SITE_CONFIG = {
   version: 1,
+  company: 'Tusk and Turtle',
+  email: 'tuskandturtle@gmail.com',
+  phone: '+91 9898987858',
+  whatsapp: '919898987858',
+  siteUrl: '',
   form: {
     mode: 'mock',
     endpoint: '',
@@ -124,7 +129,7 @@ export const DEFAULT_SITE_CONFIG = {
 /** Clone the defaults so a failed validation cannot mutate the exported object. */
 function defaultSiteConfig() {
   return {
-    version: 1,
+    ...DEFAULT_SITE_CONFIG,
     form: { ...DEFAULT_SITE_CONFIG.form },
   };
 }
@@ -150,10 +155,15 @@ export async function loadSiteConfig(
 
     const config = {
       version: data.version,
+      company: data.company,
+      email: data.email,
+      phone: data.phone,
+      whatsapp: data.whatsapp,
+      siteUrl: data.siteUrl,
       form: { ...DEFAULT_SITE_CONFIG.form, ...(data.form || {}) },
     };
     const errors = [];
-    if (!['mock', 'live'].includes(config.form.mode)) {
+    if (!['mock', 'live', 'handoff'].includes(config.form.mode)) {
       errors.push(`${configPath} /form/mode: unsupported mode "${config.form.mode}" (using mock)`);
       config.form.mode = 'mock';
     }
@@ -341,7 +351,7 @@ export class Loader {
       element.setAttribute('aria-live', 'polite');
       element.innerHTML = `
         <div class="loader__inner">
-          <p class="loader__brand">Grilled Pixels</p>
+          <p class="loader__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
           <div class="loader__bar"><span class="loader__fill"></span></div>
           <p class="loader__status">Loading assets 0/0</p>
         </div>`;

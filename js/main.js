@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig, loadAssets, loadOptionalAssets, Loader } from './loading.js';
 import { AnimationEngine } from './animations.js';
 import { initContactForm, isPlainAnchorClick } from './contact-form.js';
+import { initHeader } from './header.js';
 import { initScenes } from './scenes.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -41,6 +42,8 @@ const state = {
   debug,
   reducedMotion,
 };
+
+initHeader();
 
 const header = document.querySelector('.site-header');
 new ResizeObserver(() => {

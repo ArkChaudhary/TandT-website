@@ -1,5 +1,10 @@
 {
   "version": 1,
+  "company": "Tusk and Turtle",
+  "email": "tuskandturtle@gmail.com",
+  "phone": "+91 9898987858",
+  "whatsapp": "919898987858",
+  "siteUrl": "",
   "form": {
     "mode": "mock",
     "endpoint": "",

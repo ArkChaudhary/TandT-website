@@ -1,30 +1,86 @@
 import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const ignoredDirs = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  'docs',
+  'public',
+  'scripts',
+  'templates',
+  'test-results',
+  'tests',
+]);
+
+function readTemplate(name) {
+  return fs.readFileSync(path.resolve(root, 'templates', name), 'utf8');
+}
+
+/** Insert shared header/footer templates into every HTML entry. */
+function htmlIncludes() {
+  return {
+    name: 'html-includes',
+    transformIndexHtml(html) {
+      return html
+        .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
+        .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'));
+    },
+  };
+}
+
+/**
+ * Every HTML file in the site root is a Vite build input, preserving its
+ * directory path in dist/ (for example shop/index.html -> dist/shop/index.html).
+ */
+function collectHtmlInputs() {
+  const inputs = {};
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!ignoredDirs.has(entry.name)) walk(path.join(dir, entry.name));
+      } else if (entry.isFile() && entry.name.endsWith('.html')) {
+        const abs = path.join(dir, entry.name);
+        const rel = path.relative(root, abs).replace(/\\/g, '/');
+        const key = rel.replace(/\.html$/, '');
+        inputs[key] = abs;
+      }
+    }
+  };
+  walk(root);
+  return inputs;
+}
 
 export default defineConfig({
-  plugins: [{
-    name: 'reload-config',
-    configureServer(server) {
-      server.watcher.add('public/config');
-      server.watcher.on('change', (file) => {
-        const normalized = file.replace(/\\/g, '/');
-        if (normalized.includes('/public/config/') && normalized.endsWith('.json'))
-          server.ws.send({ type: 'full-reload' });
-      });
-      server.watcher.on('add', (file) => {
-        const normalized = file.replace(/\\/g, '/');
-        if (normalized.includes('/public/config/') && normalized.endsWith('.json'))
-          server.ws.send({ type: 'full-reload' });
-      });
-      server.watcher.on('unlink', (file) => {
-        const normalized = file.replace(/\\/g, '/');
-        if (normalized.includes('/public/config/') && normalized.endsWith('.json'))
-          server.ws.send({ type: 'full-reload' });
-      });
+  plugins: [
+    htmlIncludes(),
+    {
+      name: 'reload-config-and-templates',
+      configureServer(server) {
+        server.watcher.add('public/config');
+        server.watcher.add('templates');
+        const trigger = (file) => {
+          const normalized = file.replace(/\\/g, '/');
+          if (
+            (normalized.includes('/public/config/') && normalized.endsWith('.json')) ||
+            normalized.includes('/templates/') ||
+            normalized.endsWith('.html')
+          ) {
+            server.ws.send({ type: 'full-reload' });
+          }
+        };
+        server.watcher.on('change', trigger);
+        server.watcher.on('add', trigger);
+        server.watcher.on('unlink', trigger);
+      },
     },
-  }],
+  ],
   build: {
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
+      input: collectHtmlInputs(),
       output: {
         codeSplitting: {
           groups: [

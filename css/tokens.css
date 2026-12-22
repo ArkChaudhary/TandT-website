@@ -1,89 +1,81 @@
-/* Design tokens extracted from reference CSS/chunks (T6).
-   Colours: only this file may contain literal colour values.
-   Root font-size is 62.5% in the reference, so 1rem = 10px. */
+/* Design tokens for Tusk and Turtle.
+   Colours: only this file may contain literal colour values. */
 
 @font-face {
-  font-family: 'untitledSans';
-  src: url('/assets/fonts/untitled-sans-regular.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'untitledSans';
-  src: url('/assets/fonts/untitled-sans-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'untitledSans';
-  src: url('/assets/fonts/untitled-sans-medium.woff2') format('woff2');
-  font-weight: 500;
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'untitledSans';
-  src: url('/assets/fonts/untitled-sans-bold.woff2') format('woff2');
-  font-weight: 600;
+  font-family: 'Instrument Sans';
+  src: url('/assets/fonts/InstrumentSans-latin-ext.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
+  font-stretch: 100%;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'tronicaMono';
-  src: url('/assets/fonts/tronica-mono-regular.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Instrument Sans';
+  src: url('/assets/fonts/InstrumentSans-latin.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
+  font-stretch: 100%;
   font-display: swap;
-}
-@font-face {
-  font-family: 'atHaussMono';
-  src: url('/assets/fonts/at-hauss-mono-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'atHaussMono';
-  src: url('/assets/fonts/at-hauss-mono-medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  /* Colours (observed unless noted) */
-  --color-bg: #050505;
-  --color-bg-solid: #000000;
-  --color-text: #ffffff;
-  --color-text-soft: #f1f1f1;
-  --color-accent: #ee344a;
-  --color-veil: rgba(0, 0, 0, 0.62);
-  --color-veil-light: rgba(0, 0, 0, 0.2);
-  --color-veil-heavy: rgba(0, 0, 0, 0.85);
-  --color-hero-veil: rgba(5, 5, 5, 0.5);
-  --color-hero-veil-strong: rgba(5, 5, 5, 0.88);
-  --color-line: rgba(255, 255, 255, 0.12);
-  --color-line-soft: rgba(255, 255, 255, 0.06);
-  --color-text-muted: rgba(255, 255, 255, 0.4); /* estimated from observed alpha values */
-  --color-focus: #ee344a;
+  /* Colours */
+  --color-bg: #ffffff;
+  --color-bg-solid: #ffffff;
+  --color-bg-tint: #ecf4d3;
+  --color-text: #222222;
+  --color-text-soft: #454545;
+  --color-text-muted: #454545;
+  --color-accent: #88ad35;
+  --color-accent-hover: #698927;
+  --color-action: #55701f;
+  --color-action-text: #ffffff;
+  --color-border: #d1d1d1;
+  --color-line: #d1d1d1;
+  --color-line-soft: #e6e6e6;
+  --color-surface: #ffffff;
+  --color-surface-alt: #ecf4d3;
+  --color-dark-band: #001219;
+  --color-dark-band-text: #ffffff;
+  --color-focus: #55701f;
+  --color-error: #b42318;
+  --color-veil: rgba(255, 255, 255, 0.9);
+  --color-veil-light: rgba(236, 244, 211, 0.55);
+  --color-veil-heavy: rgba(255, 255, 255, 0.96);
+  --color-hero-veil: rgba(255, 255, 255, 0.72);
+  --color-hero-veil-strong: rgba(255, 255, 255, 0.92);
+  --color-overlay: rgba(34, 34, 34, 0.45);
 
-  /* T14c heat shader palette. Exact float triplets recovered from the trusted
-     backup shader; kept here so JS/JSON hold no colour literals. */
-  --color-heat-black: 0, 0, 0;
-  --color-heat-ember: 0.22, 0.015, 0.03;
-  --color-heat-brand: 0.933, 0.204, 0.29;
-  --color-heat-orange: 1, 0.4, 0.07;
-  --color-heat-gold: 1, 0.78, 0.2;
-  --color-heat-white: 1, 0.97, 0.88;
+  /* Legacy aliases used by existing animation/scene code (mapped to light theme). */
+  --color-heat-black: 0, 18, 25;
+  --color-heat-ember: 85, 112, 31;
+  --color-heat-brand: 136, 173, 53;
+  --color-heat-orange: 105, 137, 39;
+  --color-heat-gold: 236, 244, 211;
+  --color-heat-white: 255, 255, 255;
 
   /* Fonts */
-  --font-sans: 'untitledSans', Arial, sans-serif;
-  --font-mono: 'atHaussMono', Arial, sans-serif;
-  --font-display: 'tronicaMono', Arial, sans-serif;
-  --font-fallback-sans-adjust: 105.08%;
-  --font-fallback-mono-adjust: 131.41%;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Type scale (1rem = 10px) */
   --text-xxs: 1.1rem;
@@ -93,26 +85,27 @@
   --text-md: 1.7rem;
   --text-lg: 1.9rem;
   --text-xl: 2.2rem;
-  --text-2xl: 2.4rem;
-  --text-fluid-sm: clamp(2.8rem, 4.2vw, 5.6rem);
-  --text-fluid-md: clamp(3.2rem, 5.2vw, 6.4rem);
-  --text-fluid-narrow: clamp(3.2rem, 8.2vw, 4.8rem);
-  --text-display: clamp(4.2rem, 10.4vw, 14rem);
-  --text-problem: clamp(3.2rem, min(6.25vw, 7vh), 4.8rem);
-  --header-height: 12rem;
-  --text-investment: clamp(2.8rem, 4.4vw, 5.6rem);
-  --text-why: clamp(2.8rem, 4.2vw, 5.6rem);
-  --text-get-started: clamp(3.2rem, 5.2vw, 6.4rem);
-  --leading-tight: 0.8;
-  --leading-heading: 0.88;
-  --leading-snug: 0.92;
-  --leading-normal: 1.2;
-  --leading-body: 1.45;
-  --tracking-tight: -0.04em;
-  --tracking-wide: 0.08em;
+  --text-2xl: 2.8rem;
+  --text-3xl: 3.6rem;
+  --text-fluid-sm: clamp(2.4rem, 4vw, 4.8rem);
+  --text-fluid-md: clamp(3rem, 5vw, 6rem);
+  --text-fluid-narrow: clamp(2.8rem, 7vw, 4.4rem);
+  --text-display: clamp(3.8rem, 8vw, 10rem);
+  --text-problem: clamp(2.8rem, min(5.5vw, 6vh), 4.4rem);
+  --header-height: 8rem;
+  --text-investment: clamp(2.4rem, 4vw, 5.2rem);
+  --text-why: clamp(2.4rem, 4vw, 5.2rem);
+  --text-get-started: clamp(2.8rem, 4.8vw, 5.8rem);
+  --leading-tight: 1;
+  --leading-heading: 1.08;
+  --leading-snug: 1.2;
+  --leading-normal: 1.4;
+  --leading-body: 1.65;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.04em;
 
   /* Spacing */
-  --space-1: 0.6rem;
+  --space-1: 0.4rem;
   --space-2: 0.8rem;
   --space-3: 1rem;
   --space-4: 1.2rem;
@@ -123,15 +116,14 @@
   --space-9: 3.2rem;
   --space-10: 4rem;
   --space-11: 4.8rem;
-  --container: 90rem;
-  --container-narrow: 56rem;
+  --space-12: 6.4rem;
+  --container: 120rem;
+  --container-narrow: 72rem;
 
   /* Radius / motion */
   --radius-sm: 0.4rem;
-  --duration-fast: 0.55s;
+  --radius-md: 0.8rem;
+  --duration-fast: 0.25s;
   --duration-scroll: 1.2s;
-  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out approximation, estimated */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
 }
-
-/* Breakpoints (media queries cannot use custom properties):
-   mobile < 768px | tablet 768-1023px | desktop >= 1024px | wide >= 1500px and height >= 1000px */

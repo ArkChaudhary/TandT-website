@@ -39,7 +39,7 @@ async function routeSite(page, data) {
   }));
 }
 
-async function openDialog(page, selector = '.header-cta') {
+async function openDialog(page, selector = '.get-started-inner [data-contact-dialog]') {
   await page.locator(selector).click();
   await expect(page.locator('#contact-dialog')).toHaveJSProperty('open', true);
 }
@@ -90,10 +90,8 @@ test.describe('contact form and Schedule a Call dialog', () => {
     expect(config.mockDelayMs).toBe(800);
 
     const ctas = page.locator('a[data-contact-dialog]');
-    await expect(ctas).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) {
-      await expect(ctas.nth(i)).toHaveAttribute('href', '#get-started');
-    }
+    await expect(ctas).toHaveCount(1);
+    await expect(ctas.first()).toHaveAttribute('href', '#get-started');
     await expect(page.locator('#contact-dialog')).toHaveJSProperty('open', false);
     expect(watcher.consoleErrors).toEqual([]);
     expect(watcher.external).toEqual([]);
@@ -121,7 +119,7 @@ test.describe('contact form and Schedule a Call dialog', () => {
 
   test('modified clicks follow the navigation rules and are not hijacked', async ({ page }) => {
     await gotoContact(page);
-    const prevented = await page.locator('.header-cta').evaluate((el) => {
+    const prevented = await page.locator('.get-started-inner [data-contact-dialog]').evaluate((el) => {
       const event = new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
@@ -215,8 +213,8 @@ test.describe('contact form and Schedule a Call dialog', () => {
 
   test('Escape closes the dialog, traps focus and returns it to the opening link', async ({ page }) => {
     await gotoContact(page);
-    const trigger = page.locator('.intro-inner [data-contact-dialog]');
-    await openDialog(page, '.intro-inner [data-contact-dialog]');
+    const trigger = page.locator('.get-started-inner [data-contact-dialog]');
+    await openDialog(page);
     await expect(page.locator('#contact-name')).toBeFocused();
 
     for (let i = 0; i < 4; i += 1) {
@@ -253,6 +251,11 @@ test.describe('contact form and Schedule a Call dialog', () => {
     const watcher = watchNetwork(page);
     await routeSite(page, {
       version: 1,
+      company: 'Tusk and Turtle',
+      email: 'tuskandturtle@gmail.com',
+      phone: '+91 9898987858',
+      whatsapp: '919898987858',
+      siteUrl: '',
       form: {
         mode: 'live',
         endpoint: '',
@@ -279,6 +282,11 @@ test.describe('contact form and Schedule a Call dialog', () => {
   test('an invalid site config is validated and falls back to mock defaults', async ({ page }) => {
     await routeSite(page, {
       version: 1,
+      company: 'Tusk and Turtle',
+      email: 'tuskandturtle@gmail.com',
+      phone: '+91 9898987858',
+      whatsapp: '919898987858',
+      siteUrl: '',
       form: {
         mode: 'bogus',
         endpoint: '',
