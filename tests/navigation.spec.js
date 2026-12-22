@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { gotoFull, gotoMotion, waitForRaf } from './helpers.js';
 
 const PAGE_LINKS = [

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Shared test helpers for Playwright specs.
  * Use with ?motion=1 so full-motion mode is deterministic regardless of OS setting.
  */

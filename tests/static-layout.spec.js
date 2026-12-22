@@ -133,6 +133,12 @@ test.describe('static layout mode', () => {
       expect(state.instances, 'static mode creates no animations').toBe(0);
 
       // Shared header navigation still works without the animation engine.
+      // On small screens the accessible menu toggle reveals the links.
+      const toggle = page.locator('[data-menu-toggle]');
+      if (await toggle.isVisible()) {
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      }
       await expect(page.locator('.site-nav a[href="/shop/"]')).toBeVisible();
       await expect(page.locator('.site-header .header-cta')).toHaveAttribute('href', '/bulk-orders/');
     });

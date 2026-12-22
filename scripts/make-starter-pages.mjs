@@ -1,3 +1,12 @@
+/**
+ * One-off generator for the starter pages (shop, about, contact, bulk-orders,
+ * the three policy pages and 404.html). Run from the repository root with
+ * `node scripts/make-starter-pages.mjs` whenever their shared shell or starter
+ * copy needs to be regenerated; it is not run automatically by dev or build.
+ * Later stage scripts generate the catalogue/category/product pages from
+ * products.json. Shared header and footer come from templates/ via the Vite
+ * @include plugin.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 

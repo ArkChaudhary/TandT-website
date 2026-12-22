@@ -13,7 +13,8 @@ function readRequiredAssetCount() {
 async function gotoAndWaitForLoaderGone(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.__clone !== undefined, null, { timeout: 3000 });
-  await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 3000 });
+  // loadAssets allows up to 6000ms for required assets before continuing.
+  await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 10000 });
 }
 
 async function expectSectionsExist(page) {

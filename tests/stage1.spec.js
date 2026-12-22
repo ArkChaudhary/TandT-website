@@ -33,6 +33,11 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
       const content = read(`css/${file}`);
       expect(content, `no colour literals in css/${file}`).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(|hsla?\(/i);
     }
+
+    for (const page of [...STAGE1_PAGES, 'templates/site-header.html', 'templates/site-footer.html']) {
+      const inlineStyles = (read(page).match(/style="[^"]*"/gi) || []).join(' ');
+      expect(inlineStyles, `no inline colour literals in ${page}`).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    }
   });
 
   test('self-hosted Inter and Instrument Sans woff2 fonts and OFL licences exist', () => {
@@ -113,6 +118,45 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
     }
   });
 
+  test('multi-page build preserves page paths and uses the small page entry on inner pages', () => {
+    expect(read('index.html')).toContain('/js/main.js');
+    for (const page of STAGE1_PAGES.slice(1)) {
+      const source = read(page);
+      expect(source, `${page} uses the small page entry`).toContain('/js/page.js');
+      expect(source, `${page} does not load the landing entry`).not.toContain('/js/main.js');
+    }
+
+    for (const page of STAGE1_PAGES) {
+      const built = read(`dist/${page}`);
+      expect(built, `dist/${page} has no unresolved includes`).not.toContain('@include');
+      if (page === 'index.html') {
+        expect(built, 'dist/index.html loads the landing bundle').toMatch(/src="\/assets\/index-[^"]+\.js"/);
+      } else {
+        expect(built, `dist/${page} loads the small page bundle`).toMatch(/src="\/assets\/page-[^"]+\.js"/);
+      }
+    }
+
+    const distFonts = fs.readdirSync(path.resolve(root, 'dist/assets/fonts'));
+    for (const name of ['Inter-latin.woff2', 'Inter-latin-ext.woff2', 'InstrumentSans-latin.woff2', 'InstrumentSans-latin-ext.woff2']) {
+      expect(distFonts, `dist/assets/fonts contains ${name}`).toContain(name);
+    }
+    expect(distFonts.some((name) => name.startsWith('untitled-') || name.startsWith('at-hauss-') || name.startsWith('tronica-'))).toBe(false);
+  });
+
+  test('rendered shared header and footer appear on every page', async ({ page }) => {
+    for (const pagePath of STAGE1_PAGES) {
+      const url = pagePath === 'index.html' ? '/' : `/${pagePath}`;
+      await page.goto(url);
+      await expect(page.locator('.site-header .brand'), `${url} logo`).toHaveText('Tusk & Turtle');
+      await expect(page.locator('.site-header .site-nav a[href="/shop/"]'), `${url} Shop link`).toHaveCount(1);
+      await expect(page.locator('.site-header .header-cta'), `${url} Bulk Orders button`).toHaveAttribute('href', '/bulk-orders/');
+      await expect(page.locator('.site-footer'), `${url} footer`).toBeVisible();
+      await expect(page.locator('.site-footer a[href="mailto:tuskandturtle@gmail.com"]'), `${url} email`).toHaveCount(1);
+      await expect(page.locator('.site-footer a[href="tel:+919898987858"]'), `${url} phone`).toHaveCount(1);
+      await expect(page.locator('.site-footer a[href="https://wa.me/919898987858"]'), `${url} WhatsApp`).toHaveCount(1);
+    }
+  });
+
   test('rendered logo uses Inter and footer year is current', async ({ page }) => {
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -128,8 +172,104 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
     expect(year).toBe(String(new Date().getFullYear()));
   });
 
+  test('mobile menu opens and closes accessibly on an inner page', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    try {
+      await page.goto('/shop/');
+      const toggle = page.locator('[data-menu-toggle]');
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('#site-nav')).toBeHidden();
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#site-nav a[href="/about/"]')).toBeVisible();
+      await expect(page.locator('.site-header .header-cta')).toBeVisible();
+
+      await page.keyboard.press('Escape');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toBeFocused();
+      await expect(page.locator('#site-nav')).toBeHidden();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('content is readable without JavaScript on landing and starter pages', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    try {
+      for (const url of ['/', '/shop/', '/about/', '/contact/', '/bulk-orders/', '/404.html']) {
+        await page.goto(url);
+        await expect(page.locator('#loader'), `${url} loader hidden`).toBeHidden();
+        await expect(page.locator('main h1'), `${url} heading`).toBeVisible();
+        for (const href of ['/', '/shop/', '/about/', '/contact/']) {
+          await expect(page.locator(`.site-header .site-nav a[href="${href}"]`), `${url} ${href} link`).toBeVisible();
+        }
+        await expect(page.locator('.site-header .header-cta'), `${url} CTA`).toBeVisible();
+        await expect(page.locator('.site-footer'), `${url} footer`).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('Inter and Instrument Sans load in the browser', async ({ page }) => {
+    await page.goto('/?motion=0');
+    await page.waitForFunction(() => window.__clone !== undefined);
+    await page.waitForFunction(() => !document.getElementById('loader'));
+
+    const state = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        inter: document.fonts.check('400 16px Inter'),
+        instrument: document.fonts.check('400 16px "Instrument Sans"'),
+        h1Family: getComputedStyle(document.querySelector('h1')).fontFamily,
+        bodyFamily: getComputedStyle(document.body).fontFamily,
+        missing: window.__clone.assets?.missing || [],
+      };
+    });
+    expect(state.inter).toBe(true);
+    expect(state.instrument).toBe(true);
+    expect(state.h1Family).toContain('Inter');
+    expect(state.bodyFamily).toContain('Instrument Sans');
+    expect(state.missing).toEqual([]);
+  });
+
+  test('landing entrance animation leaves the new header visible and navigation intact', async ({ page }) => {
+    await page.goto('/?motion=1');
+    await page.waitForFunction(() => window.__clone !== undefined);
+    await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 10000 });
+    await expect(page.locator('.site-header .brand')).toBeVisible();
+    const toggle = page.locator('[data-menu-toggle]');
+    if (await toggle.isVisible()) {
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    }
+    await expect(page.locator('.site-header .site-nav a[href="/shop/"]')).toBeVisible();
+    await expect(page.locator('.site-header .header-cta')).toBeVisible();
+    await expect.poll(() => page.locator('.site-header .header-cta').evaluate(
+      (el) => Number(getComputedStyle(el).opacity)
+    ), { timeout: 5000 }).toBe(1);
+    expect(await page.evaluate(() => typeof window.__clone.navigation?.destroy)).toBe('function');
+  });
+
+  test('fixed header does not intercept pointer events on main content', async ({ page }) => {
+    await page.goto('/?motion=0');
+    await page.waitForFunction(() => !document.getElementById('loader'));
+    const target = page.locator('.intro-inner .hero-actions a[href="/shop/"]');
+    await expect(target).toBeVisible();
+    const owned = await target.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const top = document.elementsFromPoint((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
+      return top[0] === el || el.contains(top[0]);
+    });
+    expect(owned).toBe(true);
+  });
+
   test('project source files are UTF-8 without BOM', () => {
-    const dirs = ['css', 'js', 'templates', 'scripts', 'public/config'];
+    const dirs = ['css', 'js', 'templates', 'scripts', 'public/config', 'tests'];
     const files = [];
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
