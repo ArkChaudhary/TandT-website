@@ -4,7 +4,7 @@
   "title": "Site config",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "company", "email", "phone", "whatsapp", "siteUrl", "form"],
+  "required": ["version", "company", "email", "phone", "whatsapp", "siteUrl", "supabaseUrl", "supabaseKey", "form"],
   "properties": {
     "version": { "const": 1 },
     "company": { "type": "string", "minLength": 1 },
@@ -12,6 +12,8 @@
     "phone": { "type": "string", "minLength": 1 },
     "whatsapp": { "type": "string", "minLength": 1 },
     "siteUrl": { "type": "string" },
+    "supabaseUrl": { "type": "string" },
+    "supabaseKey": { "type": "string" },
     "form": {
       "type": "object",
       "additionalProperties": false,

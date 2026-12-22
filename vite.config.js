@@ -19,14 +19,21 @@ function readTemplate(name) {
   return fs.readFileSync(path.resolve(root, 'templates', name), 'utf8');
 }
 
-/** Insert shared header/footer templates into every HTML entry. */
+/** Insert shared header/footer templates and generated product snippets. */
 function htmlIncludes() {
   return {
     name: 'html-includes',
     transformIndexHtml(html) {
+      let featured = '';
+      try {
+        featured = fs.readFileSync(path.resolve(root, 'scripts/.generated/featured-products.html'), 'utf8');
+      } catch {
+        // Generated before dev/build; an empty snippet keeps the build running.
+      }
       return html
         .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
-        .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'));
+        .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'))
+        .replace(/<!--\s*@include\s+featured-products\s*-->/g, featured);
     },
   };
 }

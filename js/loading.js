@@ -117,8 +117,10 @@ export const DEFAULT_SITE_CONFIG = {
   phone: '+91 9898987858',
   whatsapp: '919898987858',
   siteUrl: '',
+  supabaseUrl: '',
+  supabaseKey: '',
   form: {
-    mode: 'mock',
+    mode: 'handoff',
     endpoint: '',
     mockDelayMs: 800,
     successMessage: 'Thanks - your message has been received.',
@@ -160,9 +162,18 @@ export async function loadSiteConfig(
       phone: data.phone,
       whatsapp: data.whatsapp,
       siteUrl: data.siteUrl,
+      supabaseUrl: data.supabaseUrl || '',
+      supabaseKey: data.supabaseKey || '',
       form: { ...DEFAULT_SITE_CONFIG.form, ...(data.form || {}) },
     };
     const errors = [];
+    if (/sb_secret_|service_role/i.test(config.supabaseKey)) {
+      errors.push(`${configPath} /supabaseKey: secret or service_role keys are not allowed (ignored)`);
+      config.supabaseKey = '';
+    } else if (config.supabaseKey && !config.supabaseKey.startsWith('sb_publishable_')) {
+      errors.push(`${configPath} /supabaseKey: only sb_publishable_ keys are allowed (ignored)`);
+      config.supabaseKey = '';
+    }
     if (!['mock', 'live', 'handoff'].includes(config.form.mode)) {
       errors.push(`${configPath} /form/mode: unsupported mode "${config.form.mode}" (using mock)`);
       config.form.mode = 'mock';

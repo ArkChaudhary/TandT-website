@@ -10,3 +10,10 @@ docs/clone-screenshots/
 tests/refactor-baseline.spec.js-snapshots/
 # Local reference snapshots (contain saved admin-session markup)
 docs/reference/
+
+# Generated catalogue pages and build-time snippets (regenerated before dev/build)
+/shop/index.html
+/category/
+/product/
+/scripts/.generated/
+/public/config/tiles.json

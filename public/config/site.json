@@ -5,8 +5,10 @@
   "phone": "+91 9898987858",
   "whatsapp": "919898987858",
   "siteUrl": "",
+  "supabaseUrl": "",
+  "supabaseKey": "",
   "form": {
-    "mode": "mock",
+    "mode": "handoff",
     "endpoint": "",
     "mockDelayMs": 800,
     "successMessage": "Thanks - your message has been received.",

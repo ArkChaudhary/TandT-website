@@ -5,9 +5,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/generate-catalogue.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/generate-catalogue.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "sync-products": "node scripts/sync-products.mjs",
     "test": "playwright test"
   },
   "keywords": [],
