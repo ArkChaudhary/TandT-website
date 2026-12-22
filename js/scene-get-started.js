@@ -100,6 +100,7 @@ export function createScene({ canvas, config, palette, container }) {
   let grid = { w: 0, h: 0, cell: 0 };
   let listening = false;
   let calmTarget = 0;
+  let hoverCalm = 0;
   const pointer = { clientX: 0, clientY: 0, hasPoint: false };
 
   function createField(width, height) {
@@ -116,8 +117,8 @@ export function createScene({ canvas, config, palette, container }) {
   }
 
   const ctaButtons = Array.from(container.parentElement?.querySelectorAll('.button[data-contact-dialog]') || []);
-  const onCtaEnter = () => { calmTarget = 1; };
-  const onCtaLeave = () => { calmTarget = 0; };
+  const onCtaEnter = () => { hoverCalm = 1; };
+  const onCtaLeave = () => { hoverCalm = 0; };
   ctaButtons.forEach((button) => {
     button.addEventListener('pointerenter', onCtaEnter);
     button.addEventListener('pointerleave', onCtaLeave);
@@ -171,7 +172,16 @@ export function createScene({ canvas, config, palette, container }) {
     },
     update() {
       if (!field) return;
-      // No pointer input: ambient flames only.
+      let proximity = 0;
+      const button = ctaButtons[0];
+      if (button && pointer.hasPoint) {
+        const r = button.getBoundingClientRect();
+        const dx = Math.max(r.left - pointer.clientX, 0, pointer.clientX - r.right);
+        const dy = Math.max(r.top - pointer.clientY, 0, pointer.clientY - r.bottom);
+        const reach = Math.min(window.innerWidth, window.innerHeight) * 0.5;
+        proximity = clamp(1 - Math.hypot(dx, dy) / reach, 0, 1);
+      }
+      calmTarget = Math.max(hoverCalm, proximity);
       step(field, params, false, calmTarget, false, 0.5, 0.08);
     },
     resize(width, height, dpr) {

@@ -9,7 +9,7 @@
       "target": "[data-anim='problem-words']",
       "trigger": {
         "type": "scroll",
-        "start": "top top",
+        "start": "top 60%",
         "end": "bottom bottom",
         "scrub": true,
         "window": [0, 0.28]
@@ -27,7 +27,7 @@
       "id": "problem-cards",
       "type": "stages",
       "target": "[data-anim='problem-card']",
-      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "trigger": { "type": "scroll", "start": "top 60%", "end": "bottom bottom", "scrub": true },
       "from": {},
       "to": {},
       "duration": 0,
@@ -35,17 +35,15 @@
       "ease": "none",
       "stages": [
         { "id": "enter", "progress": 0, "values": { "opacity": 0, "xVw": 108, "yVh": 14, "rotation": 10 } },
-        { "id": "settle", "progress": 0.35, "values": { "opacity": 1, "xVw": 0, "yVh": -10, "rotation": 0 } },
-        { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "xVw": 0, "yVh": -10, "rotation": 0 } },
-        { "id": "exit", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -30, "rotation": 0 } }
+        { "id": "settle", "progress": 0.35, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
+        { "id": "hold", "progress": 1, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } }
       ],
       "breakpoints": {
         "mobile": {
           "stages": [
             { "id": "enter", "progress": 0, "values": { "opacity": 0, "xVw": 0, "yVh": 6, "rotation": 6 } },
             { "id": "settle", "progress": 0.35, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-            { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } },
-            { "id": "exit", "progress": 1, "values": { "opacity": 0, "xVw": 0, "yVh": -12, "rotation": 0 } }
+            { "id": "hold", "progress": 1, "values": { "opacity": 1, "xVw": 0, "yVh": 0, "rotation": 0 } }
           ]
         }
       },
@@ -55,7 +53,7 @@
       "id": "problem-wrapper",
       "type": "stages",
       "target": "[data-anim='problem-wrapper']",
-      "trigger": { "type": "scroll", "start": "top top", "end": "bottom bottom", "scrub": true },
+      "trigger": { "type": "scroll", "start": "top 60%", "end": "bottom bottom", "scrub": true },
       "from": {},
       "to": {},
       "duration": 0,
@@ -64,9 +62,7 @@
       "ease": "none",
       "stages": [
         { "id": "hold-start", "progress": 0, "values": { "opacity": 1, "scale": 1, "filter": "blur(0px)" } },
-        { "id": "hold", "progress": 0.66, "values": { "opacity": 1, "scale": 1, "filter": "blur(0px)" } },
-        { "id": "blurred", "progress": 0.86, "values": { "opacity": 1, "scale": 0.97, "filter": "blur(18px)" } },
-        { "id": "gone", "progress": 1, "values": { "opacity": 0, "scale": 0.97, "filter": "blur(18px)" }, "estimated": true }
+        { "id": "hold", "progress": 1, "values": { "opacity": 1, "scale": 1, "filter": "blur(0px)" } }
       ],
       "estimated": false
     }

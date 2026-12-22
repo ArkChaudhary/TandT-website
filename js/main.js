@@ -42,6 +42,11 @@ const state = {
   reducedMotion,
 };
 
+const header = document.querySelector('.site-header');
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--header-offset', `${header.offsetHeight}px`);
+}).observe(header);
+
 // Config problems are collected on window.__clone and logged with their file
 // path. The engine calls these for strict section/selector checks.
 state.engine = new AnimationEngine({
@@ -125,12 +130,25 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     console.error('[boot]', error);
   } finally {
     loader.finish(state.assets);
+    if (!reducedMotion) playEntrance();
   }
 
   // Optional assets do not gate the loader or block boot.
   loadOptionalAssets(state.assets?.optional);
 })();
 
+function playEntrance() {
+  const tl = gsap.timeline({
+    delay: 0.35,
+    defaults: { duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
+  });
+  tl.from('.brand > span', { y: -16, autoAlpha: 0, stagger: 0.08 }, 0)
+    .from('.site-nav a', { y: -16, autoAlpha: 0, stagger: 0.06 }, 0.15)
+    .from('.header-cta', { y: -16, autoAlpha: 0 }, 0.45)
+    .from('#intro-title', { y: 40, autoAlpha: 0 }, 0.3)
+    .from('.intro-inner p', { y: 30, autoAlpha: 0 }, 0.5)
+    .from('.intro-inner .button', { y: 20, autoAlpha: 0 }, 0.65);
+}
 
 // ===== Scroll =====
 

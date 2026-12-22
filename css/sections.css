@@ -6,7 +6,7 @@ html[data-motion='full'] .section-intro {
 }
 
 html[data-motion='full'] .section-intro {
-  height: 500vh;
+  height: 300vh;
 }
 
 /* Both layers stick at top 0 inside the same tall section. A negative bottom
@@ -40,7 +40,7 @@ html[data-motion='full'] .intro-inner {
 /* The Problem section: statement, cards and their full-mode pin. */
 
 html[data-motion='full'] .section-problem {
-  height: 740vh;
+  height: 400vh;
 }
 
 /* The pinned column is taller than a short viewport. Safe centring keeps its
@@ -118,37 +118,11 @@ html[data-motion='full'] .problem-inner {
   }
 }
 
-@media (max-height: 720px) {
-  html[data-motion='full'] .problem-card {
-    min-height: 18rem;
-  }
-
-  html[data-motion='full'] .problem-card img {
-    max-height: 8rem;
-  }
-
-  html[data-motion='full'] .problem-aside {
-    margin-top: var(--space-4);
-  }
-}
-
-@media (max-width: 767px) {
-  html[data-motion='full'] .section-problem h2 { font-size: 2.8rem; }
-  html[data-motion='full'] .problem-aside { margin-top: var(--space-3); font-size: 2rem; }
-  html[data-motion='full'] .problem-cards { margin-top: var(--space-3); gap: var(--space-1); }
-  html[data-motion='full'] .problem-card {
-    min-height: 0;
-    padding: var(--space-2) var(--space-3);
-  }
-  html[data-motion='full'] .problem-card h3 { font-size: var(--text-xxs); }
-  html[data-motion='full'] .problem-card img { width: 3.6rem; max-height: 3.6rem; }
-}
-
 /* ===== Solution ===== */
 /* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
 
 html[data-motion='full'] .section-solution {
-  height: 760vh;
+  height: 450vh;
 }
 
 /* The reference pinned box clips orbiting cards at the viewport edge. */
@@ -312,7 +286,7 @@ html[data-motion='full'] .solution-card p {
 /* Investment section: statement, price and closing copy. */
 
 html[data-motion='full'] .section-investment {
-  height: 400vh;
+  height: 220vh;
 }
 
 .investment-inner {
@@ -410,5 +384,54 @@ html[data-motion='full'] .section-why { height: 300vh; }
 
 .get-started-media {
   background: var(--color-hero-veil-strong);
+}
+
+/* ===== Problem: fit one screen ===== */
+html[data-motion='full'] .problem-inner {
+  height: 100svh;
+  gap: 2svh;
+  padding: calc(var(--header-offset, 12rem) + 1svh) var(--space-4) 2svh;
+}
+html[data-motion='full'] .section-problem h2 { font-size: clamp(1.8rem, min(6vw, 5.5svh), 4.8rem); }
+html[data-motion='full'] .problem-aside { margin: 0; font-size: clamp(1.4rem, min(4.2vw, 4svh), 4.8rem); }
+html[data-motion='full'] .problem-cards { width: 100%; margin: 0; gap: min(var(--space-4), 1.2svh); }
+html[data-motion='full'] .problem-card { min-height: min(24rem, 28svh); padding: min(var(--space-4), 1.5svh); }
+html[data-motion='full'] .problem-card h3 { font-size: clamp(1.1rem, 2svh, 1.4rem); }
+html[data-motion='full'] .problem-card img { max-height: min(12rem, 13svh); }
+
+@media (min-width: 768px) and (orientation: landscape) {
+  html[data-motion='full'] .problem-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  html[data-motion='full'] .section-problem h2 { font-size: clamp(1.8rem, min(8vw, 4svh), 3.2rem); }
+  html[data-motion='full'] .problem-aside { font-size: clamp(1.4rem, 2.4svh, 2rem); }
+  html[data-motion='full'] .problem-card { min-height: 0; padding: 0.8svh var(--space-3); }
+  html[data-motion='full'] .problem-card img { width: 3.6rem; max-height: min(3.6rem, 4svh); }
+}
+
+/* Short landscape: heading left, cards right */
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-motion='full'] .problem-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+  html[data-motion='full'] .section-problem h2 { grid-column: 1; font-size: min(3.5vw, 8svh); }
+  html[data-motion='full'] .problem-aside { grid-column: 1; font-size: min(2.5vw, 5svh); }
+  html[data-motion='full'] .problem-cards {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: 1fr;
+  }
+  html[data-motion='full'] .problem-card {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 1svh var(--space-3);
+  }
+  html[data-motion='full'] .problem-card img { width: 6svh; max-height: 6svh; }
 }
 

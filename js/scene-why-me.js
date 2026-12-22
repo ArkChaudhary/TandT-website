@@ -211,9 +211,16 @@ export function createScene({ canvas, config, palette, container }) {
   function resize(width, height, dpr) {
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
-    // Wider ring on wide screens, smaller on phones.
-    params.radiusX = THREE.MathUtils.clamp(camera.aspect * 2, 1.3, 3.4);
+    // Ring radius = 8 x heading font size, kept inside the screen.
+    const heading = container.parentElement.querySelector('h2');
+    const fontPx = parseFloat(getComputedStyle(heading).fontSize);
+    const visibleHeight = 2 * camera.position.distanceTo(center)
+      * Math.tan(degrees(camera.fov) / 2);
+    const pxPerUnit = height / visibleHeight;
+    const radiusPx = Math.min(fontPx * 8, width * 0.46);
+    params.radiusX = radiusPx / pxPerUnit;
     api.radius = params.radiusX;
+    vignette.scale.setScalar(params.radiusX / 2.2);
     for (const target of [renderer, front]) {
       target.setPixelRatio(dpr);
       target.setSize(width, height, false);
