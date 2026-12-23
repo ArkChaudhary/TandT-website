@@ -7,7 +7,6 @@
     "/config/animations/featured.json",
     "/config/animations/why-us.json",
     "/config/animations/about.json",
-    "/config/animations/bulk.json",
-    "/config/animations/contact-cta.json"
+    "/config/animations/bulk.json"
   ]
 }

@@ -6,7 +6,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const LOADERS = {
   hero: () => import('./scene-hero.js'),
   about: () => import('./scene-about.js'),
-  'contact-cta': () => import('./scene-contact-cta.js'),
 };
 
 function readTokens(mapping = {}) {

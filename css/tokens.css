@@ -65,12 +65,6 @@
   --color-overlay: rgba(34, 34, 34, 0.45);
 
   /* Legacy aliases used by existing animation/scene code (mapped to light theme). */
-  --color-heat-black: 0, 18, 25;
-  --color-heat-ember: 85, 112, 31;
-  --color-heat-brand: 136, 173, 53;
-  --color-heat-orange: 105, 137, 39;
-  --color-heat-gold: 236, 244, 211;
-  --color-heat-white: 255, 255, 255;
 
   /* Fonts */
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;

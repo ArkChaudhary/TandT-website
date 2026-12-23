@@ -3,7 +3,6 @@
   "schema": "/config/schema/scene.schema.json",
   "scenes": [
     "/config/scenes/hero.json",
-    "/config/scenes/about.json",
-    "/config/scenes/contact-cta.json"
+    "/config/scenes/about.json"
   ]
 }

@@ -459,15 +459,6 @@ html[data-motion='full'] .why-us-inner {
   overflow: hidden;
 }
 
-.contact-cta-media {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 100%, rgba(136, 173, 53, 0.28), transparent 45%),
-    radial-gradient(circle at 50% 30%, rgba(236, 244, 211, 0.08), transparent 35%),
-    linear-gradient(180deg, #001219 0%, #0a1d12 100%);
-}
-
 .contact-cta-inner {
   position: relative;
   z-index: 1;
