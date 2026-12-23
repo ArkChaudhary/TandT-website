@@ -25,10 +25,13 @@
   <!-- @include site-header -->
 
   <main>
-    <!-- Intro: poster, heading, paragraph and primary CTA. -->
+    <!-- Intro: poster/canvas helix, heading and primary CTAs. -->
     <section id="intro" class="section section-intro" aria-labelledby="intro-title" tabindex="-1">
-      <div class="intro-media" data-anim="intro-hero">
-        <img src="/assets/images/hero-poster.webp" alt="A selection of everyday home and kitchen products" />
+      <div class="intro-media" data-anim="intro-hero" aria-hidden="true">
+        <div class="intro-poster" data-intro-poster>
+          <p class="intro-poster__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
+          <p class="intro-poster__hint">Everyday essentials</p>
+        </div>
       </div>
       <div class="intro-inner" data-anim="intro-content">
         <p class="eyebrow">Tusk and Turtle</p>
@@ -41,153 +44,149 @@
       </div>
     </section>
 
-    <!-- The Problem: heading, aside and five problem cards. -->
-    <section id="problem" class="section section-problem" aria-labelledby="problem-title" tabindex="-1">
-      <div class="problem-inner" data-anim="problem-wrapper">
-        <h2 id="problem-title">
-          <span data-anim="problem-words">Most ecommerce<br />stores don't have<br />a traffic problem</span>
-          <span data-anim="problem-words">They have a<br />conversion<br />problem</span>
+    <!-- Categories: seven linked category tiles. -->
+    <section id="categories" class="section section-categories" aria-labelledby="categories-title" tabindex="-1">
+      <div class="categories-inner" data-anim="categories-wrapper">
+        <p class="eyebrow">Browse by category</p>
+        <h2 id="categories-title">
+          <span data-anim="categories-words">Products for</span>
+          <span data-anim="categories-words">everyday needs.</span>
         </h2>
-        <p class="problem-aside" data-anim="problem-words">Is this you<br />right now?</p>
-        <div class="problem-cards">
-          <article class="problem-card" data-anim="problem-card">
-            <h3>High traffic, low conversion rates</h3>
-            <img src="/assets/icons/traffic.png" alt="" />
+        <div class="category-tiles">
+          <a class="category-tile" data-anim="category-card" href="/category/home-kitchen/">
+            <span class="category-tile__name">Home &amp; Kitchen</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/kitchen/">
+            <span class="category-tile__name">Kitchen</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/cleaning/">
+            <span class="category-tile__name">Cleaning</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/home-decor/">
+            <span class="category-tile__name">Home Decor &amp; Puja</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/personal-care/">
+            <span class="category-tile__name">Personal Care</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/bags/">
+            <span class="category-tile__name">Bags</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+          <a class="category-tile" data-anim="category-card" href="/category/pet/">
+            <span class="category-tile__name">Pet</span>
+            <span class="category-tile__meta">Explore</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured: rolling statement and a still featured-product grid. -->
+    <section id="featured" class="section section-featured" aria-labelledby="featured-title" tabindex="-1">
+      <div class="featured-inner">
+        <p class="eyebrow">Featured products</p>
+        <h2 id="featured-title" class="visually-hidden">Featured products</h2>
+        <div class="featured-lines" data-anim="featured-lines-wrapper" aria-hidden="true">
+          <div class="featured-line" data-anim="featured-line">BRASS</div>
+          <div class="featured-line" data-anim="featured-line">KITCHEN</div>
+          <div class="featured-line" data-anim="featured-line">CLEANING</div>
+          <div class="featured-line" data-anim="featured-line">CARE</div>
+          <div class="featured-line" data-anim="featured-line">BAGS</div>
+          <div class="featured-line" data-anim="featured-line">&amp; MORE</div>
+        </div>
+        <div class="featured-copy" data-anim="featured-copy">
+          <p>Practical pieces chosen for everyday use. Browse the range and send an enquiry when you find what you need.</p>
+        </div>
+        <div class="featured-grid" data-anim="featured-cards">
+          <!-- @include featured-products -->
+        </div>
+        <p class="featured-more">
+          <a class="button button--secondary" href="/shop/">View All Products</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Why us: simple value proposition. -->
+    <section id="why-us" class="section section-why-us" aria-labelledby="why-us-title" tabindex="-1">
+      <div class="why-us-inner" data-anim="why-us-content">
+        <p class="eyebrow">Why Tusk and Turtle</p>
+        <h2 id="why-us-title">A simpler way to buy everyday products.</h2>
+        <div class="why-us-points">
+          <article class="why-us-point">
+            <h3>A diverse collection</h3>
+            <p>Home, kitchen, cleaning, personal care, bags and pet essentials in one place.</p>
           </article>
-          <article class="problem-card" data-anim="problem-card">
-            <h3>Product pages that don't build trust</h3>
-            <img src="/assets/icons/product-page.png" alt="" />
+          <article class="why-us-point">
+            <h3>Talk to us directly</h3>
+            <p>No cart or checkout. Browse the catalogue and contact us to enquire or order.</p>
           </article>
-          <article class="problem-card" data-anim="problem-card">
-            <h3>Checkout friction killing sales</h3>
-            <img src="/assets/icons/checkout-friction.png" alt="" />
-          </article>
-          <article class="problem-card" data-anim="problem-card">
-            <h3>Stores that look good but don't perform</h3>
-            <img src="/assets/icons/stores.png" alt="" />
-          </article>
-          <article class="problem-card" data-anim="problem-card">
-            <h3>Mobile UX that leaks revenue</h3>
-            <img src="/assets/icons/mobile-ux.png" alt="" />
+          <article class="why-us-point">
+            <h3>Built for bulk purchasing</h3>
+            <p>Choose products, set quantities and request a quote for larger orders.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- The Solution: statement, copy and twelve solution cards. -->
-    <section id="solution" class="section section-solution" aria-labelledby="solution-title" tabindex="-1">
-      <div class="solution-inner">
-      <h2 id="solution-title" class="visually-hidden">The Solution</h2>
-      <div class="solution-lines" data-anim="solution-lines-wrapper">
-        <div class="solution-line" data-anim="solution-line">DESIGN</div>
-        <div class="solution-line" data-anim="solution-line">DECISIONS</div>
-        <div class="solution-line" data-anim="solution-line">BACKED BY</div>
-        <div class="solution-line" data-anim="solution-line">DATA, UX, AND</div>
-        <div class="solution-line" data-anim="solution-line">REAL BUYING</div>
-        <div class="solution-line" data-anim="solution-line">BEHAVIOUR</div>
-      </div>
-      <div class="solution-copy" data-anim="solution-copy">
-        <p><span>Most will run A/B tests, change</span><span>button colours and have no</span><span>testing strategy.</span></p>
-        <p class="solution-iwill">I will...</p>
-      </div>
-      <div class="solution-cards" data-anim="solution-cards">
-        <article class="solution-card" data-anim="solution-card"><span>001</span><p>Evaluate and redesign user journeys</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>002</span><p>Improve interaction systems where every decision supports a purchase action</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>003</span><p>Map friction across the full buying funnel</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>004</span><p>Design product pages that build trust and convert</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>005</span><p>Remove checkout friction that kills sales</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>006</span><p>Shape mobile UX around real buying behaviour</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>007</span><p>Build a testing strategy, not colour tweaks</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>008</span><p>Turn analytics into design decisions</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>009</span><p>Create merchandising systems that actually sell</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>010</span><p>Align the visual design with conversion goals</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>011</span><p>Prototype and prove the work before we ship</p></article>
-        <article class="solution-card" data-anim="solution-card"><span>012</span><p>Keep iterating after launch against live data</p></article>
-      </div>
-      </div>
-    </section>
-
-    <!-- Investment: engagement heading, price and scope copy. -->
-    <section id="investment" class="section section-investment" aria-labelledby="investment-title" tabindex="-1">
-      <div class="investment-inner" data-anim="investment-content">
-        <h2 id="investment-title"><span>E-commerce</span><em>Transformation</em><span>Engagement</span></h2>
-        <p class="investment-price">Typical investment: $2,500 per month</p>
-        <p>Work is delivered through a fixed monthly retainer, with priorities tailored to your store’s needs and greatest commercial opportunities. Following an initial conversation, you’ll receive a recommended scope focused on improving conversion rate, average order value and revenue per visitor.</p>
-      </div>
-    </section>
-
-    <!-- Why Me: credentials heading and work/logo media. -->
-    <section id="why-me" class="section section-why" aria-labelledby="why-title" tabindex="-1">
-      <div class="why-inner">
-        <h2 id="why-title" data-anim="why-lines">
-          <span>25+ Years</span>
-          <span>Designing and</span>
-          <span>Building</span>
-          <span><span>Conversion-</span></span>
-          <span><span>Focused</span> Digital</span>
-          <span>Products</span>
-        </h2>
-        <div class="why-media" data-anim="why-canvas">
-          <img src="/assets/images/ecommerce-uj.png" alt="Ecommerce storefront design work" />
-          <div class="why-logos" aria-hidden="true">
-            <img src="/assets/images/urbanjungle.png" alt="" />
-            <img src="/assets/images/halfords.png" alt="" />
-            <img src="/assets/images/missguided.png" alt="" />
-            <img src="/assets/images/cooplands.png" alt="" />
-            <img src="/assets/images/maria-akerberg.png" alt="" />
-            <img src="/assets/images/pyb.png" alt="" />
+    <!-- About: short description and a 3D product ring. -->
+    <section id="about" class="section section-about" aria-labelledby="about-title" tabindex="-1">
+      <div class="about-inner">
+        <div class="about-copy">
+          <p class="eyebrow">About</p>
+          <h2 id="about-title" data-anim="about-lines">
+            <span>A direct</span>
+            <span>connection to</span>
+            <span>everyday</span>
+            <span>products.</span>
+          </h2>
+          <p class="about-text">Tusk and Turtle is an independent seller of everyday essentials, serving individual and bulk buyers with a practical catalogue and direct enquiry ordering.</p>
+        </div>
+        <div class="about-media" data-anim="about-canvas">
+          <div class="about-poster" data-about-poster aria-hidden="true">
+            <p>Everyday essentials</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Get Started: closing heading, CTA and full-motion heat background. -->
-    <section id="get-started" class="section section-get-started" aria-labelledby="get-started-title" tabindex="-1">
-      <div class="get-started-media" data-anim="get-started-fire" aria-hidden="true"></div>
-      <div class="get-started-inner">
-        <h2 id="get-started-title">
-          <span>Ready to <em>unlock</em></span>
-          <span>what you're <em>missing</em>?</span>
+    <!-- Bulk: simple quote CTA. -->
+    <section id="bulk" class="section section-bulk" aria-labelledby="bulk-title" tabindex="-1">
+      <div class="bulk-inner" data-anim="bulk-content">
+        <p class="eyebrow">Bulk orders</p>
+        <h2 id="bulk-title">Buying in bulk? Let's talk.</h2>
+        <ol class="bulk-steps">
+          <li><span class="bulk-step__num">1</span><span>Browse the catalogue.</span></li>
+          <li><span class="bulk-step__num">2</span><span>Choose products and quantities.</span></li>
+          <li><span class="bulk-step__num">3</span><span>Send your enquiry.</span></li>
+          <li><span class="bulk-step__num">4</span><span>Receive a quotation from us.</span></li>
+        </ol>
+        <a class="button" href="/bulk-orders/">Request a Quote</a>
+      </div>
+    </section>
+
+    <!-- Contact CTA: final dark-band call to action. -->
+    <section id="contact-cta" class="section section-contact-cta" aria-labelledby="contact-cta-title" tabindex="-1">
+      <div class="contact-cta-media" data-anim="contact-cta-fire" aria-hidden="true"></div>
+      <div class="contact-cta-inner">
+        <p class="eyebrow">Get in touch</p>
+        <h2 id="contact-cta-title">
+          <span>Found something</span>
+          <span>you need?</span>
         </h2>
-        <a class="button" href="#get-started" data-label="cursor" aria-label="Schedule a call" data-contact-dialog>Schedule a Call</a>
+        <p>Browse the catalogue or contact us directly. We'll help you with product questions and bulk enquiries.</p>
+        <div class="hero-actions hero-actions--center">
+          <a class="button" href="/shop/">Explore Catalogue</a>
+          <a class="button button--secondary button--on-dark" href="/contact/">Contact Us</a>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- @include site-footer -->
-
-  <!-- Contact dialog: mock submission mode unless a live endpoint is configured. -->
-  <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-dialog-title">
-    <div class="contact-dialog__inner">
-      <button type="button" class="contact-close" data-contact-close aria-label="Close contact form">&times;</button>
-      <h2 id="contact-dialog-title">Contact us</h2>
-      <p class="contact-intro">Tell us what you need and we will get back to you.</p>
-      <form id="contact-form" class="contact-form" novalidate data-state="idle">
-        <div class="contact-field">
-          <label for="contact-name">Name</label>
-          <input id="contact-name" name="name" type="text" autocomplete="name" aria-describedby="contact-name-error" />
-          <p class="contact-field-error" id="contact-name-error" data-error-for="name"></p>
-        </div>
-        <div class="contact-field">
-          <label for="contact-email">Email</label>
-          <input id="contact-email" name="email" type="email" autocomplete="email" aria-describedby="contact-email-error" />
-          <p class="contact-field-error" id="contact-email-error" data-error-for="email"></p>
-        </div>
-        <div class="contact-field">
-          <label for="contact-message">Message</label>
-          <textarea id="contact-message" name="message" rows="4" aria-describedby="contact-message-error"></textarea>
-          <p class="contact-field-error" id="contact-message-error" data-error-for="message"></p>
-        </div>
-        <div class="contact-honeypot" aria-hidden="true">
-          <label for="contact-website">Website</label>
-          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-        <button type="submit" class="button contact-submit" data-contact-submit>Send message</button>
-        <button type="button" class="contact-retry" data-contact-retry hidden>Try again</button>
-        <p class="contact-status" id="contact-status" data-contact-status role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </dialog>
 
   <script type="module" src="/js/main.js"></script>
 </body>

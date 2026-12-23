@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "name": "get-started",
-  "container": "#get-started .get-started-media",
-  "section": "#get-started",
+  "name": "contact-cta",
+  "container": "#contact-cta .contact-cta-media",
+  "section": "#contact-cta",
   "scrollStart": "top top",
   "scrollEnd": "bottom bottom",
   "renderer": {
@@ -21,7 +21,7 @@
     "threshold": 0
   },
   "tokens": {
-    "clear": "--color-bg-solid",
+    "clear": "--color-dark-band",
     "heatBlack": "--color-heat-black",
     "heatEmber": "--color-heat-ember",
     "heatBrand": "--color-heat-brand",

@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "name": "why-me",
-  "container": "#why-me .why-media",
-  "section": "#why-me",
+  "name": "about",
+  "container": "#about .about-media",
+  "section": "#about",
   "scrollStart": "top bottom",
   "scrollEnd": "bottom top",
   "renderer": {
@@ -40,20 +40,8 @@
     "cardAlt": "--color-text-soft",
     "light": "--color-text"
   },
-  "images": [
-    "/assets/images/urbanjungle.png",
-    "/assets/images/halfords.png",
-    "/assets/images/missguided.png",
-    "/assets/images/cooplands.png",
-    "/assets/images/maria-akerberg.png",
-    "/assets/images/pyb.png",
-    "/assets/images/urbanjungle.png",
-    "/assets/images/halfords.png",
-    "/assets/images/missguided.png",
-    "/assets/images/cooplands.png",
-    "/assets/images/maria-akerberg.png",
-    "/assets/images/pyb.png"
-  ],
+  "images": [],
+  "tileSource": "/config/tiles.json",
   "params": {
     "radiusX": 2.2,
     "radiusZ": 2.2,

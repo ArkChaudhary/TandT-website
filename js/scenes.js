@@ -5,8 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // full motion is active.
 const LOADERS = {
   hero: () => import('./scene-hero.js'),
-  'why-me': () => import('./scene-why-me.js'),
-  'get-started': () => import('./scene-get-started.js'),
+  about: () => import('./scene-about.js'),
+  'contact-cta': () => import('./scene-contact-cta.js'),
 };
 
 function readTokens(mapping = {}) {
@@ -227,9 +227,9 @@ export function initScenes({
         refreshPaused(record);
         return;
       }
-      if (config.name === 'get-started' && window.matchMedia('(pointer: coarse)').matches) {
+      if (config.name === 'contact-cta' && window.matchMedia('(pointer: coarse)').matches) {
         record.fallback = true;
-        onWarning(`${entry.path}: coarse pointer - static get-started background kept`);
+        onWarning(`${entry.path}: coarse pointer - static contact-cta background kept`);
         refreshPaused(record);
         return;
       }

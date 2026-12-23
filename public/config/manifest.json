@@ -3,10 +3,11 @@
   "schema": "/config/schema/animation.schema.json",
   "animations": [
     "/config/animations/intro.json",
-    "/config/animations/problem.json",
-    "/config/animations/solution.json",
-    "/config/animations/investment.json",
-    "/config/animations/why-me.json",
-    "/config/animations/get-started.json"
+    "/config/animations/categories.json",
+    "/config/animations/featured.json",
+    "/config/animations/why-us.json",
+    "/config/animations/about.json",
+    "/config/animations/bulk.json",
+    "/config/animations/contact-cta.json"
   ]
 }

@@ -117,19 +117,9 @@ section[tabindex='-1']:focus {
   opacity: 0.42;
 }
 
-.intro-inner h1 span,
-.investment-inner h2 em,
-.get-started-inner h2 em {
-  display: block;
-  color: var(--color-accent);
-  font-style: normal;
-}
+.intro-inner h1 span { display:block; color: var(--color-action); font-style: normal; }
 
-.section-problem h2 span,
-.problem-aside,
-.solution-copy span {
-  display: block;
-}
+
 
 .static-content {
   width: 100%;
@@ -137,25 +127,16 @@ section[tabindex='-1']:focus {
   margin: 0 auto;
 }
 
-.intro-inner,
-.problem-inner,
-.solution-inner,
-.investment-inner,
-.why-inner,
-.get-started-inner {
+.intro-inner {
   position: relative;
-  inset: auto;
-  width: 100%;
-  max-width: var(--container);
-  height: auto;
-  min-height: 0;
-  margin: 0 auto;
+  z-index: 1;
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  min-height: 100svh;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
-  z-index: 1;
+  justify-content: flex-end;
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-10);
 }
 
 /* FULL MOTION: tall pinned scenes. */
@@ -166,37 +147,25 @@ html[data-motion='full'] .section {
   padding: 0;
 }
 
-html[data-motion='full'] .intro-media,
-html[data-motion='full'] .get-started-media,
-html[data-motion='full'] .why-media {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-
-html[data-motion='full'] .intro-media img,
-html[data-motion='full'] .why-media > img {
-  position: static;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.42;
-}
-
-html[data-motion='full'] .section-why,
-html[data-motion='full'] .section-get-started {
-  height: 100vh;
-}
-
-html[data-motion='full'] .intro-inner,
-html[data-motion='full'] .problem-inner,
-html[data-motion='full'] .solution-inner,
-html[data-motion='full'] .investment-inner,
-html[data-motion='full'] .why-inner,
-html[data-motion='full'] .get-started-inner {
+html[data-motion='full'] .intro-media {
   position: sticky;
   top: 0;
+  z-index: 0;
+  width: 100%;
+  max-width: 100%;
   height: 100vh;
+  margin-bottom: -100vh;
+}
+
+
+
+
+
+html[data-motion='full'] .intro-inner {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 100svh;
 }
 
 h1,

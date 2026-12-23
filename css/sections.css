@@ -1,437 +1,510 @@
 /* ===== Intro ===== */
-/* Intro section: static poster layer, pinned scroll scene and typography. */
+.section-intro {
+  min-height: 100svh;
+  overflow-x: clip;
+}
 
 html[data-motion='full'] .section-intro {
   display: block;
+  height: 320vh;
 }
 
-html[data-motion='full'] .section-intro {
-  height: 300vh;
+.intro-media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: auto;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(136, 173, 53, 0.16), transparent 34%),
+    radial-gradient(circle at 80% 30%, rgba(236, 244, 211, 0.95), transparent 36%),
+    linear-gradient(180deg, #f7faef 0%, #ffffff 55%, #ecf4d3 100%);
 }
 
-/* Both layers stick at top 0 inside the same tall section. A negative bottom
-   margin lets the content overlap the poster, so the image fills the viewport
-   for the entire pin without relying on z-index: -1. */
 html[data-motion='full'] .intro-media {
   position: sticky;
-  inset: 0 0 auto 0;
+  top: 0;
   z-index: 0;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 100vh;
   margin-bottom: -100vh;
 }
 
-html[data-motion='full'] .intro-inner {
+.intro-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--space-3);
+  text-align: center;
+  padding: var(--space-6);
+  color: var(--color-action);
+}
+
+.intro-poster__brand {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7vw, 8rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: var(--tracking-tight);
+}
+
+.intro-poster__hint {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.intro-inner {
+  position: relative;
   z-index: 1;
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  min-height: 100svh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-10);
 }
 
 .intro-inner h1 {
   font-size: var(--text-display);
+  max-width: 10ch;
+}
+
+.intro-inner h1 span {
+  display: block;
+  color: var(--color-action);
 }
 
 .intro-inner p {
-  max-width: var(--container-narrow);
+  max-width: 42rem;
   margin: var(--space-6) 0;
   font-size: var(--text-lg);
   line-height: var(--leading-body);
 }
 
-/* ===== Problem ===== */
-/* The Problem section: statement, cards and their full-mode pin. */
-
-html[data-motion='full'] .section-problem {
-  height: 400vh;
-}
-
-/* The pinned column is taller than a short viewport. Safe centring keeps its
-   first line below the fixed header instead of overflowing the top edge. */
-html[data-motion='full'] .problem-inner {
-  justify-content: center;
-  justify-content: safe center;
-  padding-top: var(--header-height);
-  padding-bottom: var(--space-4);
-}
-
-.section-problem h2 {
-  font-size: var(--text-problem);
-}
-
-.problem-aside {
-  margin-top: var(--space-7);
-  font-size: var(--text-fluid-sm);
-}
-
-.problem-cards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
-  margin-top: var(--space-10);
+  align-items: center;
 }
 
-.problem-card {
-  min-height: 24rem;
-  padding: var(--space-4);
+.hero-actions--center {
+  justify-content: center;
+}
+
+/* ===== Categories ===== */
+.section-categories {
+  background: var(--color-bg);
+}
+
+html[data-motion='full'] .section-categories {
+  height: 260vh;
+}
+
+.categories-inner {
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  margin-inline: auto;
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-10);
+}
+
+html[data-motion='full'] .categories-inner {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.section-categories h2 {
+  font-size: clamp(3rem, 6vw, 7rem);
+  line-height: 0.95;
+  margin: var(--space-3) 0 var(--space-8);
+}
+
+.section-categories h2 span {
+  display: block;
+}
+
+.category-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.category-tile {
+  min-height: 18rem;
+  padding: var(--space-5);
   border: 1px solid var(--color-line);
-  background: var(--color-veil);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--color-bg-tint) 0%, #ffffff 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: var(--space-5);
+  color: var(--color-text);
+  transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.problem-card h3 {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: var(--leading-normal);
+.category-tile:hover,
+.category-tile:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 10px 28px rgba(85, 112, 31, 0.08);
+}
+
+.category-tile__name {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.5vw, 3rem);
+  line-height: 1.05;
+  max-width: 10ch;
+}
+
+.category-tile__meta {
+  font-size: var(--text-xs);
+  font-weight: 700;
   text-transform: uppercase;
-}
-
-.problem-card img {
-  width: 100%;
-  max-height: 12rem;
-  object-fit: contain;
+  letter-spacing: 0.12em;
+  color: var(--color-action);
 }
 
 @media (max-width: 767px) {
-  .problem-cards {
-    grid-template-columns: 1fr;
-    gap: var(--space-2);
-    margin-top: var(--space-6);
-  }
-
-  .problem-card {
-    min-height: 12rem;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .problem-card img {
-    width: 6rem;
-    max-height: 6rem;
-  }
+  .category-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .category-tile { min-height: 13rem; padding: var(--space-4); }
+  .category-tile__name { max-width: none; }
 }
-
 @media (min-width: 768px) and (max-width: 1023px) {
-  .problem-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .category-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ===== Solution ===== */
-/* The Solution section: rolling statement, copy, 12 cards and orbit layer. */
-
-html[data-motion='full'] .section-solution {
-  height: 450vh;
+/* ===== Featured ===== */
+.section-featured {
+  background: var(--color-bg-tint);
+  overflow: clip;
 }
 
-/* The reference pinned box clips orbiting cards at the viewport edge. */
-html[data-motion='full'] .solution-inner {
-  overflow: hidden;
+html[data-motion='full'] .section-featured {
+  min-height: 220vh;
 }
 
-html[data-motion='full'] .solution-inner { max-width: none; }
+.featured-inner {
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  margin-inline: auto;
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-10);
+}
 
-/* STATIC DEFAULT: the statement reads as normal visible text in the flow. */
-.solution-lines {
-  position: relative;
-  inset: auto;
+html[data-motion='full'] .featured-inner {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+
+.featured-lines {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: 0.1em 0.35em;
+  margin: var(--space-3) 0 var(--space-5);
+  max-width: 96rem;
 }
 
-html[data-motion='full'] .solution-lines {
-  position: absolute;
-  inset: 0;
-  gap: 0;
-  margin-bottom: 0;
-  pointer-events: none;
-  /* Reference radius is 0.6 * innerHeight (60vh). GSAP also sets the exact
-     radius as transformPerspective on every line, so rotateX reads as a roll. */
+html[data-motion='full'] .featured-lines {
   perspective: 60vh;
   transform-style: preserve-3d;
 }
 
-.solution-line {
+.featured-line {
   font-family: var(--font-display);
-  font-size: var(--text-fluid-sm);
-  line-height: var(--leading-tight);
-  text-transform: uppercase;
-  color: var(--color-text-soft);
+  font-size: clamp(3.2rem, 7vw, 8.4rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--color-action);
 }
 
-.solution-copy {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: var(--container-narrow);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.solution-copy p {
+.featured-copy {
+  max-width: 52rem;
+  margin-bottom: var(--space-7);
   font-size: var(--text-lg);
   line-height: var(--leading-body);
 }
 
-.solution-iwill {
-  margin-top: var(--space-6);
-  font-family: var(--font-display);
-  font-size: var(--text-fluid-sm);
-  text-transform: uppercase;
-}
-
-/* STATIC DEFAULT: non-overlapping grid (1 / 2 / 3 columns by breakpoint). */
-.solution-cards {
-  position: relative;
-  inset: auto;
-  width: 100%;
+.featured-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-8);
-  pointer-events: auto;
+  gap: var(--space-5);
+  align-items: stretch;
 }
 
-.solution-card {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  padding: var(--space-4);
+.featured-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   border: 1px solid var(--color-line);
-  background: var(--color-veil-heavy);
-}
-
-html[data-motion='full'] .solution-cards {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  margin-top: 0;
-  pointer-events: none;
-}
-
-/* Original placement is top:50%/left:50% plus GSAP xPercent/yPercent:-50.
-   The orbit x/y values are therefore relative to the screen centre. */
-html[data-motion='full'] .solution-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  right: auto;
-  width: min(30rem, 42vw);
-  height: 14rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
   overflow: hidden;
-  pointer-events: auto;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-html[data-motion='full'] .solution-card p {
-  font-size: 1.2rem;
-  line-height: 1.15;
+.featured-card:hover,
+.featured-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 10px 28px rgba(34, 34, 34, 0.06);
 }
 
-.solution-card span {
-  display: block;
-  margin-bottom: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-accent);
+.featured-card .product-media {
+  aspect-ratio: 1 / 1;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-soft);
+  border-radius: 0;
 }
 
-.solution-card p {
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+.featured-card__body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.featured-card__name {
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.featured-more {
+  margin-top: var(--space-7);
 }
 
 @media (max-width: 767px) {
-  /* Static cards stay a normal 1-column grid. In full mode the cards remain
-     absolutely positioned inside the pinned 100vh box and are animated. */
-  html[data-motion='full'] .solution-card {
-    width: 86vw;
-    max-width: none;
-    top: 50%;
-    left: 50% !important;
-    right: auto !important;
-    margin-top: 0;
-    pointer-events: auto;
-  }
-
-  html[data-motion='full'] .solution-cards {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: block;
-    margin-top: 0;
-  }
-
-  .solution-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .solution-lines {
-    opacity: 0.5;
-  }
+  .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .featured-card__body { padding: var(--space-3); }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .solution-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* ===== Why us ===== */
+.section-why-us {
+  background: var(--color-bg);
 }
 
-/* ===== Investment ===== */
-/* Investment section: statement, price and closing copy. */
-
-html[data-motion='full'] .section-investment {
-  height: 220vh;
+html[data-motion='full'] .section-why-us {
+  min-height: 180vh;
 }
 
-.investment-inner {
-  max-width: var(--container-narrow);
+.why-us-inner {
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  margin-inline: auto;
+  padding: calc(var(--header-offset, 12rem) + var(--space-8)) 0 var(--space-10);
 }
 
-.investment-inner h2 {
-  font-size: var(--text-investment);
+html[data-motion='full'] .why-us-inner {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.investment-price {
-  margin: var(--space-7) 0 var(--space-5);
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  text-transform: uppercase;
+.why-us-inner h2 {
+  font-size: clamp(3rem, 5.5vw, 6.8rem);
+  max-width: 10ch;
+  margin: var(--space-3) 0 var(--space-8);
 }
 
-.investment-inner > p:last-child {
-  font-size: var(--text-md);
+.why-us-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.why-us-point {
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.why-us-point h3 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+
+.why-us-point p {
+  color: var(--color-text-soft);
   line-height: var(--leading-body);
 }
 
-@media (max-width: 767px) {
-  .investment-inner > p:last-child {
-    font-size: var(--text-sm);
-  }
+@media (max-width: 900px) {
+  .why-us-points { grid-template-columns: 1fr; }
 }
 
-/* ===== Why Me ===== */
-/* Why Me section: static logo strip and its lazy 3D column. */
-
-.why-media {
-  position: relative;
-  inset: auto;
-  z-index: 0;
-  width: 100%;
-  height: 28svh;
-  margin-bottom: var(--space-6);
-  overflow: hidden;
+/* ===== About ===== */
+.section-about {
+  background: linear-gradient(180deg, #f7faef 0%, #ffffff 100%);
+  overflow: clip;
 }
 
-.section-why {
-  background: var(--color-hero-veil-strong);
-}
-
-#why-me .why-media.is-scene-ready > img,
-#why-me .why-media.is-scene-ready .why-logos {
-  opacity: 0;
-}
-
-.why-inner h2 {
-  font-size: var(--text-why);
-}
-
-.why-inner h2 > span {
-  display: block;
-}
-
-.why-logos {
-  position: absolute;
-  inset: auto var(--space-6) var(--space-6) var(--space-6);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
+.about-inner {
+  width: min(var(--container), calc(100% - (var(--space-4) * 2)));
+  margin-inline: auto;
+  min-height: 100svh;
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
   align-items: center;
 }
 
-.why-logos img {
-  width: auto;
-  height: 2.4rem;
-  object-fit: contain;
+.about-copy h2 {
+  font-size: clamp(3rem, 5.2vw, 6.8rem);
+  margin: var(--space-3) 0 var(--space-5);
 }
 
-@media (max-width: 767px) {
-  .why-media > img {
-    opacity: 0.22;
-  }
+.about-copy h2 span { display: block; }
+
+.about-text {
+  max-width: 40rem;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--color-text-soft);
 }
 
-html[data-motion='full'] .why-media { height: 100%; margin: 0; }
-html[data-motion='full'] .section-why { height: 300vh; }
-.scene-canvas.scene-canvas--front { z-index: 2; }
+.about-media {
+  position: relative;
+  min-height: 56svh;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(236, 244, 211, 0.95), rgba(255, 255, 255, 0.2) 55%),
+    linear-gradient(180deg, #fbfdf6 0%, #eef5da 100%);
+}
 
-/* ===== Get Started ===== */
-/* Get Started section: poster, heading, CTA and lazy heat canvas. */
-
-.get-started-inner {
+.about-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 4rem);
+  color: rgba(85, 112, 31, 0.25);
   text-align: center;
+  padding: var(--space-6);
 }
 
-.get-started-inner h2 {
-  font-size: var(--text-get-started);
-  margin-bottom: var(--space-7);
+#about .about-media.is-scene-ready .about-poster {
+  opacity: 0;
 }
 
-.get-started-media {
-  background: var(--color-hero-veil-strong);
+@media (max-width: 900px) {
+  .about-inner { grid-template-columns: 1fr; min-height: auto; }
+  .about-media { min-height: 52svh; }
 }
 
-/* ===== Problem: fit one screen ===== */
-html[data-motion='full'] .problem-inner {
-  height: 100svh;
-  gap: 2svh;
-  padding: calc(var(--header-offset, 12rem) + 1svh) var(--space-4) 2svh;
+/* ===== Bulk ===== */
+.section-bulk {
+  background: var(--color-bg);
 }
-html[data-motion='full'] .section-problem h2 { font-size: clamp(1.8rem, min(6vw, 5.5svh), 4.8rem); }
-html[data-motion='full'] .problem-aside { margin: 0; font-size: clamp(1.4rem, min(4.2vw, 4svh), 4.8rem); }
-html[data-motion='full'] .problem-cards { width: 100%; margin: 0; gap: min(var(--space-4), 1.2svh); }
-html[data-motion='full'] .problem-card { min-height: min(24rem, 28svh); padding: min(var(--space-4), 1.5svh); }
-html[data-motion='full'] .problem-card h3 { font-size: clamp(1.1rem, 2svh, 1.4rem); }
-html[data-motion='full'] .problem-card img { max-height: min(12rem, 13svh); }
 
-@media (min-width: 768px) and (orientation: landscape) {
-  html[data-motion='full'] .problem-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bulk-inner {
+  width: min(var(--container-narrow), calc(100% - (var(--space-4) * 2)));
+  margin-inline: auto;
+  padding: calc(var(--header-offset, 12rem) + var(--space-8)) 0 var(--space-10);
+}
+
+.bulk-inner h2 {
+  font-size: clamp(3rem, 5.5vw, 6.4rem);
+  margin: var(--space-3) 0 var(--space-7);
+}
+
+.bulk-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.bulk-steps li {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.bulk-step__num {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--color-bg-tint);
+  color: var(--color-action);
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+/* ===== Contact CTA ===== */
+.section-contact-cta {
+  min-height: 100svh;
+  background: var(--color-dark-band);
+  color: var(--color-dark-band-text);
+  overflow: hidden;
+}
+
+.contact-cta-media {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 100%, rgba(136, 173, 53, 0.28), transparent 45%),
+    radial-gradient(circle at 50% 30%, rgba(236, 244, 211, 0.08), transparent 35%),
+    linear-gradient(180deg, #001219 0%, #0a1d12 100%);
+}
+
+.contact-cta-inner {
+  position: relative;
+  z-index: 1;
+  width: min(88rem, calc(100% - (var(--space-4) * 2)));
+  min-height: 100svh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
+  padding: calc(var(--header-offset, 12rem) + var(--space-6)) 0 var(--space-10);
+}
+
+.section-contact-cta .eyebrow { color: #d7e7a1; }
+.contact-cta-inner h2 { font-size: var(--text-contact-cta); }
+.contact-cta-inner h2 span { display: block; }
+.contact-cta-inner p {
+  max-width: 44rem;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.button--on-dark {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+.button--on-dark:hover,
+.button--on-dark:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 @media (max-width: 767px) {
-  html[data-motion='full'] .section-problem h2 { font-size: clamp(1.8rem, min(8vw, 4svh), 3.2rem); }
-  html[data-motion='full'] .problem-aside { font-size: clamp(1.4rem, 2.4svh, 2rem); }
-  html[data-motion='full'] .problem-card { min-height: 0; padding: 0.8svh var(--space-3); }
-  html[data-motion='full'] .problem-card img { width: 3.6rem; max-height: min(3.6rem, 4svh); }
+  .intro-inner { min-height: 88svh; justify-content: flex-end; }
+  .contact-cta-inner { min-height: 88svh; }
 }
-
-/* Short landscape: heading left, cards right */
-@media (orientation: landscape) and (max-height: 520px) {
-  html[data-motion='full'] .problem-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-content: center;
-    align-items: center;
-    column-gap: var(--space-5);
-  }
-  html[data-motion='full'] .section-problem h2 { grid-column: 1; font-size: min(3.5vw, 8svh); }
-  html[data-motion='full'] .problem-aside { grid-column: 1; font-size: min(2.5vw, 5svh); }
-  html[data-motion='full'] .problem-cards {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    grid-template-columns: 1fr;
-  }
-  html[data-motion='full'] .problem-card {
-    min-height: 0;
-    flex-direction: row;
-    align-items: center;
-    padding: 1svh var(--space-3);
-  }
-  html[data-motion='full'] .problem-card img { width: 6svh; max-height: 6svh; }
-}
-

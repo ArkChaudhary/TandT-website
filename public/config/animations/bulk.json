@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "section": "bulk",
+  "animations": [
+    {
+      "id": "bulk-content",
+      "type": "stages",
+      "target": "[data-anim='bulk-content']",
+      "trigger": { "type": "scroll", "start": "top 80%", "end": "bottom 60%", "scrub": true },
+      "from": {},
+      "to": {},
+      "duration": 0,
+      "stagger": 0,
+      "ease": "power3.out",
+      "stages": [
+        { "id": "hidden", "progress": 0, "values": { "opacity": 0, "y": 30 } },
+        { "id": "shown", "progress": 0.35, "values": { "opacity": 1, "y": 0 } },
+        { "id": "hold", "progress": 1, "values": { "opacity": 1, "y": 0 } }
+      ],
+      "estimated": false
+    }
+  ]
+}

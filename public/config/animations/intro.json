@@ -13,31 +13,19 @@
       "stagger": 0,
       "ease": "none",
       "stages": [
-        { "id": "visible", "progress": 0, "values": { "opacity": 1, "scale": 1 } },
-        { "id": "text-gone", "progress": 0.35, "values": { "opacity": 0, "scale": 0.5625 } },
-        { "id": "scale-done", "progress": 0.4, "values": { "opacity": 0, "scale": 0.5 } },
-        { "id": "held", "progress": 1, "values": { "opacity": 0, "scale": 0.5 } }
-      ],
-      "breakpoints": {
-        "mobile": {
-          "stages": [
-            { "id": "visible", "progress": 0, "values": { "opacity": 1, "scale": 1, "y": 0 } },
-            { "id": "text-gone", "progress": 0.35, "values": { "opacity": 0, "scale": 0.5625, "y": -40 } },
-            { "id": "scale-done", "progress": 0.4, "values": { "opacity": 0, "scale": 0.5, "y": -60 } },
-            { "id": "held", "progress": 1, "values": { "opacity": 0, "scale": 0.5, "y": -60 } }
-          ]
-        }
-      },
-      "estimated": false
+        { "id": "visible", "progress": 0, "values": { "opacity": 1, "y": 0 } },
+        { "id": "fade", "progress": 0.35, "values": { "opacity": 0, "y": -40 } },
+        { "id": "held", "progress": 1, "values": { "opacity": 0, "y": -40 } }
+      ]
     },
     {
       "id": "intro-poster-enter",
       "type": "fromTo",
-      "target": "[data-anim='intro-hero'] img",
+      "target": "[data-anim='intro-hero']",
       "trigger": { "type": "load" },
-      "from": { "opacity": 0, "scale": 1.08 },
-      "to": { "opacity": 0.42, "scale": 1 },
-      "duration": 1.2,
+      "from": { "opacity": 0, "scale": 1.04 },
+      "to": { "opacity": 1, "scale": 1 },
+      "duration": 1.1,
       "delay": 0,
       "stagger": 0,
       "ease": "power3.out",

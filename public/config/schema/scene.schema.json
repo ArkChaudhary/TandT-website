@@ -18,7 +18,7 @@
   ],
   "properties": {
     "version": { "const": 1 },
-    "name": { "enum": ["hero", "why-me", "get-started"] },
+    "name": { "enum": ["hero", "about", "contact-cta"] },
     "container": { "type": "string", "minLength": 1 },
     "section": { "type": "string", "minLength": 1 },
     "scrollStart": { "type": "string", "minLength": 1 },
@@ -91,6 +91,7 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
+    "tileSource": { "type": "string", "minLength": 1 },
     "params": {
       "type": "object",
       "additionalProperties": true,

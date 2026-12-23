@@ -32,20 +32,8 @@
   "tokens": {
     "fog": "--color-bg-solid"
   },
-  "images": [
-    "/assets/images/ecommerce-gamermerch.png",
-    "/assets/images/ecommerce-mariaakerberg-home.png",
-    "/assets/images/ecommerce-mariaakerberg.png",
-    "/assets/images/ecommerce-mos.png",
-    "/assets/images/ecommerce-photoscoper.png",
-    "/assets/images/ecommerce-pyb.png",
-    "/assets/images/ecommerce-retreats.png",
-    "/assets/images/ecommerce-studio713.png",
-    "/assets/images/ecommerce-uj-cart.png",
-    "/assets/images/ecommerce-uj.png",
-    "/assets/images/ecommerce-gamermerch.png",
-    "/assets/images/ecommerce-mariaakerberg-home.png"
-  ],
+  "images": [],
+  "tileSource": "/config/tiles.json",
   "params": {
     "groupRotation": [0.12, 0.2, 0.04],
     "helix": {

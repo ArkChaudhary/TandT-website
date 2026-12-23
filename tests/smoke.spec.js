@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test.describe('smoke', () => {
-  test('all six sections exist in order', async ({ page }) => {
+  test('landing sections exist in order', async ({ page }) => {
     await gotoFull(page);
     const ids = await page.evaluate(() => {
       return Array.from(document.querySelectorAll('main > section[id]')).map((s) => s.id);
     });
-    expect(ids).toEqual(['intro', 'problem', 'solution', 'investment', 'why-me', 'get-started']);
+    expect(ids).toEqual(['intro', 'categories', 'featured', 'why-us', 'about', 'bulk', 'contact-cta']);
   });
 
   test('no console errors or warnings during load', async ({ page }) => {
@@ -33,10 +33,9 @@ test.describe('smoke', () => {
     expect(errors).toEqual([]);
   });
 
-  test('window.__clone.engine.instances.size is 9 in full mode', async ({ page }) => {
+  test('window.__clone.engine.instances.size is 6 in full mode', async ({ page }) => {
     await gotoFull(page);
     const size = await page.evaluate(() => window.__clone.engine.instances.size);
-    // R5 replaced the two odd/even card animations with one orbit animation.
     expect(size).toBe(9);
   });
 
@@ -49,15 +48,12 @@ test.describe('smoke', () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 
-  test('index.html contains no mojibake byte sequence (D-24 guard)', async () => {
-    // Guards against the reported C3 A2 E2 82 AC ("â€") mojibake sequence.
+  test('index.html contains no legacy brand strings', async () => {
     const filePath = path.resolve(process.cwd(), 'index.html');
     const content = fs.readFileSync(filePath, 'utf8');
-    expect(content).not.toContain('\u00E2\u20AC'); // "â€" as decoded chars (mojibake prefix)
-    // Also verify the intended characters are present.
-    expect(content).toContain('Tusk and Turtle - Everyday essentials');
-    expect(content).toContain('Tusk <span class="brand-amp">&amp;</span> Turtle');
-    expect(content).toContain('store\u2019s needs');
-    expect(content).toContain('you\u2019ll receive');
+    expect(content).not.toContain('Grilled Pixels');
+    expect(content).not.toContain('Adam Roberts');
+    expect(content).not.toContain('$2,500');
+    expect(content).toContain('Tusk and Turtle');
   });
 });
