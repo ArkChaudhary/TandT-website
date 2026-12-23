@@ -10,6 +10,7 @@ import { initHeader } from "./header.js";
 import { initScenes } from "./scenes.js";
 import { createProductCard, loadProducts } from "./product-data.mjs";
 import { initEnquiryList } from "./enquiry-list.js";
+import { initEnquiryDrawer } from "./enquiry-drawer.js";
 
 const params = new URLSearchParams(location.search);
 const debug = params.get("debug") === "1";
@@ -41,6 +42,7 @@ const state = {
 
 initHeader();
 state.enquiryList = initEnquiryList();
+initEnquiryDrawer();
 
 const header = document.querySelector(".site-header");
 if (header) {
@@ -64,7 +66,6 @@ state.engine = new AnimationEngine({
 window.__clone = state;
 
 const loader = new Loader();
-loader.start();
 loader.update({ loaded: 0, failed: 0, total: 0 });
 
 (async () => {
@@ -125,7 +126,6 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     console.error("[boot]", error);
   } finally {
     loader.finish(state.assets);
-    if (!reducedMotion) playEntrance();
   }
 
   loadOptionalAssets(state.assets?.optional);
@@ -148,19 +148,6 @@ function renderFeaturedProducts(products) {
   const fragment = document.createDocumentFragment();
   featured.forEach((product) => fragment.appendChild(createProductCard(product, { featured: true })));
   grid.appendChild(fragment);
-}
-
-function playEntrance() {
-  const tl = gsap.timeline({
-    delay: 0.25,
-    defaults: { duration: 0.9, ease: "power3.out", clearProps: "transform,opacity,visibility" },
-  });
-  tl.from(".brand > span", { y: -16, autoAlpha: 0, stagger: 0.08 }, 0)
-    .from(".site-nav a", { y: -16, autoAlpha: 0, stagger: 0.05 }, 0.12)
-    .from(".header-cta, .site-header .enquiry-link", { y: -16, autoAlpha: 0, stagger: 0.04 }, 0.35)
-    .from("#intro-title", { y: 40, autoAlpha: 0 }, 0.25)
-    .from(".intro-inner p, .intro-inner .eyebrow", { y: 24, autoAlpha: 0, stagger: 0.06 }, 0.42)
-    .from(".intro-inner .button", { y: 20, autoAlpha: 0, stagger: 0.06 }, 0.6);
 }
 
 export function initScroll({ reducedMotion = false } = {}) {

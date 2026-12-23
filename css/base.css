@@ -214,12 +214,6 @@ h2 {
   }
 }
 
-@media (min-width: 1500px) and (min-height: 1000px) {
-  html {
-    font-size: 0.594vw;
-  }
-}
-
 /* ===== Header ===== */
 /* Header, navigation, buttons and loader. */
 
@@ -327,6 +321,8 @@ h2 {
 }
 
 .site-nav {
+  margin-inline: auto;
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

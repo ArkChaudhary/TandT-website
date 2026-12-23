@@ -12,18 +12,9 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
-  <div class="loader" id="loader" role="status" aria-live="polite">
-    <div class="loader__inner">
-      <p class="loader__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
-      <div class="loader__bar"><span class="loader__fill" style="width:0%"></span></div>
-      <p class="loader__status">Loading assets 0/0</p>
-    </div>
-  </div>
-  <noscript><style>.loader{display:none !important}</style></noscript>
   <a class="skip-link" href="#intro">Skip to content</a>
 
   <!-- @include site-header -->
@@ -31,19 +22,20 @@
   <main>
     <!-- Intro: poster/canvas helix, heading and primary CTAs. -->
     <section id="intro" class="section section-intro" aria-labelledby="intro-title" tabindex="-1">
-      <div class="intro-media" data-anim="intro-hero" aria-hidden="true">
-        <div class="intro-poster" data-intro-poster>
+      <div class="intro-media" data-anim="intro-hero" aria-hidden="true"></div>
+      <div class="intro-inner" data-anim="intro-content">
+        <div class="intro-copy">
+          <p class="eyebrow">Home &middot; Kitchen &middot; Everyday</p>
+          <h1 id="intro-title">Everyday essentials.<span>Better value.</span></h1>
+          <p>Practical products for your home, kitchen and everyday needs. Browse, then contact us directly.</p>
+          <div class="hero-actions">
+            <a class="button" href="/shop/">Explore Products</a>
+            <a class="button button--secondary" href="/bulk-orders/">Bulk Enquiries</a>
+          </div>
+        </div>
+        <div class="intro-poster" data-intro-poster aria-hidden="true">
           <p class="intro-poster__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
           <p class="intro-poster__hint">Everyday essentials</p>
-        </div>
-      </div>
-      <div class="intro-inner" data-anim="intro-content">
-        <p class="eyebrow">Tusk and Turtle</p>
-        <h1 id="intro-title">Everyday essentials.<span>Better value.</span></h1>
-        <p>Practical products for your home, kitchen and everyday needs. Browse, then contact us directly.</p>
-        <div class="hero-actions">
-          <a class="button" href="/shop/">Explore Products</a>
-          <a class="button button--secondary" href="/bulk-orders/">Bulk Enquiries</a>
         </div>
       </div>
     </section>
@@ -92,16 +84,8 @@
     <!-- Featured: rolling statement and a still featured-product grid. -->
     <section id="featured" class="section section-featured" aria-labelledby="featured-title" tabindex="-1">
       <div class="featured-inner">
-        <p class="eyebrow">Featured products</p>
-        <h2 id="featured-title" class="visually-hidden">Featured products</h2>
-        <div class="featured-lines" data-anim="featured-lines-wrapper" aria-hidden="true">
-          <div class="featured-line" data-anim="featured-line">BRASS</div>
-          <div class="featured-line" data-anim="featured-line">KITCHEN</div>
-          <div class="featured-line" data-anim="featured-line">CLEANING</div>
-          <div class="featured-line" data-anim="featured-line">CARE</div>
-          <div class="featured-line" data-anim="featured-line">BAGS</div>
-          <div class="featured-line" data-anim="featured-line">&amp; MORE</div>
-        </div>
+        <p class="eyebrow">Popular picks</p>
+        <h2 id="featured-title">Featured products</h2>
         <div class="featured-copy" data-anim="featured-copy">
           <p>Practical pieces chosen for everyday use. Browse the range and send an enquiry when you find what you need.</p>
         </div>

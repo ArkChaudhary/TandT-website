@@ -128,7 +128,7 @@ export async function createScene({ canvas, config, palette, container }) {
   frontCanvas.className = "scene-canvas scene-canvas--front";
   frontCanvas.setAttribute("aria-hidden", "true");
   frontCanvas.dataset.ready = "true";
-  container.parentElement.appendChild(frontCanvas);
+  container.appendChild(frontCanvas);
   const front = new THREE.WebGLRenderer({ canvas: frontCanvas, antialias: true, alpha: true });
   front.setClearColor(0x000000, 0);
 

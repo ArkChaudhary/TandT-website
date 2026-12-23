@@ -13,6 +13,11 @@ export function initCatalogue(products, error = null) {
   const loading = document.querySelector('[data-catalogue-loading]');
   const failure = document.querySelector('[data-catalogue-error]');
   const params = new URLSearchParams(location.search);
+  for (const key of new Set((products || []).map((product) => product.category))) {
+    if (category && !category.querySelector(`option[value="${key}"]`)) {
+      category.add(new Option(CATEGORIES[key] || key.replace(/-/g, ' '), key));
+    }
+  }
   if (search && params.has('q')) search.value = params.get('q') || '';
   if (category && params.has('category')) category.value = params.get('category') || '';
   if (sort && params.has('sort')) sort.value = params.get('sort') || 'default';
@@ -59,6 +64,27 @@ export function initCatalogue(products, error = null) {
     if (count) count.textContent = String(visible.length);
     if (empty) empty.hidden = visible.length > 0;
   };
+
+  const chips = document.querySelector('[data-category-chips]');
+  if (chips && category) {
+    const syncChips = () => chips.querySelectorAll('button').forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.value === category.value));
+    });
+    chips.replaceChildren(...Array.from(category.options, (option) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.dataset.value = option.value;
+      chip.textContent = option.value ? option.textContent : 'All';
+      chip.addEventListener('click', () => {
+        category.value = option.value;
+        category.dispatchEvent(new Event('change'));
+      });
+      return chip;
+    }));
+    category.addEventListener('change', syncChips);
+    syncChips();
+  }
 
   search?.addEventListener('input', apply);
   category?.addEventListener('change', apply);

@@ -7,10 +7,7 @@ export async function gotoFull(page, hash = '') {
   const url = `/?motion=1${hash}`;
   await page.goto(url);
   await page.waitForFunction(() => window.__clone !== undefined);
-  await page.waitForFunction(() => {
-    const loader = document.getElementById('loader');
-    return !loader || loader.classList.contains('loader--done');
-  });
+  await page.waitForFunction(() => window.__clone?.navigation);
 }
 
 export async function scrollToProgress(page, sectionId, p) {
@@ -51,10 +48,7 @@ export async function gotoMotion(page, { motion = '1', hash = '', reducedMotion 
   const url = `/?motion=${motion}${hash}`;
   await page.goto(url);
   await page.waitForFunction(() => window.__clone !== undefined);
-  await page.waitForFunction(() => {
-    const loader = document.getElementById('loader');
-    return !loader;
-  });
+  await page.waitForFunction(() => window.__clone?.navigation);
 }
 
 export async function waitForRaf(page, frames = 2) {

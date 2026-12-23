@@ -8,6 +8,8 @@ export function isPlainAnchorClick(event) {
     && !event.altKey;
 }
 
+import { getEnquiryItems } from './enquiry-list.js';
+
 const DESCRIPTIONS = {
   name: 'Please enter your name.',
   email: 'Please enter a valid email address.',
@@ -44,7 +46,7 @@ export function buildEnquiryMessage(form, { items = [], productMap = new Map() }
   if (value('email')) lines.push(`Email: ${value('email')}`);
   if (value('phone')) lines.push(`Phone: ${value('phone')}`);
   if (isBulk && value('deliveryLocation')) lines.push(`Delivery location: ${value('deliveryLocation')}`);
-  if (isBulk) {
+  if (items.length) {
     lines.push('');
     lines.push('Products:');
     for (const item of items) {
@@ -112,7 +114,7 @@ function buildFormFields(form) {
       key: 'message',
       el: form.elements.message,
       error: form.querySelector('[data-error-for="message"]'),
-      validate: (value) => (value.trim().length >= 10 ? '' : DESCRIPTIONS.message),
+      validate: (value) => (value.trim().length >= 10 || getEnquiryItems().length ? '' : DESCRIPTIONS.message),
     });
   }
   return fields.filter((field) => field.el && field.error);
@@ -130,6 +132,7 @@ export function initContactForm({ config, products = [] } = {}) {
 
   const productMap = new Map(products.map((product) => [product.slug, product]));
   const getItems = () => {
+    if (!document.querySelector('[data-enquiry-rows]')) return getEnquiryItems();
     const raw = document.querySelector('[data-enquiry-rows]')
       ? Array.from(document.querySelectorAll('[data-enquiry-row]')).map((row) => ({
         slug: row.dataset.enquiryRow,
@@ -303,7 +306,13 @@ export function initContactForm({ config, products = [] } = {}) {
       if (field) validateField(field);
     };
 
+    const onListChange = () => {
+      if (form.dataset.state === 'handoff') setStatus('idle');
+    };
+    document.addEventListener('enquiry:updated', onListChange);
+
     const onInput = (event) => {
+      onListChange();
       const field = fields.find((item) => item.el === event.target);
       if (field && field.el.getAttribute('aria-invalid') === 'true') validateField(field);
       if (methodError && (event.target === emailEl || event.target === phoneEl)) {
@@ -347,6 +356,7 @@ export function initContactForm({ config, products = [] } = {}) {
     return { form, setStatus, destroy() {
       form.removeEventListener('submit', onSubmit);
       form.removeEventListener('input', onInput);
+      document.removeEventListener('enquiry:updated', onListChange);
       fields.forEach(({ el }) => el.removeEventListener('blur', onBlur));
       copyButton?.removeEventListener('click', onCopyClick);
     } };

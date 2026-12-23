@@ -217,7 +217,7 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
   test('Inter and Instrument Sans load in the browser', async ({ page }) => {
     await page.goto('/?motion=0');
     await page.waitForFunction(() => window.__clone !== undefined);
-    await page.waitForFunction(() => !document.getElementById('loader'));
+    await page.waitForFunction(() => window.__clone?.navigation);
 
     const state = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -239,7 +239,7 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
   test('landing entrance animation leaves the new header visible and navigation intact', async ({ page }) => {
     await page.goto('/?motion=1');
     await page.waitForFunction(() => window.__clone !== undefined);
-    await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__clone?.navigation, null, { timeout: 10000 });
     await expect(page.locator('.site-header .brand')).toBeVisible();
     const toggle = page.locator('[data-menu-toggle]');
     if (await toggle.isVisible()) {
@@ -256,7 +256,7 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
 
   test('fixed header does not intercept pointer events on main content', async ({ page }) => {
     await page.goto('/?motion=0');
-    await page.waitForFunction(() => !document.getElementById('loader'));
+    await page.waitForFunction(() => window.__clone?.navigation);
     const target = page.locator('.intro-inner .hero-actions a[href="/shop/"]');
     await expect(target).toBeVisible();
     const owned = await target.evaluate((el) => {

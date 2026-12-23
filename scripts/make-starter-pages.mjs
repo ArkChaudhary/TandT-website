@@ -21,7 +21,6 @@ function page({ title, description, heading, intro = '', body }) {
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
@@ -197,7 +196,6 @@ const notFound = `<!doctype html>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>

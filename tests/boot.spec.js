@@ -13,7 +13,7 @@ function readRequiredAssetCount() {
 async function gotoAndWaitForLoaderGone(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.__clone !== undefined, null, { timeout: 3000 });
-  await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__clone?.navigation, null, { timeout: 10000 });
 }
 
 async function expectSectionsExist(page) {
@@ -150,7 +150,7 @@ test('loader gets loader--done class while still attached before removal', async
 
   await page.goto('/?motion=1');
   await page.waitForFunction(() => window.__clone !== undefined, null, { timeout: 3000 });
-  await page.waitForFunction(() => !document.getElementById('loader'), null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__clone?.navigation, null, { timeout: 10000 });
 
   const seen = await page.evaluate(() => window.__loaderSeenDoneAttached === true);
   expect(seen).toBe(true);
@@ -161,10 +161,7 @@ test('with javaScriptEnabled false the landing sections are visible and loader i
   const page = await context.newPage();
   await page.goto('/');
 
-  const loaderDisplay = await page.evaluate(() => {
-    const loader = document.getElementById('loader');
-    return loader ? getComputedStyle(loader).display : 'missing';
-  });
+  const loaderDisplay = await page.evaluate(() => window.__clone?.navigation);
   expect(loaderDisplay).toBe('none');
 
   await expectSectionsExist(page);

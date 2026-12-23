@@ -12,41 +12,33 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- @include site-header -->
+  <noscript><style>[data-product-content]{display:none}</style><p class="notice container">Please turn on JavaScript to see this product, or <a href="/contact/">contact us</a>.</p></noscript>
   <main id="main-content" class="page-main" tabindex="-1" data-product-page>
     <div data-product-content>
-      <section class="page-hero" aria-labelledby="page-title">
-        <div class="container">
-          <p class="eyebrow"><a href="/shop/" data-product-category>Loading category</a></p>
-          <h1 id="page-title" data-product-name>Loading product</h1>
-          <p class="product-detail__price" data-product-price></p>
-          <div class="hero-actions">
-            <a class="button" href="/contact/" data-enquire-link>Enquire to Order</a>
-            <a class="button button--secondary" href="/bulk-orders/" data-bulk-link>Request Bulk Pricing</a>
-            <button type="button" class="button button--outline" data-add-enquiry data-slug aria-label="Add product to enquiry">Add to enquiry</button>
-          </div>
-        </div>
-      </section>
       <section class="page-section">
         <div class="container product-detail">
           <div class="product-media product-media--detail" data-product-media></div>
           <div class="product-detail__info page-content">
-            <h2 data-product-name>Loading product</h2>
-            <p class="muted">Category: <a href="/shop/" data-product-category>Loading category</a></p>
+            <p class="eyebrow"><a href="/shop/" data-product-category>Loading category</a></p>
+            <h1 id="page-title" data-product-name>Loading product</h1>
             <p class="product-detail__price" data-product-price></p>
+            <label class="quantity">Quantity <input type="number" min="1" max="9999" value="1" data-add-quantity /></label>
+            <div class="hero-actions">
+              <button type="button" class="button" data-add-enquiry data-use-quantity data-slug aria-label="Add product to enquiry">Add to enquiry</button>
+              <a class="button button--secondary" href="/contact/" data-enquire-link>Enquire to Order</a>
+              <a class="button button--secondary" href="/bulk-orders/" data-bulk-link>Request Bulk Pricing</a>
+            </div>
+            <div data-product-description-section hidden>
+              <h2>Description</h2>
+              <p data-product-description></p>
+            </div>
             <p class="muted" data-product-sku hidden></p>
           </div>
-        </div>
-      </section>
-      <section class="page-section" data-product-description-section hidden>
-        <div class="container page-content">
-          <h2>Description</h2>
-          <p data-product-description></p>
         </div>
       </section>
       <section class="page-section" data-related-section hidden>

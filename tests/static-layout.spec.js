@@ -6,7 +6,7 @@ const SECTION_IDS = ['intro', 'categories', 'featured', 'why-us', 'about', 'bulk
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/clone-screenshots/static');
 
 async function waitForLoaderRemoved(page) {
-  await page.waitForFunction(() => !document.getElementById('loader'));
+  await page.waitForFunction(() => window.__clone?.navigation);
 }
 
 async function gotoStatic(page, variant) {

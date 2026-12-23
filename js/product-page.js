@@ -13,6 +13,16 @@ function renderProduct(product, products) {
   if (content) content.hidden = false;
   if (notFound) notFound.hidden = true;
   document.title = `${product.name} - Tusk and Turtle`;
+  const summary = product.description || `${product.name}, ${formatPrice(product.price)}. Enquire with Tusk and Turtle.`;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', summary);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', summary);
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.head.appendChild(document.createElement('link'));
+    canonical.rel = 'canonical';
+  }
+  canonical.href = `${location.origin}/product/?p=${encodeURIComponent(product.slug)}`;
   root.querySelectorAll('[data-product-name]').forEach((element) => { element.textContent = product.name; });
   root.querySelectorAll('[data-product-price]').forEach((element) => { element.textContent = formatPrice(product.price); });
 

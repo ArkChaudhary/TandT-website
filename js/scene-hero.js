@@ -183,7 +183,7 @@ export async function createScene({ canvas, config, palette }) {
   const cards = textures.map((entry, index) => {
     const mesh = new THREE.Mesh(
       curvedPlane(widths[index], settings.cardHeight, settings.curveRadius),
-      new THREE.MeshBasicMaterial({ map: entry.texture, toneMapped: false, side: THREE.DoubleSide, fog: true })
+      new THREE.MeshBasicMaterial({ map: entry.texture, toneMapped: false, side: THREE.FrontSide, fog: true })
     );
     group.add(mesh);
     return mesh;

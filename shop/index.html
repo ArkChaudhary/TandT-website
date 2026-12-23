@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- @include site-header -->
+  <noscript><style>[data-catalogue-loading]{display:none}</style><p class="notice container">Please turn on JavaScript to see products, or <a href="/contact/">contact us</a>.</p></noscript>
   <main id="main-content" class="page-main" tabindex="-1">
     <section class="page-hero" aria-labelledby="page-title">
       <div class="container">
@@ -56,6 +56,7 @@
             </select>
           </div>
         </div>
+        <div class="chips" data-category-chips aria-label="Filter by category"></div>
         <p class="catalogue-count"><span data-product-count>0</span> products</p>
         <div class="product-grid" data-product-grid aria-live="polite">
           <p data-catalogue-loading>Loading products</p>

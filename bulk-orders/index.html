@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
@@ -57,6 +56,7 @@
         <div>
           <h2>Request bulk pricing</h2>
           <p class="muted">Fill in the details and choose WhatsApp or email. This website does not send messages for you; you press send in the app that opens.</p>
+          <noscript><p class="notice">The form needs JavaScript. Please email or call us instead.</p></noscript>
           <form id="bulk-form" class="enquiry-form" data-enquiry-form data-form="bulk" novalidate data-state="idle">
             <div class="contact-field">
               <h3>Products and quantities</h3>
@@ -109,7 +109,7 @@
               <label for="bulk-website">Website</label>
               <input id="bulk-website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
-            <button type="submit" class="button" data-enquiry-submit>Prepare enquiry</button>
+            <button type="submit" class="button" data-enquiry-submit disabled>Prepare enquiry</button>
             <p class="enquiry-status" id="bulk-status" data-enquiry-status role="status" aria-live="polite"></p>
           </form>
           <div class="handoff-panel" data-handoff-panel hidden aria-live="polite">

@@ -58,7 +58,7 @@ export function normaliseProducts(raw) {
     const name = String(item.name ?? '').trim();
     const category = String(item.category ?? '');
     if (!SLUG_PATTERN.test(slug) || seen.has(slug)) continue;
-    if (!name || !Object.prototype.hasOwnProperty.call(CATEGORIES, category)) continue;
+    if (!name || !SLUG_PATTERN.test(category)) continue;
     seen.add(slug);
     const rawPrice = item.price === null || item.price === undefined || item.price === '' ? null : Number(item.price);
     const price = Number.isFinite(rawPrice) ? rawPrice : null;
@@ -135,7 +135,7 @@ async function fetchProductList() {
 
   try {
     const remote = await fetchProductsFromSupabase(site);
-    if (remote !== null) return remote;
+    if (remote?.length) return remote;
   } catch (error) {
     console.warn('[products] database unavailable; using the saved list', error);
   }

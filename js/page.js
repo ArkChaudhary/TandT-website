@@ -8,6 +8,7 @@ import { initCatalogue } from './catalogue.js';
 import { loadProducts } from './product-data.mjs';
 import { initProductPage } from './product-page.js';
 import { initEnquiryList } from './enquiry-list.js';
+import { initEnquiryDrawer } from './enquiry-drawer.js';
 import { initContactForm } from './contact-form.js';
 
 const state = {
@@ -20,6 +21,7 @@ window.__site = state;
 
 initHeader();
 state.enquiryList = initEnquiryList();
+initEnquiryDrawer();
 
 (async () => {
   const [siteResult, productResult] = await Promise.all([

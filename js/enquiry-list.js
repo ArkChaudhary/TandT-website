@@ -215,8 +215,12 @@ export function initEnquiryList({ products = [], loaded = products.length > 0 } 
       if (!SLUG_PATTERN.test(slug)) return;
       const product = productMap.get(slug);
       const existing = items.find((item) => item.slug === slug);
-      addEnquiryItem(slug);
+      const input = addButton.hasAttribute('data-use-quantity') && document.querySelector('[data-add-quantity]');
+      addEnquiryItem(slug, input ? Number(input.value) : 1);
       addButton.dataset.inEnquiry = 'true';
+      addButton.dataset.label ||= addButton.textContent;
+      addButton.textContent = 'Added ✓';
+      setTimeout(() => { addButton.textContent = addButton.dataset.label; }, 1500);
       announce(`${product?.name || slug} added to your enquiry list.`);
       return;
     }

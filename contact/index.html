@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
-  <link rel="stylesheet" href="/css/dialog.css" />
   <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
@@ -41,6 +40,7 @@
         <div>
           <h2>Send an enquiry</h2>
           <p class="muted">Fill in the form and choose WhatsApp or email. This website does not send messages for you; you press send in the app that opens.</p>
+          <noscript><p class="notice">The form needs JavaScript. Please email or call us instead.</p></noscript>
           <form id="contact-form" class="enquiry-form" data-enquiry-form data-form="contact" novalidate data-state="idle">
             <input type="hidden" name="product" value="" data-prefill-product />
             <div class="contact-field">
@@ -68,7 +68,7 @@
               <label for="contact-website">Website</label>
               <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
-            <button type="submit" class="button" data-enquiry-submit>Prepare enquiry</button>
+            <button type="submit" class="button" data-enquiry-submit disabled>Prepare enquiry</button>
             <p class="enquiry-status" id="contact-status" data-enquiry-status role="status" aria-live="polite"></p>
           </form>
           <div class="handoff-panel" data-handoff-panel hidden aria-live="polite">

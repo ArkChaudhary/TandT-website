@@ -32,15 +32,8 @@
 }
 
 @media (max-width: 900px) {
-  .header-enquiry {
-    order: 3;
-  }
-  html[data-nav='ready'] .header-enquiry {
-    display: none;
-  }
-  html[data-nav='ready'] .header-enquiry.is-open {
-    display: inline-flex;
-  }
+  .header-enquiry { order: 1; margin-left: auto; }
+  .menu-toggle { order: 2; margin-left: 0; }
 }
 
 .site-footer {
@@ -647,3 +640,26 @@
   flex-direction: column;
   align-items: flex-start;
 }
+
+.contact-field label { font-size: var(--text-sm); font-weight: 500; }
+
+/* ===== Shop experience ===== */
+.header-search input { width: 18rem; padding: 0.8rem 1.2rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--text-sm); }
+@media (max-width: 900px) { .header-search, .header-search input { width: 100%; } }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+.chip { padding: 0.6rem 1.4rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-bg); cursor: pointer; }
+.chip[aria-pressed='true'] { background: var(--color-action); border-color: var(--color-action); color: var(--color-action-text); }
+.product-card { position: relative; border-radius: var(--radius-md); }
+.product-card__title a::after { content: ''; position: absolute; inset: 0; }
+.product-card__actions { position: relative; z-index: 1; }
+.product-detail__info h1 { text-transform: none; font-size: clamp(2.8rem, 4vw, 4.4rem); }
+.product-detail__info .hero-actions { margin-top: 0; }
+.product-detail .product-media--detail { justify-self: end; width: 100%; max-width: 52rem; }
+.container { width: min(var(--container), calc(100% - 4rem)); margin-inline: auto; }
+.quantity input { width: 9rem; padding: 0.8rem; margin-left: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.cart { position: fixed; inset: 0 0 0 auto; width: min(42rem, 100%); height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: var(--space-6); border: 0; overflow: auto; background: var(--color-bg); color: var(--color-text); }
+.cart::backdrop { background: var(--color-overlay); }
+.cart__head, .cart__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.cart__row { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line-soft); }
+.cart__row input { width: 7rem; padding: 0.6rem; }
+.cart__actions { display: grid; gap: var(--space-3); margin-top: var(--space-5); }

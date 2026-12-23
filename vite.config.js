@@ -19,6 +19,15 @@ function readTemplate(name) {
   return fs.readFileSync(path.resolve(root, 'templates', name), 'utf8');
 }
 
+function applySiteDetails(html) {
+  const site = JSON.parse(fs.readFileSync(path.resolve(root, 'public/config/site.json'), 'utf8'));
+  return html
+    .replaceAll('tuskandturtle@gmail.com', site.email)
+    .replaceAll('+91 9898987858', site.phone)
+    .replaceAll('+919898987858', site.phone.replace(/[^+0-9]/g, ''))
+    .replaceAll('919898987858', site.whatsapp);
+}
+
 function readSiteUrl() {
   try {
     const site = JSON.parse(fs.readFileSync(path.resolve(root, 'public/config/site.json'), 'utf8'));
@@ -36,12 +45,13 @@ function htmlIncludes() {
       let result = html
         .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
         .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'));
+      result = applySiteDetails(result);
       const base = readSiteUrl();
       if (base && !result.includes('rel="canonical"')) {
         const cleanPath = String(ctx?.path || '').replace(/^\/+/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/+$/, '');
         const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         const canonical = escapeAttr(`${base}/${cleanPath ? `${cleanPath}/` : ''}`);
-        result = result.replace(
+        if (cleanPath !== 'product') result = result.replace(
           '<meta name="description"',
           `<link rel="canonical" href="${canonical}" />\n  <meta property="og:url" content="${canonical}" />\n  <meta name="description"`,
         );
