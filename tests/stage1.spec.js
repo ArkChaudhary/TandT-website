@@ -99,11 +99,10 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
   });
 
   test('non-landing entry does not load Lenis, GSAP or Three.js', () => {
-    const imports = read('js/page.js').split('\n').filter((line) => line.startsWith('import '));
-    expect(imports).toEqual([
-      "import { loadSiteConfig } from './loading.js';",
-      "import { initHeader } from './header.js';",
-    ]);
+    const source = read('js/page.js');
+    expect(source).toContain("import { loadSiteConfig } from './loading.js';");
+    expect(source).toContain("import { initHeader } from './header.js';");
+    expect(source).not.toMatch(/\blenis\b|gsap|three\.js|three\b|initScenes|AnimationEngine/);
   });
 
   test('every built HTML file contains expanded shared header and footer', () => {

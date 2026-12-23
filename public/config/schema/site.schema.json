@@ -22,7 +22,7 @@
         "mode": { "enum": ["mock", "live", "handoff"] },
         "endpoint": { "type": "string" },
         "mockDelayMs": { "type": "integer", "minimum": 0, "maximum": 10000 },
-        "successMessage": { "type": "string", "minLength": 1 },
+        "successMessage": { "type": "string" },
         "errorMessage": { "type": "string", "minLength": 1 }
       }
     }

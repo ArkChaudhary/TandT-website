@@ -201,14 +201,24 @@ function updateCard(card, product, builtSlugs) {
   if (category) category.textContent = CATEGORIES[product.category] || product.category;
 }
 
+/** Read the offline fallback catalogue. */
+export async function loadFallbackProducts(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl('/config/products.json', { cache: 'no-cache' });
+    if (!response.ok) return [];
+    return normaliseProducts(await response.json());
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Refresh built HTML from live database data without ever showing an error.
- * Keeps the built content when the fetch fails.
+ * Resolve the live catalogue (Supabase when configured, otherwise
+ * products.json). Never throws for a failed database read.
  */
-export async function refreshProductsFromDatabase({
+export async function loadCatalogue({
   fetchImpl = fetch,
   siteConfig = null,
-  showCategory = false,
 } = {}) {
   let site = siteConfig;
   if (!site) {
@@ -216,17 +226,43 @@ export async function refreshProductsFromDatabase({
       const response = await fetchImpl('/config/site.json', { cache: 'no-cache' });
       if (response.ok) site = await response.json();
     } catch {
-      // Built HTML stays as-is on failure.
+      // Fall back to products.json on site config failure.
     }
   }
-  let products;
   try {
-    products = await fetchProductsFromSupabase(site, { fetchImpl });
+    const remote = await fetchProductsFromSupabase(site, { fetchImpl });
+    if (remote && remote.length) return { products: remote, source: 'supabase' };
   } catch (error) {
     console.warn('[products] using built catalogue:', error.message);
-    return false;
   }
-  if (!products || !products.length) return false;
+  return { products: await loadFallbackProducts(fetchImpl), source: 'json' };
+}
+
+/**
+ * Refresh built HTML from live database data without ever showing an error.
+ * Keeps the built content when the fetch fails or Supabase is not configured.
+ */
+export async function refreshProductsFromDatabase({
+  fetchImpl = fetch,
+  siteConfig = null,
+  showCategory = false,
+  products: providedProducts = null,
+  source: providedSource = null,
+} = {}) {
+  let products = providedProducts;
+  let source = providedSource || (providedProducts ? 'provided' : 'unknown');
+  if (!products) {
+    const result = await loadCatalogue({ fetchImpl, siteConfig });
+    products = result.products;
+    source = result.source;
+  }
+  // Always emit so enquiry/forms can resolve names, but only rebuild DOM when
+  // the data came from the live Supabase table.
+  const shouldRefreshDom = source === 'supabase';
+  document.dispatchEvent(new CustomEvent('products:updated', {
+    detail: { products, source },
+  }));
+  if (!shouldRefreshDom || !products || !products.length) return false;
 
   const bySlug = new Map(products.map((product) => [product.slug, product]));
   const builtSlugs = new Set(
@@ -259,7 +295,7 @@ export async function refreshProductsFromDatabase({
     grid.innerHTML = list.map((product) => renderProductCard(product, { builtSlugs, showCategory })).join('');
     const count = document.querySelector('[data-product-count]');
     if (count) count.textContent = String(list.length);
-    document.dispatchEvent(new CustomEvent('products:updated', { detail: { products: list } }));
+    document.dispatchEvent(new CustomEvent('catalogue:rendered', { detail: { products: list } }));
   }
   return true;
 }

@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Contact Tusk and Turtle by email, phone or WhatsApp, or send an enquiry." />
+  <meta name="description" content="Contact Tusk and Turtle by email, phone or WhatsApp, or prepare a prefilled enquiry." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tusk and Turtle" />
+  <meta property="og:title" content="Contact - Tusk and Turtle" />
+  <meta property="og:description" content="Contact Tusk and Turtle by email, phone or WhatsApp, or prepare a prefilled enquiry." />
   <title>Contact - Tusk and Turtle</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
@@ -19,24 +23,67 @@
       <div class="container">
         <p class="eyebrow">Tusk and Turtle</p>
         <h1 id="page-title">Contact</h1>
-        <p>Have a question or want to place an order? Get in touch and we will respond directly.</p>
+        <p>Have a question or want to place an order? Prepare your enquiry and send it directly by WhatsApp or email, or use the contact details below.</p>
       </div>
     </section>
-    
+
     <section class="page-section">
-      <div class="container">
-        <div class="two-col">
-          <div>
-            <h2>Contact details</h2>
-            <ul class="contact-list">
-              <li><strong>Email:</strong> <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a></li>
-              <li><strong>Phone:</strong> <a href="tel:+919898987858">+91 9898987858</a></li>
-              <li><strong>WhatsApp:</strong> <a href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>Send an enquiry</h2>
-            <p class="notice">The enquiry form will be available here in the next update. In the meantime, please contact us by email or WhatsApp.</p>
+      <div class="container two-col">
+        <div>
+          <h2>Contact details</h2>
+          <ul class="contact-list">
+            <li><strong>Email:</strong> <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a></li>
+            <li><strong>Phone:</strong> <a href="tel:+919898987858">+91 9898987858</a></li>
+            <li><strong>WhatsApp:</strong> <a href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></li>
+          </ul>
+          <p class="notice">You can reach us directly using any of the details above.</p>
+        </div>
+        <div>
+          <h2>Send an enquiry</h2>
+          <p class="muted">Fill in the form and choose WhatsApp or email. This website does not send messages for you; you press send in the app that opens.</p>
+          <form id="contact-form" class="enquiry-form" data-enquiry-form data-form="contact" novalidate data-state="idle">
+            <input type="hidden" name="product" value="" data-prefill-product />
+            <div class="contact-field">
+              <label for="contact-name">Name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" aria-describedby="contact-name-error" />
+              <p class="field-error" id="contact-name-error" data-error-for="name"></p>
+            </div>
+            <div class="contact-field">
+              <label for="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" aria-describedby="contact-email-error contact-method-error" />
+              <p class="field-error" id="contact-email-error" data-error-for="email"></p>
+            </div>
+            <div class="contact-field">
+              <label for="contact-phone">Phone</label>
+              <input id="contact-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="contact-phone-error contact-method-error" />
+              <p class="field-error" id="contact-phone-error" data-error-for="phone"></p>
+            </div>
+            <p class="field-error" id="contact-method-error" data-error-for="contact-method" role="alert"></p>
+            <div class="contact-field">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="4" aria-describedby="contact-message-error"></textarea>
+              <p class="field-error" id="contact-message-error" data-error-for="message"></p>
+            </div>
+            <div class="contact-honeypot" aria-hidden="true">
+              <label for="contact-website">Website</label>
+              <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <button type="submit" class="button" data-enquiry-submit>Prepare enquiry</button>
+            <p class="enquiry-status" id="contact-status" data-enquiry-status role="status" aria-live="polite"></p>
+          </form>
+          <div class="handoff-panel" data-handoff-panel hidden aria-live="polite">
+            <h3>Your enquiry is ready</h3>
+            <p class="muted" data-handoff-intro>Choose an option below and press send in the app that opens. Nothing has been sent yet.</p>
+            <div class="handoff-actions" data-handoff-links>
+              <a class="button" data-whatsapp-link href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+              <a class="button button--secondary" data-email-link href="mailto:tuskandturtle@gmail.com">Send by email</a>
+            </div>
+            <div class="handoff-copy" data-handoff-copy hidden>
+              <p class="muted">This message is too long for a link. Copy it and paste it into WhatsApp or email.</p>
+              <button type="button" class="button" data-copy-message>Copy message</button>
+              <p class="enquiry-status" data-copy-status role="status" aria-live="polite"></p>
+            </div>
+            <p class="notice">Prefer to write directly? Email <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a> or call <a href="tel:+919898987858">+91 9898987858</a>.</p>
           </div>
         </div>
       </div>

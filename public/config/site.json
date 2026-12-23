@@ -11,7 +11,7 @@
     "mode": "handoff",
     "endpoint": "",
     "mockDelayMs": 800,
-    "successMessage": "Thanks - your message has been received.",
+    "successMessage": "",
     "errorMessage": "Something went wrong. Please try again."
   }
 }

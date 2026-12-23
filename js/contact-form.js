@@ -11,29 +11,61 @@ export function isPlainAnchorClick(event) {
 const DESCRIPTIONS = {
   name: 'Please enter your name.',
   email: 'Please enter a valid email address.',
-  emailRequired: 'Please enter your email address.',
+  phone: 'Please enter a valid phone number.',
+  contactMethod: 'Please enter an email address or a phone number.',
   message: 'Please enter at least 10 characters.',
+  customerType: 'Please choose a customer type.',
+  deliveryLocation: 'Please enter your delivery location.',
+  products: 'Add at least one product with a whole-number quantity of 1 or more.',
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?\d{7,15}$/;
+const MAX_LINK_LENGTH = 1500;
+
+function cleanPhone(value) {
+  return String(value || '').replace(/[\s\-().]/g, '');
+}
 
 /**
- * Contact form: native modal dialog, accessible validation, mock/live submit
- * adapter and a honeypot. All copy for success/error comes from site.json.
+ * Compose the plain-text enquiry message sent via WhatsApp, email or clipboard.
+ * Product names and form values come only from what the visitor typed or from
+ * the validated product catalogue.
  */
-export function initContactForm({ config, lenis = null } = {}) {
-  const dialog = document.getElementById('contact-dialog');
-  const form = document.getElementById('contact-form');
-  if (!dialog || !form) return { destroy() {}, status: 'unavailable' };
+export function buildEnquiryMessage(form, { items = [], productMap = new Map() } = {}) {
+  const value = (name) => String(form.elements[name]?.value || '').trim();
+  const lines = [];
+  const isBulk = form.dataset.form === 'bulk';
+  lines.push(isBulk ? 'Bulk pricing enquiry - Tusk and Turtle' : 'Enquiry - Tusk and Turtle');
+  lines.push('');
+  lines.push(`Name: ${value('name')}`);
+  if (isBulk && value('businessName')) lines.push(`Business name: ${value('businessName')}`);
+  if (isBulk && value('customerType')) lines.push(`Customer type: ${value('customerType')}`);
+  if (value('email')) lines.push(`Email: ${value('email')}`);
+  if (value('phone')) lines.push(`Phone: ${value('phone')}`);
+  if (isBulk && value('deliveryLocation')) lines.push(`Delivery location: ${value('deliveryLocation')}`);
+  if (isBulk) {
+    lines.push('');
+    lines.push('Products:');
+    for (const item of items) {
+      const product = productMap.get(item.slug);
+      const name = product?.name || item.slug;
+      lines.push(`- ${item.quantity} x ${name}`);
+    }
+  }
+  if (value('message')) {
+    lines.push('');
+    lines.push(value('message'));
+  }
+  if (isBulk && value('additionalDetails')) {
+    lines.push('');
+    lines.push(`Additional details: ${value('additionalDetails')}`);
+  }
+  return lines.join('\n');
+}
 
-  const triggers = Array.from(document.querySelectorAll('a[data-contact-dialog]'));
-  const closeButton = dialog.querySelector('[data-contact-close]');
-  const retryButton = form.querySelector('[data-contact-retry]');
-  const submitButton = form.querySelector('[data-contact-submit]');
-  const statusEl = form.querySelector('[data-contact-status]');
-  const honeypot = form.elements.website;
-
-  const fieldConfig = [
+function buildFormFields(form) {
+  const fields = [
     {
       key: 'name',
       el: form.elements.name,
@@ -46,237 +78,308 @@ export function initContactForm({ config, lenis = null } = {}) {
       error: form.querySelector('[data-error-for="email"]'),
       validate: (value) => {
         const trimmed = value.trim();
-        if (!trimmed) return DESCRIPTIONS.emailRequired;
-        return EMAIL_PATTERN.test(trimmed) ? '' : DESCRIPTIONS.email;
+        return !trimmed || EMAIL_PATTERN.test(trimmed) ? '' : DESCRIPTIONS.email;
       },
     },
     {
+      key: 'phone',
+      el: form.elements.phone,
+      error: form.querySelector('[data-error-for="phone"]'),
+      validate: (value) => {
+        const trimmed = cleanPhone(value);
+        return !trimmed || PHONE_PATTERN.test(trimmed) ? '' : DESCRIPTIONS.phone;
+      },
+    },
+  ];
+
+  if (form.dataset.form === 'bulk') {
+    fields.push(
+      {
+        key: 'customerType',
+        el: form.elements.customerType,
+        error: form.querySelector('[data-error-for="customerType"]'),
+        validate: (value) => (value.trim() ? '' : DESCRIPTIONS.customerType),
+      },
+      {
+        key: 'deliveryLocation',
+        el: form.elements.deliveryLocation,
+        error: form.querySelector('[data-error-for="deliveryLocation"]'),
+        validate: (value) => (value.trim() ? '' : DESCRIPTIONS.deliveryLocation),
+      }
+    );
+  } else {
+    fields.push({
       key: 'message',
       el: form.elements.message,
       error: form.querySelector('[data-error-for="message"]'),
       validate: (value) => (value.trim().length >= 10 ? '' : DESCRIPTIONS.message),
-    },
-  ].filter((field) => field.el && field.error);
-
-  const formConfig = config?.form || {};
-  const forceFail = new URLSearchParams(location.search).get('formfail') === '1';
-  const state = {
-    status: 'idle',
-    trigger: null,
-    message: '',
-  };
-
-  const setStatus = (status, message = '') => {
-    state.status = status;
-    state.message = message;
-    form.dataset.state = status;
-    statusEl.textContent = message;
-    statusEl.setAttribute('role', status === 'error' ? 'alert' : 'status');
-    retryButton.hidden = status !== 'error';
-    submitButton.disabled = status === 'sending';
-    submitButton.textContent = status === 'error' ? 'Try again' : 'Send message';
-    form.setAttribute('aria-busy', status === 'sending' ? 'true' : 'false');
-  };
-
-  const clearErrors = () => {
-    fieldConfig.forEach(({ el, error }) => {
-      el.setAttribute('aria-invalid', 'false');
-      error.textContent = '';
     });
-  };
+  }
+  return fields.filter((field) => field.el && field.error);
+}
 
-  const validateField = (field) => {
-    const message = field.validate(field.el.value);
-    if (message) {
-      field.el.setAttribute('aria-invalid', 'true');
-      field.error.textContent = message;
-    } else {
-      field.el.setAttribute('aria-invalid', 'false');
-      field.error.textContent = '';
-    }
-    return message;
-  };
+/**
+ * Enquiry form controller.
+ * - `handoff` (default): validate, then offer prefilled WhatsApp and email
+ *   links; never claim the message was sent, and make no network requests.
+ * - `live`: reserved for a future form service; POSTs JSON to form.endpoint.
+ */
+export function initContactForm({ config, products = [] } = {}) {
+  const forms = Array.from(document.querySelectorAll('form[data-enquiry-form]'));
+  if (!forms.length) return { destroy() {}, status: 'unavailable' };
 
-  const reset = () => {
-    form.reset();
-    clearErrors();
-    setStatus('idle');
+  const productMap = new Map(products.map((product) => [product.slug, product]));
+  const getItems = () => {
+    const raw = document.querySelector('[data-enquiry-rows]')
+      ? Array.from(document.querySelectorAll('[data-enquiry-row]')).map((row) => ({
+        slug: row.dataset.enquiryRow,
+        quantity: Number(row.querySelector('[data-enquiry-qty]')?.value || 1),
+      }))
+      : [];
+    return raw.filter((item) => Number.isInteger(item.quantity) && item.quantity >= 1);
   };
+  const formConfig = config?.form || {};
+  const mode = formConfig.mode === 'live' ? 'live' : 'handoff';
+  const forceFail = new URLSearchParams(location.search).get('formfail') === '1';
+  const state = { status: 'idle', message: '', links: null };
 
-  const open = (trigger) => {
-    state.trigger = trigger || null;
-    reset();
-    if (!dialog.open) dialog.showModal();
-    lenis?.stop?.();
-    fieldConfig[0]?.el.focus({ preventScroll: true });
-  };
+  const controllers = forms.map((form) => {
+    const fields = buildFormFields(form);
+    const emailEl = form.elements.email;
+    const phoneEl = form.elements.phone;
+    const methodError = form.querySelector('[data-error-for="contact-method"]');
+    const productsError = form.querySelector('[data-error-for="products"]');
+    const honeypot = form.elements.website;
+    const submitButton = form.querySelector('[data-enquiry-submit]');
+    const statusEl = form.querySelector('[data-enquiry-status]');
+    const panel = form.parentElement?.querySelector('[data-handoff-panel]');
+    const whatsappLink = panel?.querySelector('[data-whatsapp-link]');
+    const emailLink = panel?.querySelector('[data-email-link]');
+    const copyPanel = panel?.querySelector('[data-handoff-copy]');
+    const copyButton = panel?.querySelector('[data-copy-message]');
+    const copyStatus = panel?.querySelector('[data-copy-status]');
+    const isBulk = form.dataset.form === 'bulk';
 
-  const close = () => {
-    if (dialog.open) dialog.close();
-  };
+    const setStatus = (status, message = '') => {
+      form.dataset.state = status;
+      if (statusEl) statusEl.textContent = message;
+      submitButton.disabled = status === 'sending';
+      submitButton.textContent = status === 'sending' ? 'Preparing...' : 'Prepare enquiry';
+      form.setAttribute('aria-busy', status === 'sending' ? 'true' : 'false');
+      if (panel) panel.hidden = status !== 'handoff';
+      state.status = status;
+      state.message = message;
+    };
 
-  const onTriggerClick = (event) => {
-    if (!isPlainAnchorClick(event)) return;
-    if (!event.target.closest('a[data-contact-dialog]')) return;
-    event.preventDefault();
-    open(event.target.closest('a[data-contact-dialog]'));
-  };
-
-  const onDialogClose = () => {
-    lenis?.start?.();
-    const trigger = state.trigger;
-    state.trigger = null;
-    if (!trigger) return;
-    try {
-      trigger.focus({ preventScroll: true });
-    } catch {
-      trigger.focus();
-    }
-  };
-
-  const onBlur = (event) => {
-    const field = fieldConfig.find((item) => item.el === event.target);
-    if (field) validateField(field);
-  };
-
-  const onInput = (event) => {
-    const field = fieldConfig.find((item) => item.el === event.target);
-    if (field && field.el.getAttribute('aria-invalid') === 'true') validateField(field);
-  };
-
-  // showModal() makes the rest of the page inert and owns Escape. This small
-  // Tab wrap keeps headless Chromium inside the dialog at the last focusable.
-  const onKeyDown = (event) => {
-    if (event.key !== 'Tab' || !dialog.open) return;
-    const selector = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusables = Array.from(dialog.querySelectorAll(selector))
-      .filter((el) => el.offsetParent !== null || el === document.activeElement);
-    if (!focusables.length) {
-      event.preventDefault();
-      dialog.focus();
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement;
-    if (!dialog.contains(active)) {
-      event.preventDefault();
-      first.focus();
-    } else if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const sendMock = async () => {
-    const delay = Math.max(0, Number(formConfig.mockDelayMs) || 0);
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    if (forceFail) {
-      setStatus('error', formConfig.errorMessage || 'Something went wrong. Please try again.');
-      retryButton.focus();
-      return;
-    }
-    setStatus('success', formConfig.successMessage || 'Thanks - your message has been received.');
-  };
-
-  const sendLive = async (endpoint) => {
-    if (forceFail) {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      setStatus('error', formConfig.errorMessage || 'Something went wrong. Please try again.');
-      retryButton.focus();
-      return;
-    }
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.elements.name.value.trim(),
-          email: form.elements.email.value.trim(),
-          message: form.elements.message.value.trim(),
-        }),
+    const clearErrors = () => {
+      fields.forEach(({ el, error }) => {
+        el.setAttribute('aria-invalid', 'false');
+        error.textContent = '';
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      setStatus('success', formConfig.successMessage || 'Thanks - your message has been received.');
-    } catch {
-      setStatus('error', formConfig.errorMessage || 'Something went wrong. Please try again.');
-      retryButton.focus();
-    }
-  };
+      if (methodError) methodError.textContent = '';
+      if (productsError) productsError.textContent = '';
+      emailEl?.setAttribute('aria-invalid', 'false');
+      phoneEl?.setAttribute('aria-invalid', 'false');
+    };
 
-  const onSubmit = async (event) => {
-    event.preventDefault();
-    if (state.status === 'sending') return;
+    const validateField = (field) => {
+      const message = field.validate(field.el.value);
+      field.el.setAttribute('aria-invalid', message ? 'true' : 'false');
+      field.error.textContent = message;
+      return message;
+    };
 
-    // A filled honeypot is a silent success: no validation, no delay, no send.
-    if (honeypot?.value.trim()) {
+    const validate = () => {
       clearErrors();
-      setStatus('success', formConfig.successMessage || 'Thanks - your message has been received.');
-      return;
-    }
+      const errors = [];
+      for (const field of fields) {
+        const message = validateField(field);
+        if (message) errors.push({ el: field.el, message });
+      }
+      const noContact = !String(emailEl?.value || '').trim() && !String(phoneEl?.value || '').trim();
+      if (noContact && methodError) {
+        methodError.textContent = DESCRIPTIONS.contactMethod;
+        if (emailEl) {
+          emailEl.setAttribute('aria-invalid', 'true');
+          errors.push({ el: emailEl, message: DESCRIPTIONS.contactMethod });
+        } else if (phoneEl) {
+          phoneEl.setAttribute('aria-invalid', 'true');
+          errors.push({ el: phoneEl, message: DESCRIPTIONS.contactMethod });
+        }
+      }
+      if (isBulk && productsError) {
+        const qtyInputs = Array.from(document.querySelectorAll('[data-enquiry-qty]'));
+        const badQty = qtyInputs.find((input) => {
+          const qty = Number(input.value);
+          return !Number.isInteger(qty) || qty < 1;
+        });
+        if (!qtyInputs.length || badQty) {
+          productsError.textContent = DESCRIPTIONS.products;
+          errors.push({ el: badQty || form.querySelector('[data-enquiry-add-select]'), message: DESCRIPTIONS.products });
+        } else {
+          qtyInputs.forEach((input) => input.setAttribute('aria-invalid', 'false'));
+        }
+      }
+      if (errors.length) errors[0].el?.focus();
+      return errors.length === 0;
+    };
 
-    const invalid = fieldConfig
-      .map((field) => ({ field, message: validateField(field) }))
-      .find((entry) => entry.message);
-    if (invalid) {
-      invalid.field.el.focus();
-      return;
-    }
+    const prepareHandoff = () => {
+      const message = buildEnquiryMessage(form, { items: getItems(), productMap });
+      const whatsapp = String(config?.whatsapp || '').replace(/\D/g, '');
+      const email = String(config?.email || '').trim();
+      const subject = isBulk ? 'Bulk pricing enquiry - Tusk and Turtle' : 'Enquiry - Tusk and Turtle';
+      const encoded = encodeURIComponent(message);
+      const tooLong = encoded.length > MAX_LINK_LENGTH;
+      const whatsappUrl = `https://wa.me/${whatsapp}?text=${encoded}`;
+      const emailUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encoded}`;
+      state.links = { whatsappUrl, emailUrl, message, tooLong };
 
-    setStatus('sending', 'Sending...');
-    if (formConfig.mode === 'live') {
+      if (whatsappLink) {
+        whatsappLink.href = whatsappUrl;
+        whatsappLink.hidden = tooLong || !whatsapp;
+      }
+      if (emailLink) {
+        emailLink.href = emailUrl;
+        emailLink.hidden = tooLong || !email;
+      }
+      if (copyPanel) copyPanel.hidden = !tooLong;
+      if (copyStatus) copyStatus.textContent = '';
+
+      setStatus('handoff', tooLong
+        ? 'Your enquiry is ready. Copy the message below, then paste it into WhatsApp or email and press send.'
+        : 'Your enquiry is ready. Choose WhatsApp or email below, then press send in the app that opens.');
+      panel?.querySelector('[data-handoff-links] a:not([hidden])')?.focus();
+    };
+
+    const sendLive = async () => {
       const endpoint = String(formConfig.endpoint || '').trim();
-      if (!endpoint) {
+      if (forceFail || !endpoint) {
         setStatus('error', formConfig.errorMessage || 'Something went wrong. Please try again.');
-        retryButton.focus();
         return;
       }
-      await sendLive(endpoint);
-      return;
-    }
-    await sendMock();
-  };
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            form: form.dataset.form,
+            name: form.elements.name.value.trim(),
+            email: form.elements.email?.value.trim() || '',
+            phone: form.elements.phone?.value.trim() || '',
+            message: form.elements.message?.value.trim() || '',
+            products: getItems(),
+          }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setStatus('success', formConfig.successMessage || 'Thank you. We have received your enquiry.');
+      } catch {
+        setStatus('error', formConfig.errorMessage || 'Something went wrong. Please try again.');
+      }
+    };
 
-  const onRetryClick = () => {
-    if (form.requestSubmit) form.requestSubmit(submitButton);
-    else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  };
+    const onSubmit = async (event) => {
+      event.preventDefault();
+      if (state.status === 'sending') return;
+      // Filled honeypot: silent no-op, no validation, no links, no request.
+      if (honeypot?.value.trim()) {
+        clearErrors();
+        return;
+      }
+      if (!validate()) {
+        setStatus('idle');
+        return;
+      }
+      if (mode === 'live') {
+        setStatus('sending', 'Sending...');
+        await sendLive();
+        return;
+      }
+      prepareHandoff();
+    };
 
-  triggers.forEach((trigger) => trigger.addEventListener('click', onTriggerClick));
-  closeButton?.addEventListener('click', close);
-  retryButton?.addEventListener('click', onRetryClick);
-  dialog.addEventListener('close', onDialogClose);
-  fieldConfig.forEach(({ el }) => {
-    el.addEventListener('blur', onBlur);
-    el.addEventListener('input', onInput);
-    el.setAttribute('aria-describedby', el.getAttribute('aria-describedby') || '');
+    const onBlur = (event) => {
+      const field = fields.find((item) => item.el === event.target);
+      if (field) validateField(field);
+    };
+
+    const onInput = (event) => {
+      const field = fields.find((item) => item.el === event.target);
+      if (field && field.el.getAttribute('aria-invalid') === 'true') validateField(field);
+      if (methodError && (event.target === emailEl || event.target === phoneEl)) {
+        if (String(emailEl.value).trim() || String(phoneEl.value).trim()) {
+          methodError.textContent = '';
+          emailEl?.setAttribute('aria-invalid', 'false');
+          phoneEl?.setAttribute('aria-invalid', 'false');
+        }
+      }
+    };
+
+    const onCopyClick = async () => {
+      const text = state.links?.message || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        if (copyStatus) copyStatus.textContent = 'Message copied. Paste it into WhatsApp or email and press send.';
+      } catch {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          if (copyStatus) copyStatus.textContent = 'Message copied. Paste it into WhatsApp or email and press send.';
+        } catch {
+          if (copyStatus) copyStatus.textContent = 'Copy failed. Select the message and copy it manually.';
+        }
+        helper.remove();
+      }
+    };
+
+    form.addEventListener('submit', onSubmit);
+    form.addEventListener('input', onInput);
+    fields.forEach(({ el }) => el.addEventListener('blur', onBlur));
+    copyButton?.addEventListener('click', onCopyClick);
+    setStatus('idle');
+
+    return { form, setStatus, destroy() {
+      form.removeEventListener('submit', onSubmit);
+      form.removeEventListener('input', onInput);
+      fields.forEach(({ el }) => el.removeEventListener('blur', onBlur));
+      copyButton?.removeEventListener('click', onCopyClick);
+    } };
   });
-  form.addEventListener('submit', onSubmit);
-  dialog.addEventListener('keydown', onKeyDown);
-  setStatus('idle');
+
+  // Prefill contact message from a valid ?product=<slug> link.
+  const requestedSlug = new URLSearchParams(location.search).get('product');
+  const prefillForm = forms.find((form) => form.dataset.form === 'contact');
+  const messageEl = prefillForm?.elements.message;
+  if (messageEl && !messageEl.value && requestedSlug && productMap.has(requestedSlug)) {
+    messageEl.value = `I would like to enquire about ${productMap.get(requestedSlug).name}.`;
+    const hidden = prefillForm.querySelector('[data-prefill-product]');
+    if (hidden) hidden.value = requestedSlug;
+  }
+
+  const onProductsUpdated = (event) => {
+    for (const product of event.detail?.products || []) {
+      productMap.set(product.slug, product);
+    }
+    if (requestedSlug && messageEl && !messageEl.value && productMap.has(requestedSlug)) {
+      messageEl.value = `I would like to enquire about ${productMap.get(requestedSlug).name}.`;
+    }
+  };
+  document.addEventListener('products:updated', onProductsUpdated);
 
   return {
-    open,
-    close,
     destroy() {
-      triggers.forEach((trigger) => trigger.removeEventListener('click', onTriggerClick));
-      closeButton?.removeEventListener('click', close);
-      retryButton?.removeEventListener('click', onRetryClick);
-      dialog.removeEventListener('close', onDialogClose);
-      fieldConfig.forEach(({ el }) => {
-        el.removeEventListener('blur', onBlur);
-        el.removeEventListener('input', onInput);
-      });
-      form.removeEventListener('submit', onSubmit);
-      dialog.removeEventListener('keydown', onKeyDown);
-      if (dialog.open) dialog.close();
-      lenis?.start?.();
+      controllers.forEach((controller) => controller.destroy());
+      document.removeEventListener('products:updated', onProductsUpdated);
     },
     get status() { return state.status; },
     get message() { return state.message; },
-    get config() { return formConfig; },
+    get links() { return state.links; },
+    get config() { return { ...formConfig, mode }; },
   };
 }

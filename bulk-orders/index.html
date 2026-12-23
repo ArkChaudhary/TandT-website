@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Request a bulk quote from Tusk and Turtle for retailers, resellers, businesses and institutions." />
+  <meta name="description" content="Request a bulk quote from Tusk and Turtle for retailers, resellers, businesses, institutions and individuals." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tusk and Turtle" />
+  <meta property="og:title" content="Bulk Orders - Tusk and Turtle" />
+  <meta property="og:description" content="Request a bulk quote from Tusk and Turtle for retailers, resellers, businesses, institutions and individuals." />
   <title>Bulk Orders - Tusk and Turtle</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
@@ -22,17 +26,106 @@
         <p>Buying in quantity? Tell us what you need and we will get back to you with a quotation.</p>
       </div>
     </section>
-    
+
     <section class="page-section">
-      <div class="container">
-        <div class="page-content">
-          <h2>How it works</h2>
-          <ol class="steps-list">
-            <li>Browse the catalogue and choose the products you need.</li>
-            <li>Send us your product list and quantities.</li>
-            <li>We will respond with a quotation and next steps.</li>
-          </ol>
-          <p class="notice">The bulk enquiry form will be available here in the next update. For now, please email <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a> or message us on <a href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">WhatsApp</a> with your requirements.</p>
+      <div class="container page-content">
+        <h2>How it works</h2>
+        <ol class="steps-list">
+          <li>Browse the catalogue and add the products you need to your enquiry.</li>
+          <li>Set the quantities and send us your product list by WhatsApp or email.</li>
+          <li>We will respond with a quotation and next steps.</li>
+        </ol>
+        <p class="notice">For a quick question, email <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a> or message us on <a href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+      </div>
+    </section>
+
+    <section class="page-section" id="enquiry-list">
+      <div class="container two-col">
+        <div>
+          <h2>Your enquiry list</h2>
+          <p class="muted">Products you add from the shop or product pages appear here. You can change quantities or remove items before preparing your enquiry.</p>
+          <div class="field">
+            <label for="bulk-add-product">Add a product</label>
+            <div class="inline-field">
+              <select id="bulk-add-product" data-enquiry-add-select>
+                <option value="">No products available</option>
+              </select>
+              <button type="button" class="button button--secondary" data-enquiry-add-button>Add product</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2>Request bulk pricing</h2>
+          <p class="muted">Fill in the details and choose WhatsApp or email. This website does not send messages for you; you press send in the app that opens.</p>
+          <form id="bulk-form" class="enquiry-form" data-enquiry-form data-form="bulk" novalidate data-state="idle">
+            <div class="contact-field">
+              <h3>Products and quantities</h3>
+              <div class="enquiry-rows" data-enquiry-rows></div>
+              <p class="field-error" data-error-for="products" role="alert"></p>
+            </div>
+            <div class="contact-field">
+              <label for="bulk-name">Name</label>
+              <input id="bulk-name" name="name" type="text" autocomplete="name" aria-describedby="bulk-name-error" />
+              <p class="field-error" id="bulk-name-error" data-error-for="name"></p>
+            </div>
+            <div class="contact-field">
+              <label for="bulk-business">Business name (optional)</label>
+              <input id="bulk-business" name="businessName" type="text" autocomplete="organization" />
+            </div>
+            <div class="contact-field">
+              <label for="bulk-customer-type">Customer type</label>
+              <select id="bulk-customer-type" name="customerType" aria-describedby="bulk-customer-type-error">
+                <option value="">Choose one</option>
+                <option value="Retailer">Retailer</option>
+                <option value="Reseller">Reseller</option>
+                <option value="Business">Business</option>
+                <option value="Institution">Institution</option>
+                <option value="Individual">Individual</option>
+                <option value="Other">Other</option>
+              </select>
+              <p class="field-error" id="bulk-customer-type-error" data-error-for="customerType"></p>
+            </div>
+            <div class="contact-field">
+              <label for="bulk-email">Email</label>
+              <input id="bulk-email" name="email" type="email" autocomplete="email" aria-describedby="bulk-email-error bulk-method-error" />
+              <p class="field-error" id="bulk-email-error" data-error-for="email"></p>
+            </div>
+            <div class="contact-field">
+              <label for="bulk-phone">Phone</label>
+              <input id="bulk-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="bulk-phone-error bulk-method-error" />
+              <p class="field-error" id="bulk-phone-error" data-error-for="phone"></p>
+            </div>
+            <p class="field-error" id="bulk-method-error" data-error-for="contact-method" role="alert"></p>
+            <div class="contact-field">
+              <label for="bulk-location">Delivery location</label>
+              <input id="bulk-location" name="deliveryLocation" type="text" aria-describedby="bulk-location-error" />
+              <p class="field-error" id="bulk-location-error" data-error-for="deliveryLocation"></p>
+            </div>
+            <div class="contact-field">
+              <label for="bulk-details">Additional details (optional)</label>
+              <textarea id="bulk-details" name="additionalDetails" rows="3"></textarea>
+            </div>
+            <div class="contact-honeypot" aria-hidden="true">
+              <label for="bulk-website">Website</label>
+              <input id="bulk-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <button type="submit" class="button" data-enquiry-submit>Prepare enquiry</button>
+            <p class="enquiry-status" id="bulk-status" data-enquiry-status role="status" aria-live="polite"></p>
+          </form>
+          <div class="handoff-panel" data-handoff-panel hidden aria-live="polite">
+            <h3>Your enquiry is ready</h3>
+            <p class="muted">Choose an option below and press send in the app that opens. Nothing has been sent yet.</p>
+            <div class="handoff-actions" data-handoff-links>
+              <a class="button" data-whatsapp-link href="https://wa.me/919898987858" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+              <a class="button button--secondary" data-email-link href="mailto:tuskandturtle@gmail.com">Send by email</a>
+            </div>
+            <div class="handoff-copy" data-handoff-copy hidden>
+              <p class="muted">This message is too long for a link. Copy it and paste it into WhatsApp or email.</p>
+              <button type="button" class="button" data-copy-message>Copy message</button>
+              <p class="enquiry-status" data-copy-status role="status" aria-live="polite"></p>
+            </div>
+            <p class="notice">Prefer to write directly? Email <a href="mailto:tuskandturtle@gmail.com">tuskandturtle@gmail.com</a> or call <a href="tel:+919898987858">+91 9898987858</a>.</p>
+          </div>
         </div>
       </div>
     </section>

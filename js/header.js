@@ -10,6 +10,7 @@ export function initHeader() {
   const toggle = document.querySelector('[data-menu-toggle]');
   const nav = document.querySelector('[data-site-nav]');
   const cta = document.querySelector('.site-header .header-cta');
+  const enquiry = document.querySelector('.site-header .header-enquiry');
   document.documentElement.dataset.nav = 'ready';
 
   const setOpen = (open) => {
@@ -17,6 +18,7 @@ export function initHeader() {
     toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     nav?.classList.toggle('is-open', open);
     cta?.classList.toggle('is-open', open);
+    enquiry?.classList.toggle('is-open', open);
   };
 
   if (toggle && nav) {
