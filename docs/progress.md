@@ -28,3 +28,35 @@
 - Old pre-existing landing/animation test failures from before Stage 4 were superseded by redesigned tests; full suite still needs a final run after Stage 5.
 - `ResizeObserver loop completed with undelivered notifications` appears in Vite/Playwright console during some runs but did not fail the targeted suite.
 - Product images are still null in source data; tiles/cards intentionally show plain name boxes until real `image_url` values exist.
+
+## Task 1 - Remove contact CTA fire animation (2026-12-23)
+
+### Done
+- Deleted `js/scene-contact-cta.js`, `public/config/scenes/contact-cta.json`, and `public/config/animations/contact-cta.json`.
+- Removed contact-cta entries from `js/scenes.js`, scene/animation manifests, and `public/config/schema/scene.schema.json`.
+- Removed heat colour tokens from `css/tokens.css`, the `.contact-cta-media` element from `index.html`, and its CSS rule from `css/sections.css`.
+- `#contact-cta` is now a plain static dark band (`#001219`) with readable heading and ?Explore Catalogue? / ?Contact Us? buttons. Other animations unchanged.
+- Committed separately as `cef2e6c`.
+
+### Checks
+- `npm.cmd run build` passed. Tests were not run per current user instruction.
+
+## Task 2 - Stage 5 clean-up, SEO and docs (2026-12-23)
+
+### Done
+- Removed old clone-era images/icons from `public/assets/` and their loader entries in `public/config/assets.json` (fonts only remain, with licence files). Old files remain in git history.
+- Added per-page titles/descriptions/Open Graph tags across static pages and generated catalogue pages; canonical/OG URL tags injected only when `siteUrl` is set (`vite.config.js` + `scripts/generate-catalogue.mjs`).
+- Product JSON-LD on generated product pages, including `offers` only when a price is set; `formatPrice` now uses the correct ? symbol.
+- `sitemap.xml` generated only when `siteUrl` is configured (verified with a temporary test value, then restored `siteUrl: ""` and rebuilt).
+- Legal pages retain ?Draft: content to follow? placeholders (no policy terms invented).
+- `public/config/tiles.json` regenerated deterministically from product data by `scripts/generate-catalogue.mjs` (git-ignored generated file).
+- Updated `README.md`, `docs/SPEC.md`, `docs/decisions.md`, `docs/assets.md`, and `.gitignore`; noted that automated tests are out of date and not run for this pass.
+
+### Checks
+- `npm.cmd run build` passed (29 products, 8 categories, 29 product pages; sitemap skipped with empty `siteUrl`).
+- No Playwright/tests run or updated per current user instruction.
+
+### Open
+- Supply real `siteUrl`, Supabase publishable config, product `image_url` values/prices, and legal/policy content before publishing.
+- Rebuild/deploy after Supabase product additions to create new product pages.
+- Manual visual/functional checks by user.

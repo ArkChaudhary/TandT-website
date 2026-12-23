@@ -158,14 +158,6 @@ export function initScenes({
         angle: 0,
         radius: 0,
         items: [],
-        calmTarget: 0,
-        calm: 0,
-        mx: 0,
-        my: 0,
-        energy: 0,
-        pointerListening: false,
-        heatMax: 0,
-        tailLength: 0,
       };
       for (const [key, fallback] of Object.entries(exposedGetters)) {
         Object.defineProperty(record, key, {
@@ -175,12 +167,6 @@ export function initScenes({
           },
         });
       }
-      Object.defineProperty(record, 'pointerState', {
-        get: () => record.impl?.pointerState ?? { clientX: 0, clientY: 0, hasPoint: false },
-      });
-      Object.defineProperty(record, 'grid', {
-        get: () => record.impl?.grid ?? { w: 0, h: 0, cell: 0 },
-      });
 
       const observer = new IntersectionObserver(
         (entries) => {
@@ -226,13 +212,6 @@ export function initScenes({
         refreshPaused(record);
         return;
       }
-      if (config.name === 'contact-cta' && window.matchMedia('(pointer: coarse)').matches) {
-        record.fallback = true;
-        onWarning(`${entry.path}: coarse pointer - static contact-cta background kept`);
-        refreshPaused(record);
-        return;
-      }
-
       try {
         const module = await loader();
         if (disposed) return;

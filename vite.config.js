@@ -19,21 +19,41 @@ function readTemplate(name) {
   return fs.readFileSync(path.resolve(root, 'templates', name), 'utf8');
 }
 
-/** Insert shared header/footer templates and generated product snippets. */
+function readSiteUrl() {
+  try {
+    const site = JSON.parse(fs.readFileSync(path.resolve(root, 'public/config/site.json'), 'utf8'));
+    return String(site.siteUrl || '').trim().replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+/** Insert shared header/footer templates, generated snippets and canonical URLs. */
 function htmlIncludes() {
   return {
     name: 'html-includes',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
       let featured = '';
       try {
         featured = fs.readFileSync(path.resolve(root, 'scripts/.generated/featured-products.html'), 'utf8');
       } catch {
         // Generated before dev/build; an empty snippet keeps the build running.
       }
-      return html
+      let result = html
         .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
         .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'))
         .replace(/<!--\s*@include\s+featured-products\s*-->/g, featured);
+      const base = readSiteUrl();
+      if (base && !result.includes('rel="canonical"')) {
+        const cleanPath = String(ctx?.path || '').replace(/^\/+/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/+$/, '');
+        const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const canonical = escapeAttr(`${base}/${cleanPath ? `${cleanPath}/` : ''}`);
+        result = result.replace(
+          '<meta name="description"',
+          `<link rel="canonical" href="${canonical}" />\n  <meta property="og:url" content="${canonical}" />\n  <meta name="description"`,
+        );
+      }
+      return result;
     },
   };
 }

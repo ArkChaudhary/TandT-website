@@ -1,82 +1,64 @@
-# Template Specification
+# Tusk and Turtle Website Spec (current)
 
-## 1. Objective
+## Objective
 
-Provide a reusable, configuration-driven single-page foundation for the owner's website, preserving static/no-Javascript behaviour and optional scroll/Three.js enhancements.
+Static catalogue/enquiry website for Tusk and Turtle. Visitors browse products and contact Tusk and Turtle directly by WhatsApp/email. No cart, checkout, payment, login, or WooCommerce.
 
-## 2. Template scope
+## Stack
 
-The template includes six semantic sections, config-driven GSAP animation, Lenis smooth scrolling, lazy-loaded Three.js scenes, a native-dialog contact form and Playwright regression coverage.
+- Vite static build
+- GSAP + ScrollTrigger (landing animations)
+- Lenis smooth scroll (desktop/full-motion path)
+- Lazy-loaded Three.js (hero/about canvas scenes only, full motion)
+- Plain browser JS; no new runtime dependencies
 
-## 5. Architecture
+## Pages
 
-- HTML defines content and fallback markup.
-- `css/` defines tokens, layout and presentation.
-- `public/config/` defines runtime animation, asset and scene configuration.
-- `js/` implements boot, loading, scrolling, animation and scene behaviour.
+- `index.html` - landing (intro hero, categories, featured, why us, about, bulk CTA, contact CTA)
+- `about/`, `contact/`, `bulk-orders/`
+- `shop/` (generated)
+- `category/*/` (generated)
+- `product/*/` (generated)
+- `privacy-policy/`, `terms-and-conditions/`, `shipping-returns/` (draft placeholders)
 
-```text
-css/tokens.css
-css/base.css
-css/sections.css
-css/dialog.css
-js/main.js
-js/animations.js
-js/loading.js
-js/scenes.js
-js/scene-helpers.js
-js/scene-hero.js
-js/scene-why-me.js
-js/scene-get-started.js
-js/contact-form.js
-```
+## Product data
 
-## 6. Behaviour
+- Source of truth: Supabase `products` table.
+- Offline fallback/build source: `public/config/products.json`.
+- `scripts/generate-catalogue.mjs` generates catalogue pages and `public/config/tiles.json` before dev/build.
+- `npm run sync-products` writes `public/config/products.json` from Supabase.
+- DB text is untrusted (escaped when rendered). `image_url` only accepted as `https:`.
+- `price: null` => ?Price on request?.
+- New DB products may appear in catalogue refreshes, but new product detail pages require rebuild/deploy.
 
-Reduced motion follows OS preferences and may be overridden by URL flags. Static mode does not import scene modules. Full mode lazy-loads scene modules and Three.js. The contact form is mock-mode by default.
+## Enquiries
 
-## 7. Motion
+- Handoff only (default): validate form, build prefilled WhatsApp/mailto links or copyable message.
+- No server submission, no ?message sent? claim.
+- Enquiry list stored in localStorage (best effort).
+- Bulk form requires products/quantities + contact details.
+- Contact form requires name, message, and email or phone.
 
-Animation values live in `public/config/animations/`; scene values live in `public/config/scenes/`.
+## Motion / accessibility
 
-## 8. Assets
+- Reduced motion and no-JS must keep content readable/usable.
+- Three.js scenes are lazy-loaded and disabled for reduced motion / coarse pointer as configured.
+- Contact CTA is a static dark band (no fire/heat animation).
 
-Asset metadata is in `public/config/assets.json`; fonts, icons and images are under `public/assets/`.
+## SEO / metadata
 
-## 9. Testing
+- Static pages include title/description/OG tags.
+- Generated catalogue/product pages include title/description/OG/canonical (when `siteUrl` is set) and Product JSON-LD on product pages (price/offer only when price is set).
+- `sitemap.xml` is generated only when `siteUrl` is set in `public/config/site.json`.
 
-Playwright tests cover static/full modes, layout, configuration, scenes and form behaviour.
+## Config
 
-## 11. Configuration
+- `public/config/site.json` - company/contact/`siteUrl`/Supabase/form settings.
+- `public/config/assets.json` - loader manifest (fonts).
+- `public/config/manifest.json` - landing animation manifest.
+- `public/config/scenes/manifest.json` - scene manifest (hero, about).
 
-- `public/config/manifest.json`: animation manifest
-- `public/config/assets.json`: asset manifest
-- `public/config/site.json`: site/form configuration
-- `public/config/scenes/*.json`: Three.js scene configuration
-- `public/config/animations/*.json`: animation configuration
+## Validation
 
-## 12. Status
-
-The template foundation is implemented. Clone-era records are archived under `docs/archive/`.
-
-## 13. Roadmap
-
-1. Separate content from structure (copy into a config or clearly marked blocks).
-2. Replace brand assets with neutral placeholders; fill in `docs/assets.md`.
-3. D-21: configurable base path, no hard-coded `/assets` or `/config`.
-4. D-20: keep Ajv out of the production bundle.
-5. Cursor trail and loader transition; debug panel and motion toggle.
-6. Production: SEO, 404, CI, performance budget.
-7. Guide: "Adding a section".
-
-## 14. Known issues
-
-- D-20: Ajv should remain isolated from the production runtime bundle.
-- D-21: absolute `/assets` and `/config` paths prevent configurable base-path deployments.
-- D-23: JSON hot reload is implemented and closed after M1.
-
-## 15. Standing decisions
-
-- No Unicorn runtime.
-- Contact form uses mock mode with a configurable endpoint.
-- "Schedule a Call" opens the native contact dialog; `href="#get-started"` remains the no-Javascript fallback.
+- User instruction: do not run Playwright/tests for this pass; run only `npm run build`.
+- Existing tests in `tests/` are out of date after redesign and were not updated.

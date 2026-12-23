@@ -40,18 +40,28 @@ async function loadProducts(site) {
   return fallback;
 }
 
-function shell({ title, description, body, jsonLd = '' }) {
+function pageUrl(siteUrl, path) {
+  const base = String(siteUrl || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${clean}`;
+}
+
+function shell({ title, description, body, jsonLd = '', canonical = '', ogType = 'website', image = '' }) {
+  const canonicalTag = canonical ? `  <link rel="canonical" href="${escapeHtml(canonical)}" />\n` : '';
+  const ogUrl = canonical ? `  <meta property="og:url" content="${escapeHtml(canonical)}" />\n` : '';
+  const ogImage = image ? `  <meta property="og:image" content="${escapeHtml(image)}" />\n` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="${escapeHtml(description)}" />
-  <meta property="og:type" content="website" />
+${canonicalTag}  <meta property="og:type" content="${escapeHtml(ogType)}" />
   <meta property="og:site_name" content="Tusk and Turtle" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
-  <title>${escapeHtml(title)}</title>
+${ogUrl}${ogImage}  <title>${escapeHtml(title)}</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
@@ -102,7 +112,7 @@ function builtSlugsScript(products) {
   return `      <script type="application/json" data-built-slugs>${json}</script>`;
 }
 
-function generateShop(products) {
+function generateShop(products, site) {
   const body = `    <section class="page-hero" aria-labelledby="page-title">
       <div class="container">
         <p class="eyebrow">Tusk and Turtle</p>
@@ -124,6 +134,7 @@ ${builtSlugsScript(products)}
     title: 'Shop - Tusk and Turtle',
     description: 'Browse everyday products from Tusk and Turtle. Search, filter by category and sort by price.',
     body,
+    canonical: pageUrl(site.siteUrl, '/shop/'),
   }));
 }
 
@@ -136,7 +147,7 @@ function categoryProducts(products, slug) {
   return products.filter((p) => p.category === slug);
 }
 
-function generateCategories(products) {
+function generateCategories(products, site) {
   for (const slug of CATEGORY_ORDER) {
     const label = CATEGORIES[slug];
     const heading = slug === 'home-decor' ? 'Home Decor & Puja' : label;
@@ -162,11 +173,12 @@ ${builtSlugsScript(products)}
       title: `${heading} - Tusk and Turtle`,
       description: `Browse ${heading.toLowerCase()} products from Tusk and Turtle and send an enquiry directly.`,
       body,
+      canonical: pageUrl(site.siteUrl, `/category/${slug}/`),
     }));
   }
 }
 
-function generateProducts(products) {
+function generateProducts(products, site) {
   const builtSlugs = new Set(products.map((p) => p.slug));
   for (const product of products) {
     const image = safeImageUrl(product.image_url);
@@ -177,14 +189,18 @@ function generateProducts(products) {
       ? `<section class="page-section" data-product-description><div class="container page-content"><h2>Description</h2><p>${escapeHtml(product.description)}</p></div></section>`
       : '';
     const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+    const canonical = pageUrl(site.siteUrl, `/product/${product.slug}/`);
     const structured = {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: product.name,
+      description: product.description || `${product.name} from ${CATEGORIES[product.category]} by Tusk and Turtle.`,
       category: CATEGORIES[product.category],
       sku: product.sku || undefined,
       brand: { '@type': 'Brand', name: 'Tusk and Turtle' },
-      ...(product.price ? { offers: { '@type': 'Offer', priceCurrency: 'INR', price: product.price, availability: 'https://schema.org/InStock' } } : {}),
+      ...(image ? { image } : {}),
+      ...(canonical ? { url: canonical } : {}),
+      ...(product.price ? { offers: { '@type': 'Offer', priceCurrency: 'INR', price: product.price, availability: 'https://schema.org/InStock', ...(canonical ? { url: canonical } : {}) } } : {}),
     };
     const body = `    <section class="page-hero" aria-labelledby="page-title">
       <div class="container">
@@ -223,6 +239,9 @@ ${builtSlugsScript(products)}`;
       title: `${product.name} - Tusk and Turtle`,
       description: `${product.name} from ${CATEGORIES[product.category]}. ${formatPrice(product.price)}. Enquire directly with Tusk and Turtle.`,
       body,
+      canonical,
+      ogType: 'product',
+      image,
       jsonLd: `<script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>`,
     }));
   }
@@ -248,8 +267,26 @@ function generateIncludes(products) {
 
 const site = JSON.parse(read('public/config/site.json'));
 const products = await loadProducts(site);
-generateShop(products);
-generateCategories(products);
-generateProducts(products);
+generateShop(products, site);
+generateCategories(products, site);
+generateProducts(products, site);
 generateIncludes(products);
+
+function generateSitemap(products, site) {
+  const base = String(site.siteUrl || '').trim().replace(/\/+$/, '');
+  if (!base) {
+    console.log('[catalogue] siteUrl not set; skipping sitemap.xml');
+    return;
+  }
+  const staticPaths = ['/', '/shop/', '/about/', '/contact/', '/bulk-orders/', '/privacy-policy/', '/terms-and-conditions/', '/shipping-returns/'];
+  const urls = [
+    ...staticPaths,
+    ...CATEGORY_ORDER.map((slug) => `/category/${slug}/`),
+    ...products.map((p) => `/product/${p.slug}/`),
+  ];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${escapeHtml(base + u)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  write('public/sitemap.xml', xml);
+  console.log(`[catalogue] generated sitemap.xml (${urls.length} URLs)`);
+}
+generateSitemap(products, site);
 console.log(`[catalogue] generated shop, ${CATEGORY_ORDER.length} categories and ${products.length} product pages`);

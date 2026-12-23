@@ -1,33 +1,24 @@
-2026-12-21: repo changed from clone to template foundation.
-
 # Decisions
 
-## Reference trust (historical: T3 clone phase)
+2026-12-21: repo changed from clone to template foundation.
 
-- Live URL confirmed by user: `https://www.grilledpixels.com/ecommerce/`.
-- Local saved copy served from `D:\site` with `python -m http.server 8000 --directory D:\site` (port 8000 initially held by unrelated stale servers; cleared them).
-- `http://localhost:8000/ecommerce/index.html` loads but produces console errors:
-  - `Error: Cal is not defined. This shouldn't happen` from `/_vendor/embed.js`.
-  - Seven 404s for `/_next/static/media/*.woff2` fonts (files are absent from the saved reference tree).
-  - One aborted Google Analytics request.
-- Live site loads with **no console errors** and no failed local assets (only an aborted analytics request).
-- The saved page also contains browser-extension artefacts (VirusTotal overlay text) and an injected Cal.com widget; the live page does not show these. Copy case differs because live CSS applies uppercase transforms; saved DOM text preserves source case.
+## Current decisions
 
-**Decision:** the **live site is the trustworthy reference for current visual design and behaviour**. The saved `ecommerce\index.html` remains the trustworthy source for original copy, section order and initial inline states/values. Do not repair the saved files.
+- Product source of truth is Supabase `products` table; `public/config/products.json` is the offline fallback and sync target.
+- Supabase browser/build access uses publishable key only (`sb_publishable_...`); secret/service-role keys are rejected. Requests use `apikey` header only.
+- No cart/checkout/payment/login. Enquiries are handoff-only (WhatsApp/mailto/copy), never ?sent? by the site.
+- Product names come from product data; DB/user-facing text is treated as untrusted. `image_url` only `https:`.
+- `price: null` renders as ?Price on request?. No prices/specs/policy terms invented.
+- Catalogue pages are generated before dev/build. New DB products need rebuild/deploy to get product detail pages.
+- `public/config/tiles.json` is generated from product data by `scripts/generate-catalogue.mjs` (not hand-edited).
+- Contact CTA fire/heat animation removed (Task 1). Landing scenes remain only for hero/about.
+- `sitemap.xml`/canonical/OG URL tags are generated only when `siteUrl` is configured.
 
-## Renderer decision (historical: T4 clone phase)
+## Validation process (current user override)
 
-- Hero: observed `three.js r181` canvas in `#intro` and `#why`; chunk `1c6f...js.backup` uses `Canvas`, `useThree`, camera position `[0,-1.1,8.2]`, fov 38, DPR `[1,2]`. Decision: rebuild with Three.js, loaded on demand.
-- Cursor: observed Unicorn Studio scene loaded by chunk `afdc74784cb0a780.js`: `UnicornStudio.addScene({ elementId: "unicorn", filePath: "/cursor-trail.json" })`; `cursor-trail.json` has `gradient`, `mouseDraw`, `pixelate` effects.
-- User decision (T4): **rebuild the cursor effect independently in canvas/Three.js; do not use the Unicorn Studio runtime.** No third-party Unicorn dependency will be added.
+- Do not run `npm test` / Playwright and do not write/fix/update tests for this pass.
+- Run `npm run build` only to confirm compilation; manual visual/functional checks by user.
 
-## Contact form CTA (T13)
+## Historical notes
 
-- Owner decision: every "Schedule a Call" link (`.header-cta` and `.button`) opens a native `<dialog>` containing the contact form.
-- Each CTA keeps `href="#get-started"` so the no-JS fallback still reaches the section.
-- The form remains in mock mode; a live endpoint can be set later in `public/config/site.json`.
-
-## Open decisions
-
-- T13: where the contact form should send data in live mode (mock mode until decided).
-- T14: exact visual match of the rebuilt cursor effect cannot be verified without a recording; accept approximation.
+- Earlier clone/reference decisions are historical and not active product requirements. Old assets/files were removed from working tree; they remain in git history.

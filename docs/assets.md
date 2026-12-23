@@ -1,35 +1,22 @@
 # Asset inventory
 
-All assets are unconfirmed, replace or licence before publishing.
+All third-party assets remain **unconfirmed** for public deployment until licences are verified.
 
-| File | Used by | Licence status | Replacement plan |
+## In use
+
+| File | Used by | Status | Notes |
 |---|---|---|---|
-| `fonts/at-hauss-mono-medium.woff2` | `css/tokens.css` monospace | unconfirmed, replace or license before publishing | Replace with a licensed neutral monospace font |
-| `fonts/at-hauss-mono-regular.woff2` | `css/tokens.css` monospace | unconfirmed, replace or license before publishing | Replace with a licensed neutral monospace font |
-| `fonts/tronica-mono-regular.woff2` | `css/tokens.css` monospace | unconfirmed, replace or license before publishing | Replace with a licensed neutral monospace font |
-| `fonts/untitled-sans-bold.woff2` | `css/tokens.css` sans | unconfirmed, replace or license before publishing | Replace with a licensed neutral sans-serif font |
-| `fonts/untitled-sans-italic.woff2` | `css/tokens.css` sans | unconfirmed, replace or license before publishing | Replace with a licensed neutral sans-serif font |
-| `fonts/untitled-sans-medium.woff2` | `css/tokens.css` sans | unconfirmed, replace or license before publishing | Replace with a licensed neutral sans-serif font |
-| `fonts/untitled-sans-regular.woff2` | `css/tokens.css` sans | unconfirmed, replace or license before publishing | Replace with a licensed neutral sans-serif font |
-| `icons/checkout-friction.png` | Problem section | unconfirmed, replace or license before publishing | Replace with neutral product-UX artwork |
-| `icons/mobile-ux.png` | Problem section | unconfirmed, replace or license before publishing | Replace with neutral product-UX artwork |
-| `icons/product-page.png` | Problem section | unconfirmed, replace or license before publishing | Replace with neutral product-UX artwork |
-| `icons/stores.png` | Problem section | unconfirmed, replace or license before publishing | Replace with neutral product-UX artwork |
-| `icons/traffic.png` | Problem section | unconfirmed, replace or license before publishing | Replace with neutral product-UX artwork |
-| `images/cooplands.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
-| `images/ecommerce-gamermerch.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-mariaakerberg-home.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-mariaakerberg.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-mos.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-photoscoper.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-pyb.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-retreats.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-studio713.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-uj-cart.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/ecommerce-uj.png` | Hero/Helix scene | unconfirmed, replace or license before publishing | Replace with owner's website showcase image |
-| `images/halfords.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
-| `images/hero-poster.webp` | Static intro fallback | unconfirmed, replace or license before publishing | Replace with owner's neutral hero artwork |
-| `images/maria-akerberg.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
-| `images/missguided.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
-| `images/pyb.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
-| `images/urbanjungle.png` | Why Me scene/logo strip | unconfirmed, replace or license before publishing | Replace with owner's neutral or licensed brand mark |
+| `public/assets/fonts/Inter-latin.woff2` | `css/tokens.css` (display/mono fallback stack) | unconfirmed, replace or license before publishing | Confirm Inter licence/source before public deployment. |
+| `public/assets/fonts/Inter-latin-ext.woff2` | `css/tokens.css` | unconfirmed, replace or license before publishing | Same as above. |
+| `public/assets/fonts/InstrumentSans-latin.woff2` | `css/tokens.css` (body) | unconfirmed, replace or license before publishing | Confirm Instrument Sans licence/source before public deployment. |
+| `public/assets/fonts/InstrumentSans-latin-ext.woff2` | `css/tokens.css` | unconfirmed, replace or license before publishing | Same as above. |
+| `public/assets/fonts/Inter-OFL.txt` | licence reference | included | Keep with Inter font files if Inter is retained. |
+| `public/assets/fonts/InstrumentSans-OFL.txt` | licence reference | included | Keep with Instrument Sans font files if retained. |
+
+## Removed from working site
+
+Old clone-era images and icons (client logos, showcase images, hero poster, problem icons) were removed from `public/assets/` and from the loader manifest. They remain only in git history if needed for reference.
+
+## Product images
+
+Product images are not bundled locally. Product `image_url` values come from product data (Supabase/`public/config/products.json`) and must be absolute `https:` URLs. Missing or invalid image URLs render as a plain tinted product-name tile (no placeholder image).
