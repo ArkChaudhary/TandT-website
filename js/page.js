@@ -5,7 +5,8 @@
 import { loadSiteConfig } from './loading.js';
 import { initHeader } from './header.js';
 import { initCatalogue } from './catalogue.js';
-import { loadCatalogue, refreshProductsFromDatabase } from './product-data.mjs';
+import { loadProducts } from './product-data.mjs';
+import { initProductPage } from './product-page.js';
 import { initEnquiryList } from './enquiry-list.js';
 import { initContactForm } from './contact-form.js';
 
@@ -17,19 +18,31 @@ const state = {
 };
 window.__site = state;
 
+initHeader();
+state.enquiryList = initEnquiryList();
+
 (async () => {
-  initHeader();
-  initCatalogue();
-  // Attach enquiry handlers immediately so add-to-enquiry works before async data loads.
-  state.enquiryList = initEnquiryList({ products: [] });
-  try {
-    const siteResult = await loadSiteConfig().catch(() => ({ config: null, errors: [] }));
-    state.siteConfig = siteResult.config;
-    state.configErrors = siteResult.errors || [];
-    const { products, source } = await loadCatalogue({ siteConfig: siteResult.config });
-    state.contactForm = initContactForm({ config: siteResult.config, products });
-    await refreshProductsFromDatabase({ siteConfig: siteResult.config, products, source });
-  } catch (error) {
-    console.error('[page]', error);
+  const [siteResult, productResult] = await Promise.all([
+    loadSiteConfig(),
+    loadProducts().then(
+      (products) => ({ products }),
+      (error) => ({ error })
+    ),
+  ]);
+  state.siteConfig = siteResult.config;
+  state.configErrors = siteResult.errors || [];
+
+  if (productResult.error) {
+    console.error('[page] products unavailable', productResult.error);
+    initCatalogue(null, productResult.error);
+    initProductPage(null, productResult.error);
+    state.contactForm = initContactForm({ config: siteResult.config });
+    return;
   }
+
+  const { products } = productResult;
+  document.dispatchEvent(new CustomEvent('products:updated', { detail: { products } }));
+  initCatalogue(products);
+  initProductPage(products);
+  state.contactForm = initContactForm({ config: siteResult.config, products });
 })();

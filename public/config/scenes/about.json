@@ -40,8 +40,6 @@
     "cardAlt": "--color-text-soft",
     "light": "--color-text"
   },
-  "images": [],
-  "tileSource": "/config/tiles.json",
   "params": {
     "radiusX": 2.2,
     "radiusZ": 2.2,

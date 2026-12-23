@@ -10,6 +10,7 @@ const MAX_QUANTITY = 9999;
 let items = [];
 let productMap = new Map();
 let ready = false;
+let catalogueLoaded = false;
 let pendingRequestedSlug = '';
 
 const isValidItem = (item) => (
@@ -61,8 +62,7 @@ function maybePrefillRequested() {
     return;
   }
   if (!productMap.has(slug)) {
-    // Unknown slugs are ignored; once we have a real catalogue loaded, stop waiting.
-    if (productMap.size > 0) pendingRequestedSlug = '';
+    if (catalogueLoaded) pendingRequestedSlug = '';
     return;
   }
   if (!items.some((item) => item.slug === slug)) {
@@ -72,12 +72,18 @@ function maybePrefillRequested() {
   pendingRequestedSlug = '';
 }
 
-export function setProductMap(products) {
+export function setProductMap(products, { loaded = true } = {}) {
   if (!Array.isArray(products)) return;
+  productMap.clear();
   for (const product of products) {
     if (product && SLUG_PATTERN.test(String(product.slug || ''))) {
       productMap.set(product.slug, product);
     }
+  }
+  catalogueLoaded = loaded;
+  if (loaded) {
+    items = items.filter((item) => productMap.has(item.slug));
+    saveStored();
   }
   if (ready) {
     maybePrefillRequested();
@@ -96,6 +102,7 @@ export function getProductBySlug(slug) {
 export function addEnquiryItem(slug, quantity = 1) {
   const cleanSlug = String(slug || '');
   if (!SLUG_PATTERN.test(cleanSlug)) return false;
+  if (catalogueLoaded && !productMap.has(cleanSlug)) return false;
   const qty = Number.isInteger(quantity) && quantity >= 1
     ? Math.min(quantity, MAX_QUANTITY)
     : 1;
@@ -192,8 +199,8 @@ export function renderRows() {
   }).join('');
 }
 
-export function initEnquiryList({ products = [] } = {}) {
-  setProductMap(products);
+export function initEnquiryList({ products = [], loaded = products.length > 0 } = {}) {
+  setProductMap(products, { loaded });
   items = loadStored();
   ready = true;
 
@@ -252,8 +259,7 @@ export function initEnquiryList({ products = [] } = {}) {
   };
 
   const onProductsUpdated = (event) => {
-    setProductMap(event.detail?.products || []);
-    renderRows();
+    setProductMap(event.detail?.products || [], { loaded: true });
   };
 
   document.addEventListener('click', onClick);

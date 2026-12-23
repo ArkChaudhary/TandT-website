@@ -32,8 +32,6 @@
   "tokens": {
     "fog": "--color-bg-solid"
   },
-  "images": [],
-  "tileSource": "/config/tiles.json",
   "params": {
     "groupRotation": [0.12, 0.2, 0.04],
     "helix": {

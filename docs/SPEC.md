@@ -16,20 +16,20 @@ Static catalogue/enquiry website for Tusk and Turtle. Visitors browse products a
 
 - `index.html` - landing (intro hero, categories, featured, why us, about, bulk CTA, contact CTA)
 - `about/`, `contact/`, `bulk-orders/`
-- `shop/` (generated)
-- `category/*/` (generated)
-- `product/*/` (generated)
+- `shop/` (hand-written layout; products load dynamically)
+- `product/` (hand-written detail layout; selected with `?p=<slug>`)
 - `privacy-policy/`, `terms-and-conditions/`, `shipping-returns/` (draft placeholders)
 
 ## Product data
 
 - Source of truth: Supabase `products` table.
-- Offline fallback/build source: `public/config/products.json`.
-- `scripts/generate-catalogue.mjs` generates catalogue pages and `public/config/tiles.json` before dev/build.
+- Offline fallback: `public/config/products.json`.
+- The browser shares one cached product list across the shop, product detail, featured products, 3D tiles, and enquiry components.
+- Category filters use `/shop/?category=<slug>`; Home Decor also includes Puja.
 - `npm run sync-products` writes `public/config/products.json` from Supabase.
-- DB text is untrusted (escaped when rendered). `image_url` only accepted as `https:`.
-- `price: null` => ?Price on request?.
-- New DB products may appear in catalogue refreshes, but new product detail pages require rebuild/deploy.
+- Database text is rendered with DOM text APIs. `image_url` only accepts `https:`.
+- `price: null` displays as "Price on request".
+- New database products appear without a rebuild; the shared product layout handles any row by slug.
 
 ## Enquiries
 
@@ -48,8 +48,8 @@ Static catalogue/enquiry website for Tusk and Turtle. Visitors browse products a
 ## SEO / metadata
 
 - Static pages include title/description/OG tags.
-- Generated catalogue/product pages include title/description/OG/canonical (when `siteUrl` is set) and Product JSON-LD on product pages (price/offer only when price is set).
-- `sitemap.xml` is generated only when `siteUrl` is set in `public/config/site.json`.
+- Static pages include title/description/OG tags; `siteUrl` adds canonical and OG URL tags.
+- Product-specific structured data and generated product/category sitemaps are not used.
 
 ## Config
 

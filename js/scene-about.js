@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { clamp, degrees, disposeObject } from "./scene-helpers.js";
+import { loadProducts } from "./product-data.mjs";
 
 const textureLoader = new THREE.TextureLoader();
 
@@ -73,21 +74,6 @@ function makeTileTexture({ name, imageUrl }) {
     });
   }
   return texture;
-}
-
-async function loadTiles(config) {
-  if (Array.isArray(config.tiles) && config.tiles.length) return config.tiles;
-  if (config.tileSource) {
-    try {
-      const response = await fetch(config.tileSource, { cache: "no-cache" });
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) return data;
-      }
-    } catch {}
-  }
-  const images = Array.isArray(config.images) ? config.images : [];
-  return images.map((image, index) => ({ name: `Product ${index + 1}`, image_url: image }));
 }
 
 function easeProgress(progress) {
@@ -165,9 +151,9 @@ export async function createScene({ canvas, config, palette, container }) {
   vignette.renderOrder = 5;
   group.add(vignette);
 
-  const tiles = await loadTiles(config);
+  const products = await loadProducts();
   const fallback = [{ name: "Tusk and Turtle", image_url: null }];
-  const source = tiles.length ? tiles : fallback;
+  const source = products.length ? products : fallback;
   const count = params.imageCount || source.length || 12;
   const cards = [];
   const baseAngles = [];

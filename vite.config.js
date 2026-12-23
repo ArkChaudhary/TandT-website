@@ -28,21 +28,14 @@ function readSiteUrl() {
   }
 }
 
-/** Insert shared header/footer templates, generated snippets and canonical URLs. */
+/** Insert shared header/footer templates and canonical URLs. */
 function htmlIncludes() {
   return {
     name: 'html-includes',
     transformIndexHtml(html, ctx) {
-      let featured = '';
-      try {
-        featured = fs.readFileSync(path.resolve(root, 'scripts/.generated/featured-products.html'), 'utf8');
-      } catch {
-        // Generated before dev/build; an empty snippet keeps the build running.
-      }
       let result = html
         .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
-        .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'))
-        .replace(/<!--\s*@include\s+featured-products\s*-->/g, featured);
+        .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'));
       const base = readSiteUrl();
       if (base && !result.includes('rel="canonical"')) {
         const cleanPath = String(ctx?.path || '').replace(/^\/+/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/+$/, '');

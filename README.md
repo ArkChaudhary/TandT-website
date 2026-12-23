@@ -17,23 +17,18 @@ npm run build
 ## Product data
 
 - Source of truth: Supabase `products` table (public read with a publishable key).
-- Offline fallback: `public/config/products.json` (also the default build source when Supabase is not configured).
-- `npm run dev` / `npm run build` run `scripts/generate-catalogue.mjs` first (`predev`/`prebuild`) to generate shop, category, and product pages from the product source.
+- Offline fallback: `public/config/products.json` (also used when Supabase is not configured or unavailable).
+- The browser shares one cached product request across the shop, product detail, featured products, 3D tiles, and enquiry components.
+- The hand-written `shop/index.html` and `product/index.html` files are layouts, not individual catalogue records. Product detail URLs use `/product/?p=<slug>`; category filters use `/shop/?category=<slug>`.
+- New products added to Supabase appear without a rebuild. When using the saved JSON fallback, update `public/config/products.json`; the static JSON file is read by the browser at runtime.
 - `npm run sync-products` fetches the Supabase `products` table and writes `public/config/products.json`.
-
-Generated (git-ignored) outputs:
-- `shop/index.html`, `category/*/index.html`, `product/*/index.html`
-- `scripts/.generated/featured-products.html`
-- `public/config/tiles.json` (generated from product names for the hero/about canvas tiles)
-
-Important: new products added to Supabase appear in the live catalogue refresh on catalogue pages, but **new product detail pages only exist after a rebuild/deploy**. Until rebuild, those new products are not linked to a nonexistent product page.
 
 ## Configuration
 
 - `public/config/site.json`: company/contact details, `siteUrl`, Supabase config, and form mode.
   - `supabaseUrl` / `supabaseKey` default to empty strings.
   - Only a publishable key (`sb_publishable_...`) may be used. Secret/service-role keys are rejected.
-  - `siteUrl` is used for canonical/OG URLs and `sitemap.xml`; when empty, canonical/OG URL tags and sitemap generation are skipped.
+  - `siteUrl` is used to add canonical and Open Graph URL tags; when empty, those tags are skipped.
 - `public/config/assets.json`: loader asset manifest (fonts only by default).
 
 ## Behaviour notes
@@ -55,4 +50,4 @@ Important: new products added to Supabase appear in the live catalogue refresh o
 - Add real product `image_url` values (https) and confirm prices/descriptions.
 - Replace draft legal/policy content (`privacy-policy/`, `terms-and-conditions/`, `shipping-returns/`).
 - Confirm font/image licences for any assets you keep.
-- Rebuild and deploy after product-data changes that require new product pages.
+- Product rows do not require a rebuild; deploy code changes normally, and publish updated `products.json` when using the fallback.

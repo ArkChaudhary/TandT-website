@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View product details and send an enquiry to Tusk and Turtle." />
+  <meta property="og:type" content="product" />
+  <meta property="og:site_name" content="Tusk and Turtle" />
+  <meta property="og:title" content="Product - Tusk and Turtle" />
+  <meta property="og:description" content="View product details and send an enquiry to Tusk and Turtle." />
+  <title>Product - Tusk and Turtle</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/sections.css" />
+  <link rel="stylesheet" href="/css/dialog.css" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <!-- @include site-header -->
+  <main id="main-content" class="page-main" tabindex="-1" data-product-page>
+    <div data-product-content>
+      <section class="page-hero" aria-labelledby="page-title">
+        <div class="container">
+          <p class="eyebrow"><a href="/shop/" data-product-category>Loading category</a></p>
+          <h1 id="page-title" data-product-name>Loading product</h1>
+          <p class="product-detail__price" data-product-price></p>
+          <div class="hero-actions">
+            <a class="button" href="/contact/" data-enquire-link>Enquire to Order</a>
+            <a class="button button--secondary" href="/bulk-orders/" data-bulk-link>Request Bulk Pricing</a>
+            <button type="button" class="button button--outline" data-add-enquiry data-slug aria-label="Add product to enquiry">Add to enquiry</button>
+          </div>
+        </div>
+      </section>
+      <section class="page-section">
+        <div class="container product-detail">
+          <div class="product-media product-media--detail" data-product-media></div>
+          <div class="product-detail__info page-content">
+            <h2 data-product-name>Loading product</h2>
+            <p class="muted">Category: <a href="/shop/" data-product-category>Loading category</a></p>
+            <p class="product-detail__price" data-product-price></p>
+            <p class="muted" data-product-sku hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="page-section" data-product-description-section hidden>
+        <div class="container page-content">
+          <h2>Description</h2>
+          <p data-product-description></p>
+        </div>
+      </section>
+      <section class="page-section" data-related-section hidden>
+        <div class="container">
+          <h2>Related products</h2>
+          <div class="product-grid" data-related-products></div>
+        </div>
+      </section>
+    </div>
+    <section class="page-section" data-product-not-found hidden>
+      <div class="container page-content" data-product-not-found-content></div>
+    </section>
+  </main>
+  <!-- @include site-footer -->
+  <script type="module" src="/js/page.js"></script>
+</body>
+</html>

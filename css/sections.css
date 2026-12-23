@@ -268,6 +268,16 @@ html[data-motion='full'] .featured-lines {
   border-radius: 0;
 }
 
+.featured-card .product-card__body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.featured-card .product-card__title {
+  font-size: var(--text-base);
+}
+
 .featured-card__body {
   display: grid;
   gap: var(--space-2);
@@ -285,6 +295,7 @@ html[data-motion='full'] .featured-lines {
 
 @media (max-width: 767px) {
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .featured-card .product-card__body { padding: var(--space-3); }
   .featured-card__body { padding: var(--space-3); }
 }
 

@@ -1,7 +1,7 @@
-/** Search, category filter and price sort for shop and category pages. */
-import { CATEGORIES } from './product-data.mjs';
+/** Search, category filter and price sort for the shop page. */
+import { CATEGORIES, createProductCard } from './product-data.mjs';
 
-export function initCatalogue() {
+export function initCatalogue(products, error = null) {
   const grid = document.querySelector('[data-product-grid]');
   if (!grid) return { destroy() {} };
 
@@ -10,63 +10,67 @@ export function initCatalogue() {
   const sort = document.querySelector('[data-catalogue-sort]');
   const count = document.querySelector('[data-product-count]');
   const empty = document.querySelector('[data-catalogue-empty]');
-  const baseCategories = (grid.dataset.gridCategory || '').split(',').filter(Boolean);
-
+  const loading = document.querySelector('[data-catalogue-loading]');
+  const failure = document.querySelector('[data-catalogue-error]');
   const params = new URLSearchParams(location.search);
   if (search && params.has('q')) search.value = params.get('q') || '';
   if (category && params.has('category')) category.value = params.get('category') || '';
   if (sort && params.has('sort')) sort.value = params.get('sort') || 'default';
 
+  if (loading) loading.hidden = true;
+  if (error || !Array.isArray(products)) {
+    grid.replaceChildren();
+    if (failure) {
+      failure.textContent = 'Products could not be loaded. Please try again later.';
+      failure.hidden = false;
+    }
+    return { destroy() {} };
+  }
+  if (failure) failure.hidden = true;
+
   const apply = () => {
     const query = (search?.value || '').trim().toLowerCase();
     const selectedCategory = category?.value || '';
     const sortMode = sort?.value || 'default';
-    const cards = Array.from(grid.querySelectorAll('.product-card'));
-
-    const visible = cards.filter((card) => {
-      if (baseCategories.length && !baseCategories.includes(card.dataset.category)) return false;
-      if (selectedCategory && card.dataset.category !== selectedCategory) return false;
+    const visible = products.filter((product) => {
+      if (selectedCategory) {
+        const categories = selectedCategory === 'home-decor'
+          ? ['home-decor', 'puja']
+          : [selectedCategory];
+        if (!categories.includes(product.category)) return false;
+      }
       if (!query) return true;
-      const name = card.querySelector('[data-product-name]')?.textContent || '';
-      const label = CATEGORIES[card.dataset.category] || card.dataset.category || '';
-      return `${name} ${label}`.toLowerCase().includes(query);
+      const label = CATEGORIES[product.category] || product.category;
+      return `${product.name} ${label} ${product.description}`.toLowerCase().includes(query);
     });
 
-    visible.sort((a, b) => {
-      if (sortMode === 'default') return 0;
-      const pa = a.dataset.price === '' ? null : Number(a.dataset.price);
-      const pb = b.dataset.price === '' ? null : Number(b.dataset.price);
-      // Products without a price sort last in both directions.
-      if (pa === null && pb === null) return 0;
-      if (pa === null) return 1;
-      if (pb === null) return -1;
-      return sortMode === 'desc' ? pb - pa : pa - pb;
-    });
+    if (sortMode !== 'default') {
+      visible.sort((a, b) => {
+        if (a.price == null && b.price == null) return 0;
+        if (a.price == null) return 1;
+        if (b.price == null) return -1;
+        return sortMode === 'desc' ? b.price - a.price : a.price - b.price;
+      });
+    }
 
-    visible.forEach((card, index) => {
-      card.hidden = false;
-      grid.appendChild(card);
-      card.style.order = String(index);
-    });
-    cards.filter((card) => !visible.includes(card)).forEach((card) => { card.hidden = true; });
+    const fragment = document.createDocumentFragment();
+    visible.forEach((product) => fragment.appendChild(createProductCard(product, { showCategory: true })));
+    grid.replaceChildren(fragment);
     if (count) count.textContent = String(visible.length);
     if (empty) empty.hidden = visible.length > 0;
   };
 
-  const onInput = () => apply();
-  search?.addEventListener('input', onInput);
-  category?.addEventListener('change', onInput);
-  sort?.addEventListener('change', onInput);
-  document.addEventListener('products:updated', onInput);
+  search?.addEventListener('input', apply);
+  category?.addEventListener('change', apply);
+  sort?.addEventListener('change', apply);
   apply();
 
   return {
     apply,
     destroy() {
-      search?.removeEventListener('input', onInput);
-      category?.removeEventListener('change', onInput);
-      sort?.removeEventListener('change', onInput);
-      document.removeEventListener('products:updated', onInput);
+      search?.removeEventListener('input', apply);
+      category?.removeEventListener('change', apply);
+      sort?.removeEventListener('change', apply);
     },
   };
 }

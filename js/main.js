@@ -8,6 +8,8 @@ import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig, loadAssets, loa
 import { AnimationEngine } from "./animations.js";
 import { initHeader } from "./header.js";
 import { initScenes } from "./scenes.js";
+import { createProductCard, loadProducts } from "./product-data.mjs";
+import { initEnquiryList } from "./enquiry-list.js";
 
 const params = new URLSearchParams(location.search);
 const debug = params.get("debug") === "1";
@@ -32,11 +34,13 @@ const state = {
   lenis: null,
   navigation: null,
   scroll: null,
+  enquiryList: null,
   debug,
   reducedMotion,
 };
 
 initHeader();
+state.enquiryList = initEnquiryList();
 
 const header = document.querySelector(".site-header");
 if (header) {
@@ -65,15 +69,27 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
 
 (async () => {
   try {
-    const [configResult, sceneResult, siteResult, assetResult] = await Promise.all([
+    const [configResult, sceneResult, siteResult, productResult, assetResult] = await Promise.all([
       loadAnimationConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
       loadSceneConfigs().catch((error) => ({ configs: [], errors: [error.message] })),
       loadSiteConfig().catch((error) => ({ config: null, errors: [error.message] })),
+      loadProducts().then(
+        (products) => ({ products }),
+        (error) => ({ error })
+      ),
       loadAssets("/config/assets.json", (progress) => loader.update(progress)).catch((error) => ({
         total: 0, loaded: 0, failed: 0, missing: [], errors: [error?.message || String(error)], timedOut: false, done: true, optional: [],
       })),
     ]);
 
+    if (productResult.error) {
+      state.configErrors.push("Product catalogue unavailable");
+      console.error("[products] catalogue unavailable", productResult.error);
+      renderFeaturedProducts(null);
+    } else {
+      document.dispatchEvent(new CustomEvent("products:updated", { detail: { products: productResult.products } }));
+      renderFeaturedProducts(productResult.products);
+    }
     state.configErrors.push(...(configResult.errors || []), ...(sceneResult.errors || []), ...(siteResult.errors || []));
     state.configWarnings.push(...(configResult.warnings || []), ...(sceneResult.warnings || []));
     state.siteConfig = siteResult.config;
@@ -114,6 +130,25 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
 
   loadOptionalAssets(state.assets?.optional);
 })();
+
+function renderFeaturedProducts(products) {
+  const grid = document.querySelector("[data-featured-products]");
+  if (!grid) return;
+  grid.replaceChildren();
+  const featured = products?.filter((product) => product.featured).slice(0, 6) || [];
+  if (!featured.length) {
+    const empty = document.createElement("p");
+    empty.className = "featured-empty";
+    empty.textContent = products
+      ? "No featured products are available right now."
+      : "Featured products are temporarily unavailable.";
+    grid.appendChild(empty);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  featured.forEach((product) => fragment.appendChild(createProductCard(product, { featured: true })));
+  grid.appendChild(fragment);
+}
 
 function playEntrance() {
   const tl = gsap.timeline({

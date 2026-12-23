@@ -363,6 +363,7 @@ export function initContactForm({ config, products = [] } = {}) {
   }
 
   const onProductsUpdated = (event) => {
+    productMap.clear();
     for (const product of event.detail?.products || []) {
       productMap.set(product.slug, product);
     }

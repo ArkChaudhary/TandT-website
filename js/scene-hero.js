@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { clamp, lerp, disposeObject } from "./scene-helpers.js";
+import { loadProducts } from "./product-data.mjs";
 
 const textureLoader = new THREE.TextureLoader();
 
@@ -83,21 +84,6 @@ function makeTileTexture({ name, imageUrl }) {
   return { texture, isImage: Boolean(safe) };
 }
 
-async function loadTiles(config) {
-  if (Array.isArray(config.tiles) && config.tiles.length) return config.tiles;
-  if (config.tileSource) {
-    try {
-      const response = await fetch(config.tileSource, { cache: "no-cache" });
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) return data;
-      }
-    } catch {}
-  }
-  const images = Array.isArray(config.images) ? config.images : [];
-  return images.map((image, index) => ({ name: `Product ${index + 1}`, image_url: image }));
-}
-
 const UP = new THREE.Vector3(0, 1, 0);
 const position = new THREE.Vector3();
 const ahead = new THREE.Vector3();
@@ -175,9 +161,9 @@ export async function createScene({ canvas, config, palette }) {
   const host = canvas.parentElement;
   const aspect = host.clientWidth / Math.max(host.clientHeight, 1);
   const settings = base.wide && aspect >= base.wide.minAspect ? { ...base, ...base.wide } : base;
-  const tiles = await loadTiles(config);
+  const products = await loadProducts();
   const fallback = [{ name: "Tusk and Turtle", image_url: null }];
-  const source = tiles.length ? tiles : fallback;
+  const source = products.length ? products : fallback;
   const cardData = Array.from({ length: settings.cardCount }, (_, index) => source[index % source.length] || fallback[0]);
   const textures = cardData.map((item) => makeTileTexture({ name: item.name, imageUrl: item.image_url }));
 
