@@ -3,9 +3,19 @@
  * Sets data-nav="ready" so small screens use the menu toggle, while the
  * no-JavaScript layout keeps every navigation link visible.
  */
+import { reducedMotion, saveMotion } from './motion.js';
+
 export function initHeader() {
   const year = String(new Date().getFullYear());
   document.querySelectorAll('[data-current-year]').forEach((el) => { el.textContent = year; });
+  document.querySelectorAll('[data-motion-toggle]').forEach((button) => {
+    button.hidden = false;
+    button.textContent = `Animations: ${reducedMotion ? 'off' : 'on'}`;
+    button.addEventListener('click', () => {
+      saveMotion(reducedMotion ? '1' : '0');
+      location.reload();
+    });
+  });
 
   const toggle = document.querySelector('[data-menu-toggle]');
   const nav = document.querySelector('[data-site-nav]');

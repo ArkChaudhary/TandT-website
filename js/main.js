@@ -8,20 +8,14 @@ import { loadAnimationConfigs, loadSceneConfigs, loadSiteConfig, loadAssets, loa
 import { AnimationEngine } from "./animations.js";
 import { initHeader } from "./header.js";
 import { initScenes } from "./scenes.js";
+import { motionChoice, reducedMotion } from "./motion.js";
 import { createProductCard, loadProducts } from "./product-data.mjs";
 import { initEnquiryList } from "./enquiry-list.js";
 import { initEnquiryDrawer } from "./enquiry-drawer.js";
 
-const params = new URLSearchParams(location.search);
-const debug = params.get("debug") === "1";
-const motionOverride = params.get("motion");
-const reducedMotion = motionOverride === "1"
-  ? false
-  : motionOverride === "0"
-    ? true
-    : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const debug = new URLSearchParams(location.search).get("debug") === "1";
 
-if (motionOverride === null) {
+if (motionChoice === null) {
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => location.reload());
 }
 

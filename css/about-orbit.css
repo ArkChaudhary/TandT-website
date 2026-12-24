@@ -1,0 +1,8 @@
+/* Heading and product ring share one stage: back tiles < heading < front tiles. */
+.section-about .about-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); text-align: center; }
+.about-stage { position: relative; width: 100%; min-height: 62svh; display: grid; place-items: center; isolation: isolate; }
+.about-stage h2 { position: relative; z-index: 2; margin: 0; font-size: clamp(3rem, 5.2vw, 6.8rem); }
+.about-stage h2 span { display: block; }
+.about-stage .about-media { position: absolute; inset: 0; min-height: 0; background: none; border-radius: 0; pointer-events: none; }
+.about-stage .scene-canvas--front { z-index: 3; }
+html:not([data-motion='full']) .about-stage { min-height: 0; }

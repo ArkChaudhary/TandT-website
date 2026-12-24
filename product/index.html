@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/sections.css" />
   <link rel="stylesheet" href="/css/site.css" />
+  <link rel="stylesheet" href="/css/premium.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -20,6 +21,7 @@
   <noscript><style>[data-product-content]{display:none}</style><p class="notice container">Please turn on JavaScript to see this product, or <a href="/contact/">contact us</a>.</p></noscript>
   <main id="main-content" class="page-main" tabindex="-1" data-product-page>
     <div data-product-content>
+      <nav class="crumbs crumbs--band" aria-label="Breadcrumb"><div class="container"><a href="/">Home</a><a href="/shop/">Shop</a><span aria-current="page" data-product-name></span></div></nav>
       <section class="page-section">
         <div class="container product-detail">
           <div class="product-media product-media--detail" data-product-media></div>
@@ -32,12 +34,17 @@
               <button type="button" class="button" data-add-enquiry data-use-quantity data-slug aria-label="Add product to enquiry">Add to enquiry</button>
               <a class="button button--secondary" href="/contact/" data-enquire-link>Enquire to Order</a>
               <a class="button button--secondary" href="/bulk-orders/" data-bulk-link>Request Bulk Pricing</a>
-            </div>
-            <div data-product-description-section hidden>
-              <h2>Description</h2>
-              <p data-product-description></p>
+              <button type="button" class="button button--secondary" data-share>Share</button>
             </div>
             <p class="muted" data-product-sku hidden></p>
+            <details class="info" open data-product-description-section hidden>
+              <summary>Description</summary>
+              <p data-product-description></p>
+            </details>
+            <details class="info">
+              <summary>How to order</summary>
+              <p>Add products to your enquiry, then send it by WhatsApp or email. There is no online payment.</p>
+            </details>
           </div>
         </div>
       </section>
@@ -54,5 +61,6 @@
   </main>
   <!-- @include site-footer -->
   <script type="module" src="/js/page.js"></script>
+  <script type="module" src="/js/share.js"></script>
 </body>
 </html>

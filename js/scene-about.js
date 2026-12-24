@@ -232,6 +232,8 @@ export async function createScene({ canvas, config, palette, container }) {
     params.radiusX = radiusPx / pxPerUnit;
     api.radius = params.radiusX;
     vignette.scale.setScalar(params.radiusX / 2.2);
+    const tileScale = clamp(width * 0.07, 44, 92) / (0.5 * pxPerUnit);
+    cards.forEach((card) => card.scale.setScalar(tileScale));
     for (const target of [renderer, front]) { target.setPixelRatio(dpr); target.setSize(width, height, false); }
   }
 
