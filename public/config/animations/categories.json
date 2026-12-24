@@ -9,7 +9,7 @@
       "target": "[data-anim='categories-words']",
       "trigger": {
         "type": "scroll",
-        "start": "top 75%",
+        "start": "top 98%",
         "end": "bottom 60%",
         "scrub": true,
         "window": [0, 0.45]
@@ -27,7 +27,7 @@
       "id": "categories-cards",
       "type": "stages",
       "target": "[data-anim='category-card']",
-      "trigger": { "type": "scroll", "start": "top 70%", "end": "bottom 55%", "scrub": true },
+      "trigger": { "type": "scroll", "start": "top 98%", "end": "bottom 60%", "scrub": true },
       "from": {},
       "to": {},
       "duration": 0,

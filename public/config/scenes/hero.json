@@ -4,7 +4,7 @@
   "container": "#intro .intro-media",
   "section": "#intro",
   "scrollStart": "top top",
-  "scrollEnd": "bottom bottom",
+  "scrollEnd": "bottom top",
   "renderer": {
     "antialias": true,
     "alpha": true,
@@ -38,9 +38,9 @@
       "radius": 1.55,
       "turns": 2.35,
       "totalHeight": 7.4,
-      "yStart": -8,
-      "yEnd": 6,
-      "spin": 30.9380520837,
+      "yStart": -6,
+      "yEnd": 9,
+      "spin": 26.9380520837,
       "cardHeight": 1.38,
       "curveRadius": 2.35,
       "bank": 1,
@@ -54,8 +54,8 @@
         "radius": 2.9,
         "curveRadius": 3.0,
         "cardHeight": 1.7,
-        "yStart": -8,
-        "yEnd": 6
+        "yStart": -6,
+        "yEnd": 9
       }
     },
     "pixelation": {

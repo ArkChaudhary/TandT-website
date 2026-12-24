@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/sections.css" />
   <link rel="stylesheet" href="/css/site.css" />
   <link rel="stylesheet" href="/css/about-orbit.css" />
+  <link rel="stylesheet" href="/css/categories.css" />
 </head>
 <body>
   <a class="skip-link" href="#intro">Skip to content</a>
@@ -44,39 +45,66 @@
     <!-- Categories: seven linked category tiles. -->
     <section id="categories" class="section section-categories" aria-labelledby="categories-title" tabindex="-1">
       <div class="categories-inner" data-anim="categories-wrapper">
-        <p class="eyebrow">Browse by category</p>
-        <h2 id="categories-title">
-          <span data-anim="categories-words">Products for</span>
-          <span data-anim="categories-words">everyday needs.</span>
-        </h2>
+        <header class="categories-head">
+          <h2 id="categories-title" data-anim="categories-words">Products for everyday needs</h2>
+          <p>Pick a category to start browsing.</p>
+        </header>
         <div class="category-tiles">
           <a class="category-tile" data-anim="category-card" href="/shop/?category=home-kitchen">
-            <span class="category-tile__name">Home &amp; Kitchen</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Home &amp; Kitchen</span>
+              <span class="category-tile__meta">Diyas and copper ball</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=kitchen">
-            <span class="category-tile__name">Kitchen</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-2 1-3 4-3 8h3"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Kitchen</span>
+              <span class="category-tile__meta">Spoons, jars and carafe</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=cleaning">
-            <span class="category-tile__name">Cleaning</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3l-3 9M6 12h10l2 9H4zM9 17v4M13 17v4"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Cleaning</span>
+              <span class="category-tile__meta">Brushes and wipes</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=home-decor">
-            <span class="category-tile__name">Home Decor &amp; Puja</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 3 6 0 8-3-2-3-4 0-8zM4 14h16c-1 4-4 6-8 6s-7-2-8-6z"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Home Decor &amp; Puja</span>
+              <span class="category-tile__meta">Loban daan and loota</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=personal-care">
-            <span class="category-tile__name">Personal Care</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21C7 21 4 17 4 12c5 0 8 3 8 9zm0 0c5 0 8-4 8-9-5 0-8 3-8 9zM12 12c-3-2-3-6 0-9 3 3 3 7 0 9z"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Personal Care</span>
+              <span class="category-tile__meta">Brushes and massagers</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=bags">
-            <span class="category-tile__name">Bags</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 10V6a3 3 0 016 0v4"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Bags</span>
+              <span class="category-tile__meta">Moon, cat and cross-body</span>
+            </span>
           </a>
           <a class="category-tile" data-anim="category-card" href="/shop/?category=pet">
-            <span class="category-tile__name">Pet</span>
-            <span class="category-tile__meta">Explore</span>
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c3 0 6 4 5 7s-3 1-5 1-4 2-5-1 2-7 5-7zM5 11h.01M9 6h.01M15 6h.01M19 11h.01"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">Pet</span>
+              <span class="category-tile__meta">Cat hair brush</span>
+            </span>
+          </a>
+          <a class="category-tile category-tile--all" data-anim="category-card" href="/shop/">
+            <span class="category-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span>
+            <span class="category-tile__text">
+              <span class="category-tile__name">All products</span>
+              <span class="category-tile__meta">See the full range</span>
+            </span>
           </a>
         </div>
       </div>
