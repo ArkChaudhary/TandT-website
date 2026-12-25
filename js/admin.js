@@ -2,6 +2,7 @@
 import { CATEGORIES, categoryLabel, formatPrice, safeImageUrl, validateSupabaseConfig } from './product-data.mjs';
 
 import { captchaBody, resetCaptcha, checkLock, recordFailure, clearFailures } from './admin-guard.js';
+import { initInsights } from './admin-insights.js';
 
 const BUCKET = 'product-images';
 const SESSION_KEY = 'tt-admin-session';
@@ -46,6 +47,7 @@ function showLogin(message = '') {
   setSession(null);
   if (dialog.open) dialog.close();
   appView.hidden = true;
+  insights.reset();
   loginView.hidden = false;
   $('[data-login-error]').textContent = message;
 }
@@ -363,10 +365,25 @@ async function removeProduct(product) {
   }
 }
 
+const insights = initInsights({ api, getProducts: () => products });
+
+function showTab(name) {
+  document.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== name; });
+  document.querySelectorAll('[data-tab]').forEach((tab) => {
+    if (tab.dataset.tab === name) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+  appView.classList.toggle('admin-main--wide', name === 'analytics');
+  history.replaceState(null, '', name === 'analytics' ? '#analytics' : location.pathname + location.search);
+  if (name === 'analytics') insights.show();
+}
+document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+
 async function openApp() {
   await loadList();
   loginView.hidden = true;
   appView.hidden = false;
+  showTab(location.hash === '#analytics' ? 'analytics' : 'products');
 }
 
 loginForm.addEventListener('submit', async (event) => {

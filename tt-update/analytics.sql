@@ -11,6 +11,9 @@ create table if not exists public.events (
   source text check (length(source) <= 120),
   device text check (device in ('mobile','tablet','desktop'))
 );
+-- Anonymous counts (visitors who did not accept) have no visitor or session.
+alter table public.events alter column visitor drop not null;
+alter table public.events alter column session drop not null;
 create index if not exists events_at on public.events (at);
 create index if not exists events_visitor on public.events (visitor, at);
 
@@ -32,6 +35,13 @@ begin
   or (select count(*) from public.events
       where at > now() - interval '1 minute') >= 2000 then
     return;
+  end if;
+  -- Without a visitor ID, keep nothing that could describe the person or what they typed.
+  if p_visitor is null then
+    p_session := null;
+    p_source := null;
+    p_device := null;
+    if p_name <> 'category' then p_detail := null; end if;
   end if;
   insert into public.events (visitor, session, name, product, detail, path, source, device)
   values (p_visitor, p_session, p_name, p_product, p_detail, p_path, p_source, p_device);

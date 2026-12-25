@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/admin-insights.css" />
 </head>
 <body class="admin">
   <p class="admin-message" data-message role="status" aria-live="polite"></p>
@@ -27,9 +28,18 @@
 
   <main class="admin-main" data-app-view hidden>
     <header class="admin-bar">
-      <h1>Products <small data-count></small></h1>
+      <h1>Dashboard</h1>
       <a class="button button--secondary" href="/shop/" target="_blank" rel="noopener">View shop</a>
       <button class="button button--secondary" type="button" data-sign-out>Sign out</button>
+    </header>
+    <nav class="admin-tabs" aria-label="Dashboard sections">
+      <button type="button" data-tab="products" aria-current="page">Products</button>
+      <button type="button" data-tab="analytics">Analytics</button>
+    </nav>
+
+    <section data-panel="products">
+    <header class="admin-bar admin-bar--sub">
+      <h2>Products <small data-count></small></h2>
       <button class="button" type="button" data-add>Add product</button>
     </header>
     <div class="admin-filters">
@@ -37,6 +47,81 @@
       <select data-filter aria-label="Filter by category"></select>
     </div>
     <ul class="admin-list" data-list></ul>
+    </section>
+
+    <section data-panel="analytics" data-insights hidden>
+      <header class="admin-bar admin-bar--sub">
+        <h2>Analytics</h2>
+        <div class="in-mode" role="group" aria-label="Data shown">
+          <button type="button" data-mode="demo">Demo data</button>
+          <button type="button" data-mode="live">Live data</button>
+        </div>
+        <button class="button button--secondary" type="button" data-in="reload">Refresh</button>
+        <button class="button button--secondary" type="button" data-in="export">Export CSV</button>
+      </header>
+      <p class="in-demo" data-in="demo-note" hidden><strong>Demo data.</strong> These numbers are made up to show how the tab works. Choose "Live data" to see real visitors.</p>
+      <div class="in-filters">
+        <label>Period <select data-in="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+        <label>Device <select data-in="device"><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select></label>
+        <label>Came from <select data-in="source"><option value="">All sources</option></select></label>
+      </div>
+      <p class="admin-hint" data-in="status" role="status"></p>
+      <div class="in-grid-layout" data-in="body" hidden>
+      <div class="in-tiles in-wide" data-in="tiles"></div>
+      <section class="in-card in-wide">
+        <div class="in-head">
+          <h3>Daily trend</h3>
+          <select data-in="metric" aria-label="Trend measure"></select>
+        </div>
+        <p class="admin-hint" data-in="legend"><span class="in-key"></span> This period <span class="in-key in-key--old"></span> Period before</p>
+        <div class="in-chart" data-in="chart"></div>
+      </section>
+      <section class="in-card">
+        <h3>What to act on</h3>
+        <ul class="in-notes" data-in="notes"></ul>
+      </section>
+      <section class="in-card">
+        <h3>Path to an enquiry (visits)</h3>
+        <ul class="in-bars" data-in="funnel"></ul>
+      </section>
+      <section class="in-card in-wide">
+        <h3>Products (tap a heading to sort)</h3>
+        <div class="in-scroll"><table class="in-table" data-in="products"></table></div>
+      </section>
+      <section class="in-card">
+        <h3>Where visits come from</h3>
+        <ul class="in-bars" data-in="sources"></ul>
+      </section>
+      <section class="in-card">
+        <h3>Devices</h3>
+        <ul class="in-bars" data-in="devices"></ul>
+      </section>
+      <section class="in-card">
+        <h3>How people contact you</h3>
+        <ul class="in-bars" data-in="actions"></ul>
+      </section>
+      <section class="in-card">
+        <h3>Categories opened</h3>
+        <ul class="in-bars" data-in="categories"></ul>
+      </section>
+      <section class="in-card">
+        <h3>Top searches</h3>
+        <ul class="in-bars" data-in="searches"></ul>
+      </section>
+      <section class="in-card">
+        <h3>Searches with no result</h3>
+        <ul class="in-bars" data-in="empty-searches"></ul>
+      </section>
+      <section class="in-card in-wide">
+        <h3>Most viewed pages</h3>
+        <ul class="in-bars" data-in="pages"></ul>
+      </section>
+      <section class="in-card in-wide">
+        <h3>Busiest times (visits by day and hour)</h3>
+        <div class="in-scroll"><table class="in-heat" data-in="heat"></table></div>
+      </section>
+      </div>
+    </section>
   </main>
 
   <dialog class="admin-dialog" data-dialog aria-labelledby="dialog-title">
