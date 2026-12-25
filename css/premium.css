@@ -33,3 +33,11 @@
 [data-related-section] h2 { text-align: center; text-transform: none; margin-bottom: var(--space-8); }
 
 @media (prefers-reduced-motion: reduce) { .product-card, .product-card__actions { transition: none; } }
+
+/* ===== Product photo gallery ===== */
+.product-gallery { justify-self: end; width: 100%; max-width: 64rem; min-width: 0; }
+.product-thumbs { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.product-thumbs[hidden] { display: none; }
+.product-thumbs button { width: 8rem; height: 8rem; padding: 0; border: 2px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-bg); cursor: pointer; }
+.product-thumbs button[aria-pressed='true'] { border-color: var(--color-action); }
+.product-thumbs img { width: 100%; height: 100%; object-fit: cover; }

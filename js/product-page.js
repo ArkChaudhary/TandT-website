@@ -1,4 +1,4 @@
-import { CATEGORIES, createProductCard, formatPrice, safeImageUrl } from './product-data.mjs';
+import { categoryLabel, createProductCard, formatPrice } from './product-data.mjs';
 
 function renderProduct(product, products) {
   const root = document.querySelector('[data-product-page]');
@@ -8,7 +8,7 @@ function renderProduct(product, products) {
   const notFound = root.querySelector('[data-product-not-found]');
   const media = root.querySelector('[data-product-media]');
   const relatedGrid = root.querySelector('[data-related-products]');
-  const categoryLabel = CATEGORIES[product.category] || product.category;
+  const label = categoryLabel(product.category);
 
   if (content) content.hidden = false;
   if (notFound) notFound.hidden = true;
@@ -28,26 +28,11 @@ function renderProduct(product, products) {
 
   const categoryLinks = root.querySelectorAll('[data-product-category]');
   categoryLinks.forEach((link) => {
-    link.textContent = categoryLabel;
+    link.textContent = label;
     link.href = `/shop/?category=${encodeURIComponent(product.category)}`;
   });
 
-  if (media) {
-    media.replaceChildren();
-    const imageUrl = safeImageUrl(product.image_url);
-    if (imageUrl) {
-      const image = document.createElement('img');
-      image.src = imageUrl;
-      image.alt = product.name;
-      image.loading = 'lazy';
-      media.appendChild(image);
-    } else {
-      const name = document.createElement('span');
-      name.className = 'product-media__name';
-      name.textContent = product.name;
-      media.appendChild(name);
-    }
-  }
+  if (media) renderGallery(root, media, product);
 
   const description = root.querySelector('[data-product-description-section]');
   const descriptionText = root.querySelector('[data-product-description]');
@@ -80,6 +65,42 @@ function renderProduct(product, products) {
     const relatedSection = relatedGrid.closest('[data-related-section]');
     if (relatedSection) relatedSection.hidden = related.length === 0;
   }
+}
+
+function renderGallery(root, media, product) {
+  const thumbs = root.querySelector('[data-product-thumbs]');
+  const images = product.images || [];
+  media.replaceChildren();
+  thumbs?.replaceChildren();
+  if (thumbs) thumbs.hidden = images.length < 2;
+  if (!images.length) {
+    const name = document.createElement('span');
+    name.className = 'product-media__name';
+    name.textContent = product.name;
+    media.appendChild(name);
+    return;
+  }
+  const main = document.createElement('img');
+  main.src = images[0];
+  main.alt = product.name;
+  media.appendChild(main);
+  if (!thumbs || images.length < 2) return;
+  images.forEach((url, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Show photo ${index + 1}`);
+    button.setAttribute('aria-pressed', String(index === 0));
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = '';
+    image.loading = 'lazy';
+    button.appendChild(image);
+    button.addEventListener('click', () => {
+      main.src = url;
+      thumbs.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    });
+    thumbs.appendChild(button);
+  });
 }
 
 export function initProductPage(products, error = null) {

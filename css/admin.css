@@ -1,0 +1,37 @@
+/* Product dashboard. */
+.admin [hidden] { display: none !important; }
+.admin { background: var(--color-bg); color: var(--color-text); }
+.admin h1 { font-size: 2.6rem; margin: 0; text-transform: none; }
+.admin h2 { font-size: 2.2rem; margin: 0; text-transform: none; }
+.admin label, .admin legend { display: block; font-size: 1.4rem; font-weight: 600; }
+.admin input:not([type='checkbox']), .admin select, .admin textarea { display: block; width: 100%; margin-top: 0.4rem; padding: 1rem; font: inherit; font-size: 1.6rem; font-weight: 400; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.admin .button { cursor: pointer; }
+.admin button:disabled { opacity: 0.5; cursor: default; }
+.admin-login { width: min(36rem, 100% - 3.2rem); margin: 10vh auto; }
+.admin-login form, .admin-dialog form { display: grid; gap: 1.6rem; margin-top: 2rem; }
+.admin-main { width: min(90rem, 100% - 3.2rem); margin: 2.4rem auto 6rem; }
+.admin-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.admin-bar h1 { margin-right: auto; }
+.admin-bar small { font-size: 1.4rem; font-weight: 400; color: var(--color-text-soft); }
+.admin-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 2rem 0; }
+.admin-list, .admin-photos { list-style: none; padding: 0; margin: 0; }
+.admin-list li { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; padding: 1.2rem 0; border-bottom: 1px solid var(--color-line-soft); }
+.admin-thumb { width: 6.4rem; height: 6.4rem; flex: none; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-surface-alt); }
+.admin-info { flex: 1; min-width: 16rem; font-size: 1.4rem; }
+.admin-info strong { display: block; font-size: 1.6rem; }
+.admin-message { position: fixed; z-index: 10; left: 50%; bottom: 2rem; transform: translateX(-50%); margin: 0; padding: 1.2rem 2rem; border-radius: var(--radius-sm); background: var(--color-dark-band); color: var(--color-dark-band-text); font-size: 1.4rem; }
+.admin-message:empty { display: none; }
+.admin-dialog { width: min(56rem, 100% - 2rem); max-height: 92vh; padding: 2.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); color: inherit; }
+.admin-dialog::backdrop { background: var(--color-overlay); }
+.admin-dialog form { margin-top: 0; }
+.admin-dialog fieldset { display: grid; gap: 1.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 1.2rem; min-width: 0; }
+.admin label.admin-check { display: flex; gap: 1rem; align-items: center; }
+.admin-hint { display: block; font-size: 1.2rem; font-weight: 400; color: var(--color-text-soft); }
+.admin-photos { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.admin-photos li { width: 12rem; }
+.admin-photos img { width: 12rem; height: 12rem; object-fit: cover; border-radius: var(--radius-sm); }
+.admin-photos div { display: flex; justify-content: space-between; gap: 0.4rem; }
+.admin-photos button { flex: 1; padding: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer; }
+.admin-error { margin: 0; color: var(--color-error); font-size: 1.4rem; }
+.admin-actions { display: flex; justify-content: flex-end; gap: 1rem; }
+@media (max-width: 500px) { .admin-info { min-width: calc(100% - 8rem); } }

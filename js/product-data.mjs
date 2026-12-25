@@ -48,6 +48,11 @@ export function safeImageUrl(value) {
   }
 }
 
+/** Readable name for any category, including ones added from the dashboard. */
+export function categoryLabel(key) {
+  return CATEGORIES[key] || String(key).replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export function normaliseProducts(raw) {
   if (!Array.isArray(raw)) return [];
   const seen = new Set();
@@ -63,13 +68,17 @@ export function normaliseProducts(raw) {
     const rawPrice = item.price === null || item.price === undefined || item.price === '' ? null : Number(item.price);
     const price = Number.isFinite(rawPrice) ? rawPrice : null;
     const sortOrder = Number.isFinite(Number(item.sort_order)) ? Number(item.sort_order) : products.length + 1;
+    const images = (Array.isArray(item.images) ? item.images : []).map(safeImageUrl).filter(Boolean);
+    const cover = images[0] || safeImageUrl(item.image_url);
+    if (!images.length && cover) images.push(cover);
     products.push({
       sku: String(item.sku ?? ''),
       slug,
       name,
       category,
       price,
-      image_url: safeImageUrl(item.image_url) || null,
+      image_url: cover || null,
+      images,
       description: String(item.description ?? ''),
       featured: item.featured === true || item.featured === 'true',
       sort_order: sortOrder,
@@ -188,7 +197,7 @@ export function createProductCard(product, { showCategory = false, featured = fa
   if (showCategory) {
     const category = document.createElement('p');
     category.className = 'product-card__category';
-    category.textContent = CATEGORIES[product.category] || product.category;
+    category.textContent = categoryLabel(product.category);
     body.appendChild(category);
   }
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Tusk and Turtle product dashboard." />
+  <title>Product dashboard</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin">
+  <p class="admin-message" data-message role="status" aria-live="polite"></p>
+
+  <main class="admin-login" data-login-view hidden>
+    <h1>Product dashboard</h1>
+    <form data-login-form>
+      <label>Email <input type="email" name="email" autocomplete="username" required /></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
+      <button class="button" type="submit">Sign in</button>
+      <p class="admin-error" data-login-error role="alert"></p>
+    </form>
+  </main>
+
+  <main class="admin-main" data-app-view hidden>
+    <header class="admin-bar">
+      <h1>Products <small data-count></small></h1>
+      <a class="button button--secondary" href="/shop/" target="_blank" rel="noopener">View shop</a>
+      <button class="button button--secondary" type="button" data-sign-out>Sign out</button>
+      <button class="button" type="button" data-add>Add product</button>
+    </header>
+    <div class="admin-filters">
+      <input type="search" data-search placeholder="Search by name or SKU" aria-label="Search by name or SKU" />
+      <select data-filter aria-label="Filter by category"></select>
+    </div>
+    <ul class="admin-list" data-list></ul>
+  </main>
+
+  <dialog class="admin-dialog" data-dialog aria-labelledby="dialog-title">
+    <form data-product-form novalidate>
+      <h2 id="dialog-title" data-dialog-title>Edit product</h2>
+      <label>Name <input name="name" required maxlength="120" /></label>
+      <label>Price in rupees <input name="price" type="number" min="1" step="1" inputmode="numeric" />
+        <span class="admin-hint">Leave empty to show "Price on request".</span></label>
+      <label>Category <select name="category"></select></label>
+      <label data-new-category hidden>New category name <input name="newCategory" maxlength="40" /></label>
+      <label>Description <textarea name="description" rows="4"></textarea></label>
+      <label class="admin-check"><input type="checkbox" name="featured" /> Show on the home page as featured</label>
+      <label>Position in shop <input name="sort_order" type="number" step="1" />
+        <span class="admin-hint">Smaller numbers appear first.</span></label>
+      <fieldset>
+        <legend>Photos</legend>
+        <ul class="admin-photos" data-photos></ul>
+        <label>Add photos <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-files /></label>
+        <span class="admin-hint">The first photo is the main one. Changes apply when you press Save.</span>
+      </fieldset>
+      <p class="admin-error" data-form-error role="alert"></p>
+      <div class="admin-actions">
+        <button class="button button--secondary" type="button" data-cancel>Cancel</button>
+        <button class="button" type="submit" data-save>Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

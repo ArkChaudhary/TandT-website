@@ -1,5 +1,5 @@
 /** Search, category filter and price sort for the shop page. */
-import { CATEGORIES, createProductCard } from './product-data.mjs';
+import { CATEGORIES, createProductCard, categoryLabel } from './product-data.mjs';
 
 export function initCatalogue(products, error = null) {
   const grid = document.querySelector('[data-product-grid]');
@@ -15,7 +15,7 @@ export function initCatalogue(products, error = null) {
   const params = new URLSearchParams(location.search);
   for (const key of new Set((products || []).map((product) => product.category))) {
     if (category && !category.querySelector(`option[value="${key}"]`)) {
-      category.add(new Option(CATEGORIES[key] || key.replace(/-/g, ' '), key));
+      category.add(new Option(categoryLabel(key), key));
     }
   }
   if (search && params.has('q')) search.value = params.get('q') || '';

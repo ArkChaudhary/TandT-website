@@ -18,6 +18,9 @@ create table if not exists public.products (
   sort_order integer not null default 0
 );
 
+-- Several photos per product (image_url holds the first one)
+alter table public.products add column if not exists images text[] not null default '{}';
+
 -- Allow new categories, even if database/products.sql was run earlier
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products add constraint products_category_check check (category ~ '^[a-z0-9-]+$');
