@@ -2,6 +2,7 @@
  * Small entry for non-landing pages.
  * No Lenis, no animation engine, no Three.js scenes.
  */
+import './analytics.js';
 import { loadSiteConfig } from './loading.js';
 import { initHeader } from './header.js';
 import { initCatalogue } from './catalogue.js';

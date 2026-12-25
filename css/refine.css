@@ -1,0 +1,68 @@
+/* Minimal refinement layer. Loaded last; colours come from tokens.css. */
+
+/* ===== Type and buttons ===== */
+body h1, body h2, body h3 { text-transform: none; letter-spacing: -0.02em; }
+body .button { border-radius: 999px; letter-spacing: 0.01em; }
+
+/* ===== Product photos: whole image, one shape, no frames ===== */
+body .product-media,
+body .featured-card .product-media,
+body .product-card .product-media,
+body .product-detail .product-media--detail {
+  aspect-ratio: 1;
+  padding: var(--space-5);
+  border: 0;
+  border-radius: 1.2rem;
+  background: var(--color-bg-tint);
+  overflow: hidden;
+}
+/* multiply lets white photo backgrounds melt into the tile */
+body .product-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; mix-blend-mode: multiply; }
+
+/* ===== Product cards ===== */
+body .product-card,
+body .product-card:hover,
+body .product-card:focus-visible { border: 0; background: transparent; box-shadow: none; transform: none; overflow: visible; }
+body .product-card .product-media img { transition: transform 500ms ease; }
+body .product-card:hover .product-media img { transform: scale(1.04); }
+body .product-card .product-card__body { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) 0 0; }
+body .product-card .product-card__title { font-size: var(--text-base); font-weight: 500; letter-spacing: 0; }
+body .product-card .product-price { font-size: var(--text-base); font-weight: 400; color: var(--color-text-soft); }
+body .product-card .product-card__actions { position: relative; inset: auto; display: block; aspect-ratio: auto; margin: var(--space-2) 0 0; padding: 0; background: none; opacity: 1; pointer-events: auto; }
+body .product-card .product-card__actions .button { width: auto; min-width: 0; min-height: 0; padding: var(--space-2) 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; color: var(--color-action); pointer-events: auto; }
+body .product-grid, body .featured-grid { gap: var(--space-10) var(--space-6); }
+
+/* ===== Home hero: centred, type only ===== */
+body .intro-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+body .intro-inner .intro-poster { display: none; }
+body .intro-inner .intro-copy { display: flex; flex-direction: column; align-items: center; }
+body .intro-inner h1 { max-width: none; font-size: clamp(4rem, min(7vw, 11vh), 8.4rem); font-weight: 500; letter-spacing: -0.04em; }
+body .intro-inner .intro-copy > p:not(.eyebrow) { margin-inline: auto; }
+body .intro-inner .hero-actions { justify-content: center; }
+body .intro-inner .eyebrow { font-size: var(--text-xs); letter-spacing: 0.22em; }
+
+/* ===== Featured ===== */
+body .section-featured { background: var(--color-bg); }
+body .featured-inner { text-align: center; }
+body .featured-inner h2 { font-size: clamp(2.8rem, 3.6vw, 4.2rem); font-weight: 500; margin-bottom: var(--space-3); }
+body .featured-copy { margin: 0 auto var(--space-10); max-width: 48rem; font-size: var(--text-base); color: var(--color-text-soft); }
+body .featured-grid { text-align: left; }
+body .featured-more { margin-top: var(--space-10); }
+
+/* ===== Shop and product pages ===== */
+body .page-hero { background: var(--color-bg); border: 0; padding-bottom: 0; }
+body .page-hero h1 { font-size: clamp(3.2rem, 4vw, 4.8rem); font-weight: 500; }
+body .crumbs { font-size: var(--text-sm); }
+body .crumbs--band { padding: var(--space-5) 0 0; background: var(--color-bg); }
+body .catalogue-controls > :has(select[data-catalogue-category]) { display: none; }
+body .chip { border-color: var(--color-line-soft); }
+body .catalogue-count { font-size: var(--text-sm); color: var(--color-text-soft); }
+body .product-thumbs button { padding: var(--space-1); border: 1px solid transparent; border-radius: 0.8rem; background: var(--color-bg-tint); }
+body .product-thumbs button[aria-pressed='true'] { border-color: var(--color-text); }
+body .product-thumbs img { object-fit: contain; mix-blend-mode: multiply; }
+
+@media (max-width: 560px) {
+  body .product-grid, body .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
+  body .product-media, body .product-card .product-media { padding: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) { body .product-card .product-media img { transition: none; } }

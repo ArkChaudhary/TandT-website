@@ -40,7 +40,7 @@
   /* Colours */
   --color-bg: #ffffff;
   --color-bg-solid: #ffffff;
-  --color-bg-tint: #ecf4d3;
+  --color-bg-tint: #f6f5f2;
   --color-text: #222222;
   --color-text-soft: #454545;
   --color-text-muted: #454545;
@@ -50,15 +50,15 @@
   --color-action-text: #ffffff;
   --color-border: #d1d1d1;
   --color-line: #d1d1d1;
-  --color-line-soft: #e6e6e6;
+  --color-line-soft: #ecebe7;
   --color-surface: #ffffff;
-  --color-surface-alt: #ecf4d3;
+  --color-surface-alt: #f6f5f2;
   --color-dark-band: #001219;
   --color-dark-band-text: #ffffff;
   --color-focus: #55701f;
   --color-error: #b42318;
   --color-veil: rgba(255, 255, 255, 0.9);
-  --color-veil-light: rgba(236, 244, 211, 0.55);
+  --color-veil-light: rgba(246, 245, 242, 0.55);
   --color-veil-heavy: rgba(255, 255, 255, 0.96);
   --color-hero-veil: rgba(255, 255, 255, 0.72);
   --color-hero-veil-strong: rgba(255, 255, 255, 0.92);

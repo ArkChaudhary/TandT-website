@@ -41,7 +41,7 @@
       "yStart": -6,
       "yEnd": 9,
       "spin": 26.9380520837,
-      "cardHeight": 1.38,
+      "cardHeight": 1.6,
       "curveRadius": 2.35,
       "bank": 1,
       "gap": 0.18,
@@ -53,7 +53,7 @@
         "minAspect": 1.2,
         "radius": 2.9,
         "curveRadius": 3.0,
-        "cardHeight": 1.7,
+        "cardHeight": 2.05,
         "yStart": -6,
         "yEnd": 9
       }

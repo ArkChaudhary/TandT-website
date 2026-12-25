@@ -33,54 +33,45 @@ function wrapText(ctx, text, maxWidth) {
   return lines.slice(0, 4);
 }
 
-function makeTileTexture({ name, imageUrl }) {
+function makeTileTexture({ name, imageUrl }, colors) {
+  const size = 768;
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return { texture: new THREE.CanvasTexture(canvas), isImage: false };
-  ctx.fillStyle = "#ecf4d3";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#d1d1d1";
-  ctx.lineWidth = 8;
-  ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-  ctx.fillStyle = "#88ad35";
-  ctx.fillRect(36, 36, canvas.width - 72, 10);
-  ctx.fillStyle = "#222222";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "600 52px Inter, Arial, sans-serif";
-  const lines = wrapText(ctx, name || "Product", canvas.width - 120);
-  const startY = canvas.height / 2 - ((lines.length - 1) * 34);
-  lines.forEach((line, index) => ctx.fillText(line, canvas.width / 2, startY + index * 68));
-  ctx.fillStyle = "#55701f";
-  ctx.font = "500 24px Inter, Arial, sans-serif";
-  ctx.fillText("Tusk & Turtle", canvas.width / 2, canvas.height - 72);
+  canvas.width = canvas.height = size;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
+  texture.anisotropy = 8;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { texture, isImage: false };
+
+  const draw = (image) => {
+    ctx.fillStyle = colors.tile;
+    ctx.fillRect(0, 0, size, size);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (image) {
+      // Fit the whole photo above the caption; never crop or stretch it.
+      const scale = Math.min((size - 96) / image.width, (size - 200) / image.height);
+      const width = image.width * scale;
+      const height = image.height * scale;
+      ctx.globalCompositeOperation = "multiply";
+      ctx.drawImage(image, (size - width) / 2, 48 + (size - 200 - height) / 2, width, height);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = colors.text;
+      ctx.font = "500 36px Inter, Arial, sans-serif";
+      ctx.fillText(String(name || "Product"), size / 2, size - 68, size - 80);
+    } else {
+      ctx.fillStyle = colors.text;
+      ctx.font = "500 52px Inter, Arial, sans-serif";
+      const lines = wrapText(ctx, name || "Product", size - 120);
+      const startY = size / 2 - (lines.length - 1) * 34;
+      lines.forEach((line, index) => ctx.fillText(line, size / 2, startY + index * 68));
+    }
+    texture.needsUpdate = true;
+  };
+  draw(null);
 
   const safe = safeImageUrl(imageUrl);
-  if (safe) {
-    textureLoader.load(safe, (imgTexture) => {
-      imgTexture.colorSpace = THREE.SRGBColorSpace;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const image = imgTexture.image;
-      const iw = image?.width || canvas.width;
-      const ih = image?.height || canvas.height;
-      const scale = Math.max(canvas.width / iw, canvas.height / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      ctx.drawImage(image, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
-      ctx.fillStyle = "rgba(255,255,255,0.72)";
-      ctx.fillRect(0, canvas.height - 120, canvas.width, 120);
-      ctx.fillStyle = "#222222";
-      ctx.font = "600 42px Inter, Arial, sans-serif";
-      ctx.fillText(String(name || "Product"), canvas.width / 2, canvas.height - 62);
-      texture.needsUpdate = true;
-    });
-  }
-
+  if (safe) textureLoader.load(safe, (loaded) => draw(loaded.image));
   return { texture, isImage: Boolean(safe) };
 }
 
@@ -165,7 +156,9 @@ export async function createScene({ canvas, config, palette }) {
   const fallback = [{ name: "Tusk and Turtle", image_url: null }];
   const source = products.length ? products : fallback;
   const cardData = Array.from({ length: settings.cardCount }, (_, index) => source[index % source.length] || fallback[0]);
-  const textures = cardData.map((item) => makeTileTexture({ name: item.name, imageUrl: item.image_url }));
+  const styles = getComputedStyle(document.documentElement);
+  const colors = { tile: styles.getPropertyValue("--color-bg-tint").trim(), text: styles.getPropertyValue("--color-text").trim() };
+  const textures = cardData.map((item) => makeTileTexture({ name: item.name, imageUrl: item.image_url }, colors));
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: config.renderer.antialias !== false, alpha: config.renderer.alpha !== false, powerPreference: config.renderer.powerPreference || "default", stencil: config.renderer.stencil === true });
   renderer.setClearColor(new THREE.Color(palette.fog), 0);
@@ -178,16 +171,42 @@ export async function createScene({ canvas, config, palette }) {
   group.rotation.fromArray(config.params.groupRotation);
   scene.add(group);
 
-  const widths = textures.map(() => cardWidth(1.5, settings));
+  const widths = textures.map(() => cardWidth(1, settings));
   const offsets = cardOffsets(widths, settings);
   const cards = textures.map((entry, index) => {
     const mesh = new THREE.Mesh(
       curvedPlane(widths[index], settings.cardHeight, settings.curveRadius),
       new THREE.MeshBasicMaterial({ map: entry.texture, toneMapped: false, side: THREE.FrontSide, fog: true })
     );
+    mesh.userData.slug = cardData[index].slug;
     group.add(mesh);
     return mesh;
   });
+
+  // The hero text sits above the canvas, so listen on the whole section.
+  const section = host.closest("section");
+  const copy = section.querySelector(".intro-inner");
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const slugAt = (event) => {
+    const textVisible = copy && Number(getComputedStyle(copy).opacity) > 0.2;
+    if (textVisible && event.target.closest("a, button")) return undefined;
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    if (Math.abs(pointer.x) > 1 || Math.abs(pointer.y) > 1) return undefined;
+    scene.updateMatrixWorld();
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObjects(cards)[0]?.object.userData.slug;
+  };
+  const onClick = (event) => {
+    const slug = slugAt(event);
+    if (!slug) return;
+    event.preventDefault();
+    window.location.href = `/product/?p=${encodeURIComponent(slug)}`;
+  };
+  const onMove = (event) => { section.style.cursor = slugAt(event) ? "pointer" : ""; };
+  section.addEventListener("click", onClick);
+  section.addEventListener("pointermove", onMove);
 
   let rotationY = 0;
   let lastWidth = 1;
@@ -218,6 +237,8 @@ export async function createScene({ canvas, config, palette }) {
     },
     render() { renderer.render(scene, camera); },
     destroy() {
+      section.removeEventListener("click", onClick);
+      section.removeEventListener("pointermove", onMove);
       disposeObject(group);
       cards.forEach((card) => { card.geometry?.dispose?.(); card.material?.map?.dispose?.(); card.material?.dispose?.(); });
       renderer.dispose();

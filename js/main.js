@@ -12,6 +12,7 @@ import { motionChoice, reducedMotion } from "./motion.js";
 import { createProductCard, loadProducts } from "./product-data.mjs";
 import { initEnquiryList } from "./enquiry-list.js";
 import { initEnquiryDrawer } from "./enquiry-drawer.js";
+import "./analytics.js";
 
 const debug = new URLSearchParams(location.search).get("debug") === "1";
 

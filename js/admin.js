@@ -1,6 +1,8 @@
 /** Product dashboard: signs in to Supabase and edits products and photos. */
 import { CATEGORIES, categoryLabel, formatPrice, safeImageUrl, validateSupabaseConfig } from './product-data.mjs';
 
+import { captchaBody, resetCaptcha, checkLock, recordFailure, clearFailures } from './admin-guard.js';
+
 const BUCKET = 'product-images';
 const SESSION_KEY = 'tt-admin-session';
 const $ = (selector) => document.querySelector(selector);
@@ -210,31 +212,61 @@ function closeForm() {
 
 const slugify = (text) => text.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Shrink large phone photos before uploading to save storage and load faster. */
-async function shrink(file) {
+/** Bounding box of the visible pixels, or null when the photo has no transparency. */
+function cutoutBounds(context, width, height) {
+  const { data } = context.getImageData(0, 0, width, height);
+  let transparent = 0;
+  let left = width; let top = height; let right = -1; let bottom = -1;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const alpha = data[(y * width + x) * 4 + 3];
+      if (alpha < 250) transparent += 1;
+      if (alpha > 8) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+  }
+  if (transparent < width * height * 0.01 || right < 0) return null;
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+/**
+ * Shrink large photos before uploading. Photos with the background removed stay
+ * transparent and are centred on a square, so every product lines up the same.
+ */
+async function prepare(file) {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
     throw new Error(`"${file.name}" could not be read. Use a JPG, PNG or WebP photo.`);
   }
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext('2d');
-  context.fillStyle = 'white'; // JPEG has no transparency
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+  const box = cutoutBounds(context, canvas.width, canvas.height);
+  const encode = (source, type, quality) => new Promise((resolve) => source.toBlob(resolve, type, quality));
+  if (!box) return encode(canvas, 'image/jpeg', 0.86);
+  const square = document.createElement('canvas');
+  square.width = square.height = Math.round(Math.max(box.width, box.height) / 0.86);
+  square.getContext('2d').drawImage(canvas, box.left, box.top, box.width, box.height,
+    Math.round((square.width - box.width) / 2), Math.round((square.height - box.height) / 2), box.width, box.height);
+  return encode(square, 'image/webp', 0.9); // browsers without WebP give PNG
 }
 
 async function upload(file, slug) {
-  const blob = await shrink(file);
-  const path = `${slug}/${crypto.randomUUID()}.jpg`;
+  const blob = await prepare(file);
+  const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type];
+  const path = `${slug}/${crypto.randomUUID()}.${extension}`;
   await api(`/storage/v1/object/${BUCKET}/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000' },
+    headers: { 'Content-Type': blob.type, 'cache-control': 'max-age=31536000' },
     body: blob,
   });
   return `${config.url}/storage/v1/object/public/${BUCKET}/${path}`;
@@ -343,13 +375,17 @@ loginForm.addEventListener('submit', async (event) => {
   const submit = loginForm.querySelector('button');
   submit.disabled = true;
   try {
-    await signIn('password', { email: loginForm.elements.email.value.trim(), password: loginForm.elements.password.value });
+    checkLock();
+    await signIn('password', { email: loginForm.elements.email.value.trim(), password: loginForm.elements.password.value, ...captchaBody() })
+      .catch((error) => { recordFailure(); throw error; });
+    clearFailures();
     loginForm.reset();
     await openApp();
   } catch (error) {
     $('[data-login-error]').textContent = error.message;
   } finally {
     submit.disabled = false;
+    resetCaptcha();
   }
 });
 $('[data-sign-out]').addEventListener('click', async () => {

@@ -16,7 +16,7 @@
 .admin-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 2rem 0; }
 .admin-list, .admin-photos { list-style: none; padding: 0; margin: 0; }
 .admin-list li { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; padding: 1.2rem 0; border-bottom: 1px solid var(--color-line-soft); }
-.admin-thumb { width: 6.4rem; height: 6.4rem; flex: none; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-surface-alt); }
+.admin-thumb { width: 6.4rem; height: 6.4rem; flex: none; object-fit: contain; border-radius: var(--radius-sm); background: var(--color-surface-alt); }
 .admin-info { flex: 1; min-width: 16rem; font-size: 1.4rem; }
 .admin-info strong { display: block; font-size: 1.6rem; }
 .admin-message { position: fixed; z-index: 10; left: 50%; bottom: 2rem; transform: translateX(-50%); margin: 0; padding: 1.2rem 2rem; border-radius: var(--radius-sm); background: var(--color-dark-band); color: var(--color-dark-band-text); font-size: 1.4rem; }
@@ -29,7 +29,7 @@
 .admin-hint { display: block; font-size: 1.2rem; font-weight: 400; color: var(--color-text-soft); }
 .admin-photos { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 .admin-photos li { width: 12rem; }
-.admin-photos img { width: 12rem; height: 12rem; object-fit: cover; border-radius: var(--radius-sm); }
+.admin-photos img { width: 12rem; height: 12rem; object-fit: contain; background: var(--color-bg-tint); border-radius: var(--radius-sm); }
 .admin-photos div { display: flex; justify-content: space-between; gap: 0.4rem; }
 .admin-photos button { flex: 1; padding: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer; }
 .admin-error { margin: 0; color: var(--color-error); font-size: 1.4rem; }
