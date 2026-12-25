@@ -1,0 +1,15 @@
+# Hosting settings for GoDaddy (Apache / cPanel)
+ErrorDocument 404 /404.html
+Options -Indexes
+
+# After SSL is working on your domain, remove the # from the next three lines
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Make browsers check for fresh settings and product lists
+<IfModule mod_headers.c>
+  <FilesMatch "\.(json|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
