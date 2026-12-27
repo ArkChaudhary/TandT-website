@@ -41,7 +41,8 @@ test('product page to a filled WhatsApp message', async ({ page }) => {
   await page.getByRole('button', { name: 'Make my order slip' }).click();
   await expect(page.locator('.cart')).toContainText('Nothing is sent until you press send in WhatsApp.');
   expect(await opened(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Send on WhatsApp' }).press('Enter');
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).press('Enter');
+  await expect.poll(async () => (await opened(page)).length).toBe(1);
   const [url] = await opened(page);
   expect(url).toContain(`https://wa.me/${PHONE}?text=`);
   expect(message(url)).toContain('- 2 x Brass Diya');
@@ -50,21 +51,34 @@ test('product page to a filled WhatsApp message', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Open it here' })).toHaveAttribute('href', url);
 });
 
-test('pulling the stub far enough opens the app; a small pull does not', async ({ page }) => {
+test('the slip prints, then tears off when ordering, and only then opens the app', async ({ page }) => {
   await toSlip(page);
-  const stub = page.locator('[data-tear]');
-  await stub.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  const box = await stub.boundingBox();
-  const pull = async (distance) => {
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + distance, { steps: 5 });
-    await page.mouse.up();
-  };
-  await pull(20);
+  await expect(page.locator('[data-status]')).toHaveText('Ready to send', { timeout: 10000 });
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click();
+  expect(await opened(page)).toHaveLength(0); // still tearing
+  await expect(page.locator('[data-status]')).toHaveText('Torn off');
+  await expect(page.locator('[data-paper]')).toBeHidden();
+  expect(await opened(page)).toHaveLength(1);
+  // A second press opens it again without another animation.
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click();
+  expect(await opened(page)).toHaveLength(2);
+  // Choosing another way prints the slip again.
+  await page.getByLabel('Email').check();
+  await expect(page.locator('[data-paper]')).toBeVisible();
+});
+
+test('closing the list while it tears opens nothing', async ({ page }) => {
+  await toSlip(page);
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click();
+  await page.locator('.cart').getByRole('button', { name: 'Close' }).click();
+  await page.waitForTimeout(1500);
   expect(await opened(page)).toHaveLength(0);
-  await pull(120);
+});
+
+test('with reduced motion nothing moves and the app opens at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toSlip(page);
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click();
   expect(await opened(page)).toHaveLength(1);
 });
 
@@ -80,7 +94,7 @@ test('copy puts the order on the clipboard', async ({ page, context }) => {
 test('name is remembered and the same order can be repeated', async ({ page }) => {
   await toSlip(page, { name: 'Asha' });
   await expect(page.getByRole('button', { name: 'I have sent it, clear my list' })).toBeHidden();
-  await page.getByRole('button', { name: 'Send on WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click();
   await page.getByRole('button', { name: 'I have sent it, clear my list' }).click();
   await expect(page.locator('.cart')).toContainText('Your list is empty.');
   await page.reload();
@@ -119,7 +133,8 @@ test('a bulk enquiry ends in the same slip', async ({ page }) => {
   await page.locator('#bulk-location').fill('Pune');
   await page.locator('#bulk-form [data-enquiry-submit]').click();
   await expect(page.locator('[data-handoff-links]')).toBeHidden();
-  await page.locator('.handoff-panel').getByRole('button', { name: 'Send on WhatsApp' }).click();
+  await page.locator('.handoff-panel').getByRole('button', { name: 'Order on WhatsApp' }).click();
+  await expect.poll(async () => (await opened(page)).length).toBe(1);
   const [url] = await opened(page);
   expect(message(url)).toContain('- 1 x Loota');
   expect(message(url)).toMatch(/Ref: IA-/);

@@ -102,9 +102,10 @@ Rebuild the Kokonut behaviours in plain JavaScript; its components are React.
 Done when: a first-time visitor can go from a product to a filled WhatsApp message in a few taps, on Android and iPhone.
 **Status (2026-12-27): code done, real-phone check left.** Built before Phases 3 to 5.
 - All ten steps are in. "Order now" opens the whole order list at the details step.
+- Changed on request: no pulling. The slip prints like a receipt printer, and the order button tears it off before opening the app (anime.js).
 - The list is kept after tearing, because the site cannot know the message was sent. A button clears it.
 - Bulk enquiries use the same slip. The contact form is unchanged.
-- Left for you: try the tear and the buttons on an Android phone and an iPhone, after the real number is in `site.json`.
+- Left for you: try the animation and the buttons on an Android phone and an iPhone, after the real number is in `site.json`.
 Phase 8: launch
 1.  Get the shipping, returns, terms and privacy text approved by the client.
 2.  Set the domain, siteUrl, SSL and the redirect in .htaccess.

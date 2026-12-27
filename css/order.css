@@ -20,15 +20,22 @@
 
 .receipt-channels { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-4) 0; padding: 0; border: 0; }
 .receipt-channels label { display: flex; gap: 0.6rem; align-items: center; min-height: 4.4rem; cursor: pointer; }
-.receipt { margin-bottom: var(--space-8, 4rem); background: var(--color-surface-alt); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-variant-numeric: tabular-nums; }
-.receipt__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-4); }
-.receipt ul { list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-4); }
+.printer { margin-bottom: var(--space-6); }
+.printer__head { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-4) var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 1.3rem; }
+.printer__head::after { content: ''; position: absolute; inset: auto var(--space-5) var(--space-3); height: 0.5rem; border-radius: 1rem; background: var(--color-dark-band); }
+/* The paper is clipped at the slot, so it appears to come out of it. */
+.printer__feed { overflow: hidden; margin: -1.2rem var(--space-6) 0; }
+.receipt { box-sizing: border-box; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--color-surface-alt); color: var(--color-text); font-variant-numeric: tabular-nums; transform-origin: top center;
+  -webkit-mask: conic-gradient(from -45deg at bottom, transparent, var(--color-text) 1deg 89deg, transparent 90deg) bottom / 8px 4px repeat-x, linear-gradient(var(--color-text) 0 0) top / 100% calc(100% - 4px) no-repeat;
+  mask: conic-gradient(from -45deg at bottom, transparent, var(--color-text) 1deg 89deg, transparent 90deg) bottom / 8px 4px repeat-x, linear-gradient(var(--color-text) 0 0) top / 100% calc(100% - 4px) no-repeat; }
+.receipt--torn {
+  -webkit-mask: conic-gradient(from 135deg at top, transparent, var(--color-text) 1deg 89deg, transparent 90deg) top / 8px 4px repeat-x, conic-gradient(from -45deg at bottom, transparent, var(--color-text) 1deg 89deg, transparent 90deg) bottom / 8px 4px repeat-x, linear-gradient(var(--color-text) 0 0) center / 100% calc(100% - 8px) no-repeat;
+  mask: conic-gradient(from 135deg at top, transparent, var(--color-text) 1deg 89deg, transparent 90deg) top / 8px 4px repeat-x, conic-gradient(from -45deg at bottom, transparent, var(--color-text) 1deg 89deg, transparent 90deg) bottom / 8px 4px repeat-x, linear-gradient(var(--color-text) 0 0) center / 100% calc(100% - 8px) no-repeat; }
+.receipt__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: 2px dotted var(--color-border); }
+.receipt ul { list-style: none; margin: 0; padding: 0; }
 .receipt li { display: flex; justify-content: space-between; gap: var(--space-4); padding: 0.4rem 0; }
 .receipt li:last-child { border-top: 1px solid var(--color-border); font-weight: 600; }
-.receipt--printing li { animation: receipt-line 0.25s ease both; animation-delay: calc(var(--line) * 0.12s); }
-@keyframes receipt-line { from { opacity: 0; transform: translateY(-0.6rem); } }
-.receipt__stub { padding: var(--space-5); border-top: 2px dashed var(--color-border); background: var(--color-surface-alt); text-align: center; touch-action: none; user-select: none; cursor: grab; }
-.receipt--torn .receipt__stub { visibility: hidden; }
+.receipt__foot { margin: var(--space-4) 0 0; text-align: center; font-size: 1.2rem; color: var(--color-text-soft); }
 .receipt-note { font-size: 1.3rem; color: var(--color-text-soft); }
 .receipt-text { width: 100%; padding: 1rem; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border); }
 /* The button styles set display, which would otherwise override "hidden". */

@@ -126,3 +126,14 @@
 - `npm run build` passed. Tests for Phases 0, 1, 6 and 7 passed (66/66) against a mocked database.
 - Older tests on desktop: 34 pass, 15 fail, the same as before this phase, after updating two bulk tests for the slip.
 - Not tried on a real phone.
+
+## Receipt animation (2026-12-27)
+
+### Done
+- Replaced the pull-to-tear stub. The slip now prints line by line from a slot; the order button tears it off, drops it, then opens WhatsApp or email.
+- Look and timing follow Kokonut UI receipt-printer (MIT), rebuilt in plain JavaScript with anime.js, because the component needs React and Tailwind.
+- With reduced motion nothing moves and the app opens at once.
+
+### Checks
+- `npm run build` passed. New tests passed (72/72); older desktop tests unchanged at 34 pass, 15 fail.
+- Not tried on a real phone.
