@@ -1,0 +1,40 @@
+# Once a day, copy the product list and photos from Supabase to the web host.
+# Settings > Secrets and variables > Actions needs: FTP_SERVER, FTP_USERNAME,
+# FTP_PASSWORD and FTP_DIR (the site's folder on the host, ending in /).
+name: Publish product backup
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run sync-products
+      - name: Collect the files to publish
+        run: |
+          mkdir -p publish/config publish/assets/products
+          cp public/config/products.json publish/config/
+          cp -r public/assets/products/. publish/assets/products/
+      - name: Upload to the host
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: publish/
+          server-dir: ${{ secrets.FTP_DIR }}
+          state-name: .product-sync-state.json

@@ -9,7 +9,7 @@ import { AnimationEngine } from "./animations.js";
 import { initHeader } from "./header.js";
 import { initScenes } from "./scenes.js";
 import { motionChoice, reducedMotion } from "./motion.js";
-import { createProductCard, loadProducts } from "./product-data.mjs";
+import { createProductCard, loadProducts, onProductsRefreshed } from "./product-data.mjs";
 import { initEnquiryList } from "./enquiry-list.js";
 import { initEnquiryDrawer } from "./enquiry-drawer.js";
 import "./analytics.js";
@@ -85,6 +85,11 @@ loader.update({ loaded: 0, failed: 0, total: 0 });
     } else {
       document.dispatchEvent(new CustomEvent("products:updated", { detail: { products: productResult.products } }));
       renderFeaturedProducts(productResult.products);
+      onProductsRefreshed((products) => {
+        document.dispatchEvent(new CustomEvent("products:updated", { detail: { products } }));
+        renderFeaturedProducts(products);
+        ScrollTrigger.refresh();
+      });
     }
     state.configErrors.push(...(configResult.errors || []), ...(sceneResult.errors || []), ...(siteResult.errors || []));
     state.configWarnings.push(...(configResult.warnings || []), ...(sceneResult.warnings || []));

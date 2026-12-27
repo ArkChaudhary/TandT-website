@@ -1,20 +1,8 @@
 import * as THREE from "three";
 import { clamp, degrees, disposeObject } from "./scene-helpers.js";
-import { loadProducts } from "./product-data.mjs";
+import { loadProducts, safeImageUrl } from "./product-data.mjs";
 
 const textureLoader = new THREE.TextureLoader();
-
-function safeImageUrl(value) {
-  if (typeof value !== "string") return "";
-  const trimmed = value.trim();
-  if (!trimmed) return "";
-  try {
-    const url = new URL(trimmed);
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
-}
 
 function wrapText(ctx, text, maxWidth) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);

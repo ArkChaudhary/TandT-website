@@ -13,11 +13,14 @@ export function initCatalogue(products, error = null) {
   const loading = document.querySelector('[data-catalogue-loading]');
   const failure = document.querySelector('[data-catalogue-error]');
   const params = new URLSearchParams(location.search);
-  for (const key of new Set((products || []).map((product) => product.category))) {
-    if (category && !category.querySelector(`option[value="${key}"]`)) {
-      category.add(new Option(categoryLabel(key), key));
+  const addCategoryOptions = () => {
+    for (const key of new Set((products || []).map((product) => product.category))) {
+      if (category && !category.querySelector(`option[value="${key}"]`)) {
+        category.add(new Option(categoryLabel(key), key));
+      }
     }
-  }
+  };
+  addCategoryOptions();
   if (search && params.has('q')) search.value = params.get('q') || '';
   if (category && params.has('category')) category.value = params.get('category') || '';
   if (sort && params.has('sort')) sort.value = params.get('sort') || 'default';
@@ -66,10 +69,11 @@ export function initCatalogue(products, error = null) {
   };
 
   const chips = document.querySelector('[data-category-chips]');
-  if (chips && category) {
-    const syncChips = () => chips.querySelectorAll('button').forEach((chip) => {
-      chip.setAttribute('aria-pressed', String(chip.dataset.value === category.value));
-    });
+  const syncChips = () => chips?.querySelectorAll('button').forEach((chip) => {
+    chip.setAttribute('aria-pressed', String(chip.dataset.value === category.value));
+  });
+  const renderChips = () => {
+    if (!chips || !category) return;
     chips.replaceChildren(...Array.from(category.options, (option) => {
       const chip = document.createElement('button');
       chip.type = 'button';
@@ -82,9 +86,10 @@ export function initCatalogue(products, error = null) {
       });
       return chip;
     }));
-    category.addEventListener('change', syncChips);
     syncChips();
-  }
+  };
+  renderChips();
+  if (chips) category?.addEventListener('change', syncChips);
 
   search?.addEventListener('input', apply);
   category?.addEventListener('change', apply);
@@ -93,6 +98,12 @@ export function initCatalogue(products, error = null) {
 
   return {
     apply,
+    update(fresh) {
+      products = fresh;
+      addCategoryOptions();
+      renderChips();
+      apply();
+    },
     destroy() {
       search?.removeEventListener('input', apply);
       category?.removeEventListener('change', apply);

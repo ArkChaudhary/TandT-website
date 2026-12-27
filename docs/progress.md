@@ -74,3 +74,16 @@
 
 ### Open
 - Real phone and WhatsApp number in `site.json`, then a test order.
+
+## Phase 1 - survive a paused database (2026-12-27)
+
+### Done
+- `sync-products` saves the list and copies photos to `public/assets/products/`. A failed download or an empty reply leaves the previous backup as it was.
+- The shop accepts those local photos, keeps the last good list in the browser and refreshes it in the background.
+- Only an up-to-date list removes items from a visitor's enquiry.
+- Added a daily GitHub Actions job that publishes the backup by FTPS.
+
+### Checks
+- `npm run build` passed. New tests for Phases 0 and 1 passed (30/30) against a mocked database.
+- Older catalogue, contact-form and stage1 tests on desktop: 21 pass and 12 fail, the same before and after these two phases.
+- The daily job has not run yet: it needs the FTP secrets.

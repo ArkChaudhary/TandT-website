@@ -2,7 +2,7 @@
  * Shared enquiry list stored in localStorage (in try/catch).
  * Items are { slug, quantity }; quantities are whole numbers >= 1.
  */
-import { SLUG_PATTERN, escapeHtml, formatPrice } from './product-data.mjs';
+import { SLUG_PATTERN, escapeHtml, formatPrice, isCurrentList } from './product-data.mjs';
 
 const STORAGE_KEY = 'tt-enquiry-list';
 const MAX_QUANTITY = 9999;
@@ -263,7 +263,9 @@ export function initEnquiryList({ products = [], loaded = products.length > 0 } 
   };
 
   const onProductsUpdated = (event) => {
-    setProductMap(event.detail?.products || [], { loaded: true });
+    const products = event.detail?.products || [];
+    // Only an up-to-date list may remove items from the visitor's enquiry.
+    setProductMap(products, { loaded: isCurrentList(products) });
   };
 
   document.addEventListener('click', onClick);

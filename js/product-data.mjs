@@ -35,11 +35,15 @@ export function formatPrice(price) {
   return `₹${value.toLocaleString('en-IN')}`;
 }
 
-/** Accept only absolute https: image URLs. */
+/** Photos copied to this site by scripts/sync-products.mjs. */
+const LOCAL_IMAGE = /^\/assets\/products\/[a-z0-9-]+\.(?:jpg|png|webp)$/;
+
+/** Accept only absolute https: image URLs, or photos in /assets/products/. */
 export function safeImageUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
     const trimmed = value.trim();
+    if (LOCAL_IMAGE.test(trimmed)) return trimmed;
     if (!/^https:\/\//i.test(trimmed)) return '';
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' ? parsed.href : '';
@@ -130,8 +134,40 @@ export async function fetchProductsFromSupabase(site, { fetchImpl = fetch } = {}
   return normaliseProducts(data);
 }
 
-let productsPromise;
+/** The last good list, kept in the browser so the next page can show it at once. */
+const CACHE_KEY = 'tt-products';
 
+function readCache() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CACHE_KEY));
+    return Array.isArray(list) ? normaliseProducts(list) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(list) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+  } catch {
+    // Storage blocked or full: the next page simply fetches again.
+  }
+}
+
+/** The list published with the site. Its photos are local, so it works without the database. */
+async function fetchSavedList() {
+  const response = await fetch('/config/products.json');
+  if (!response.ok) throw new Error('Product list unavailable');
+  const saved = await response.json();
+  if (!Array.isArray(saved)) throw new Error('Saved product list is invalid');
+  return normaliseProducts(saved);
+}
+
+/** Lists known to be up to date. A cached or backup list may be missing new products. */
+const currentLists = new WeakSet();
+export const isCurrentList = (list) => currentLists.has(list);
+
+/** Database first, then the saved list. */
 async function fetchProductList() {
   let site = {};
   try {
@@ -144,22 +180,63 @@ async function fetchProductList() {
 
   try {
     const remote = await fetchProductsFromSupabase(site);
-    if (remote) return remote; // an empty list means every product was deleted
+    if (remote) {
+      currentLists.add(remote); // an empty list means every product was deleted
+      return remote;
+    }
   } catch (error) {
     console.warn('[products] database unavailable; using the saved list', error);
+    return fetchSavedList();
   }
 
-  const response = await fetch('/config/products.json');
-  if (!response.ok) throw new Error('Product list unavailable');
-  const saved = await response.json();
-  if (!Array.isArray(saved)) throw new Error('Saved product list is invalid');
-  return normaliseProducts(saved);
+  // No database is configured, so the saved list is the real one.
+  const saved = await fetchSavedList();
+  currentLists.add(saved);
+  return saved;
 }
 
-/** Return the shared, cached product-list request for this page. */
+let productsPromise;
+let newerList = null;
+const listeners = new Set();
+
+/** Fetch after a cached list was handed out, and tell the page if anything changed. */
+async function refresh(cached) {
+  try {
+    const fresh = await fetchProductList();
+    writeCache(fresh);
+    // Announce a current list even when unchanged, so removed items get cleaned up.
+    if (!isCurrentList(fresh) && JSON.stringify(fresh) === JSON.stringify(cached)) return;
+    newerList = fresh;
+    productsPromise = Promise.resolve(fresh);
+    listeners.forEach((listener) => listener(fresh));
+  } catch (error) {
+    console.warn('[products] could not refresh the product list', error);
+  }
+}
+
+/**
+ * Return the shared product list for this page. A returning visitor gets the
+ * cached list at once; use onProductsRefreshed() to hear about changes.
+ */
 export function loadProducts() {
-  productsPromise ??= fetchProductList();
+  if (productsPromise) return productsPromise;
+  const cached = readCache();
+  if (cached?.length) {
+    productsPromise = Promise.resolve(cached);
+    refresh(cached);
+  } else {
+    productsPromise = fetchProductList().then((list) => {
+      writeCache(list);
+      return list;
+    });
+  }
   return productsPromise;
+}
+
+/** Call listener with the newer list, including one that has already arrived. */
+export function onProductsRefreshed(listener) {
+  listeners.add(listener);
+  if (newerList) listener(newerList);
 }
 
 function createProductMedia(product, { detail = false } = {}) {

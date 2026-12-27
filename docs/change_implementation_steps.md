@@ -31,6 +31,11 @@ Phase 1: survive a paused database
 3.  Run it daily and publish the files: GitHub Actions with FTP upload, or a small PHP script on GoDaddy cron.
 4.  Keep the last good list in the browser and show it at once while fetching a fresh one.
 Done when: with a wrong Supabase address, the shop still shows current products with photos. The paid Supabase plan is the only guarantee against pausing.
+**Status (2026-12-27): code done, hosting setup left.**
+- Steps 1, 2 and 4 are done. For step 3, `.github/workflows/publish-products.yml` runs daily at 02:00 India time.
+- Left for you: add the GitHub secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` and `FTP_DIR`, run the workflow once by hand, then do the "wrong Supabase address" check on the live site.
+- Before building for a manual upload, run `npm run sync-products`, or the upload replaces the host's backup with an older one.
+- A visitor with a cached list sees it at once; the page updates when the fresh list arrives.
 Phase 2: rename to I am Available
 1.  Mock up the logo (name plus dot), a favicon and the descriptor “everyday things for your home”. Get the client’s approval.
 2.  Read the name and contact details from one config wherever possible.

@@ -6,7 +6,7 @@ import './analytics.js';
 import { loadSiteConfig } from './loading.js';
 import { initHeader } from './header.js';
 import { initCatalogue } from './catalogue.js';
-import { loadProducts } from './product-data.mjs';
+import { loadProducts, onProductsRefreshed } from './product-data.mjs';
 import { initProductPage } from './product-page.js';
 import { initEnquiryList } from './enquiry-list.js';
 import { initEnquiryDrawer } from './enquiry-drawer.js';
@@ -45,7 +45,13 @@ initEnquiryDrawer();
 
   const { products } = productResult;
   document.dispatchEvent(new CustomEvent('products:updated', { detail: { products } }));
-  initCatalogue(products);
+  const catalogue = initCatalogue(products);
   initProductPage(products);
   state.contactForm = initContactForm({ config: siteResult.config, products });
+
+  onProductsRefreshed((fresh) => {
+    document.dispatchEvent(new CustomEvent('products:updated', { detail: { products: fresh } }));
+    catalogue.update?.(fresh);
+    initProductPage(fresh);
+  });
 })();
