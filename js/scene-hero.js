@@ -1,7 +1,7 @@
 import { BRAND } from "./brand.js";
 import * as THREE from "three";
 import { clamp, lerp, disposeObject } from "./scene-helpers.js";
-import { loadProducts, safeImageUrl } from "./product-data.mjs";
+import { loadProducts, safeImageUrl, smallImage } from "./product-data.mjs";
 
 const textureLoader = new THREE.TextureLoader();
 
@@ -147,7 +147,7 @@ export async function createScene({ canvas, config, palette }) {
   const cardData = Array.from({ length: settings.cardCount }, (_, index) => source[index % source.length] || fallback[0]);
   const styles = getComputedStyle(document.documentElement);
   const colors = { tile: styles.getPropertyValue("--color-bg-tint").trim(), text: styles.getPropertyValue("--color-text").trim() };
-  const textures = cardData.map((item) => makeTileTexture({ name: item.name, imageUrl: item.image_url }, colors));
+  const textures = cardData.map((item) => makeTileTexture({ name: item.name, imageUrl: smallImage(item.image_url) }, colors));
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: config.renderer.antialias !== false, alpha: config.renderer.alpha !== false, powerPreference: config.renderer.powerPreference || "default", stencil: config.renderer.stencil === true });
   renderer.setClearColor(new THREE.Color(palette.fog), 0);

@@ -33,5 +33,7 @@
 .admin-photos div { display: flex; justify-content: space-between; gap: 0.4rem; }
 .admin-photos button { flex: 1; padding: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer; }
 .admin-error { margin: 0; color: var(--color-error); font-size: 1.4rem; }
+.admin-progress { display: grid; gap: 0.4rem; margin: 0; font-size: 1.4rem; }
+.admin-progress progress { width: 100%; }
 .admin-actions { display: flex; justify-content: flex-end; gap: 1rem; }
 @media (max-width: 500px) { .admin-info { min-width: calc(100% - 8rem); } }

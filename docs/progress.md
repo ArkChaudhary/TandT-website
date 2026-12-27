@@ -100,3 +100,17 @@
 
 ### Open
 - Client approval of the logo; real phone number in `site.json`.
+
+## Phase 6 - fast photos (2026-12-27)
+
+### Done
+- New `js/admin-photos.js` makes 400 px and 1200 px WebP copies (JPEG on white where WebP cannot be made).
+- Clear message for HEIC and other unsupported files; progress bar while uploading and converting.
+- Deleting or replacing a photo removes both sizes.
+
+### Checks
+- `npm run build` passed. Tests for Phases 0, 1 and 6 passed (45/45) against a mocked database.
+- Older catalogue, contact-form, navigation, smoke and stage1 tests on desktop, together with Phase 2: 34 pass, 15 fail, the same tests as without this phase.
+
+### Open
+- Try one upload and, if shown, the convert button on the real Supabase project.

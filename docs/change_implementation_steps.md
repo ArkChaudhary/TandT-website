@@ -83,6 +83,10 @@ Phase 6: fast photos
 4.  Add a one-time button that converts existing photos.
 5.  Delete both copies when a photo is removed.
 Done when: the shop grid downloads only small images.
+**Status (2026-12-27): done, check with real photos.** Done before Phases 2 to 5 because it needs no client approval.
+- Each upload is saved as `-400` and `-1200` files. Cards, thumbnails and both 3D scenes use the 400 px copy; the product page uses the 1200 px one.
+- The dashboard shows a "Make N old photos faster" button only while older photos exist. It removes the old files after saving the new ones.
+- The daily backup copies both sizes.
 Phase 7: faster ordering and the tear-off receipt
 Rebuild the Kokonut behaviours in plain JavaScript; its components are React.
 1.  Add “Order now” on each product page.

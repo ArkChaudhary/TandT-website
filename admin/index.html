@@ -49,8 +49,10 @@
     <section data-panel="products">
     <header class="admin-bar admin-bar--sub">
       <h2>Products <small data-count></small></h2>
+      <button class="button button--secondary" type="button" data-convert hidden></button>
       <button class="button" type="button" data-add>Add product</button>
     </header>
+    <p class="admin-progress" data-progress="convert" role="status" hidden><progress></progress><span></span></p>
     <div class="admin-filters">
       <input type="search" data-search placeholder="Search by name or SKU" aria-label="Search by name or SKU" />
       <select data-filter aria-label="Filter by category"></select>
@@ -151,6 +153,7 @@
         <label>Add photos <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-files /></label>
         <span class="admin-hint">The first photo is the main one. Changes apply when you press Save.</span>
       </fieldset>
+      <p class="admin-progress" data-progress="save" role="status" hidden><progress></progress><span></span></p>
       <p class="admin-error" data-form-error role="alert"></p>
       <div class="admin-actions">
         <button class="button button--secondary" type="button" data-cancel>Cancel</button>

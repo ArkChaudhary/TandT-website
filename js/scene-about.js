@@ -1,7 +1,7 @@
 import { BRAND } from "./brand.js";
 import * as THREE from "three";
 import { clamp, degrees, disposeObject } from "./scene-helpers.js";
-import { loadProducts, safeImageUrl } from "./product-data.mjs";
+import { loadProducts, safeImageUrl, smallImage } from "./product-data.mjs";
 
 const textureLoader = new THREE.TextureLoader();
 
@@ -165,7 +165,7 @@ export async function createScene({ canvas, config, palette, container }) {
     baseAngles.push(baseAngle);
     const aspect = 1.8;
     const geometry = curvedPlane(0.5 * aspect, params.curveRadius);
-    const texture = makeTileTexture({ name: item.name, imageUrl: item.image_url });
+    const texture = makeTileTexture({ name: item.name, imageUrl: smallImage(item.image_url) });
     texturesLoaded += 1;
     const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, color: 0xffffff });
     const mesh = new THREE.Mesh(geometry, material);

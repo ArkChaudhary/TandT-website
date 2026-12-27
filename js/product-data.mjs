@@ -38,6 +38,12 @@ export function formatPrice(price) {
 /** Photos copied to this site by scripts/sync-products.mjs. */
 const LOCAL_IMAGE = /^\/assets\/products\/[a-z0-9-]+\.(?:jpg|png|webp)$/;
 
+/** Uploaded photos come in two sizes, named ...-400 and ...-1200. */
+export const LARGE_PHOTO = /-1200\.(webp|jpg)$/;
+
+/** The 400 px copy of a photo. Older photos have only one size and are returned unchanged. */
+export const smallImage = (url) => String(url ?? '').replace(LARGE_PHOTO, '-400.$1');
+
 /** Accept only absolute https: image URLs, or photos in /assets/products/. */
 export function safeImageUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
@@ -246,7 +252,7 @@ function createProductMedia(product, { detail = false } = {}) {
   const imageUrl = safeImageUrl(product.image_url);
   if (imageUrl) {
     const image = document.createElement('img');
-    image.src = imageUrl;
+    image.src = smallImage(imageUrl);
     image.alt = product.name;
     image.loading = 'lazy';
     media.appendChild(image);

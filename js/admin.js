@@ -1,8 +1,9 @@
 /** Product dashboard: signs in to Supabase and edits products and photos. */
-import { CATEGORIES, categoryLabel, formatPrice, safeImageUrl, validateSupabaseConfig } from './product-data.mjs';
+import { CATEGORIES, categoryLabel, formatPrice, safeImageUrl, smallImage, LARGE_PHOTO, validateSupabaseConfig } from './product-data.mjs';
 
 import { captchaBody, resetCaptcha, checkLock, recordFailure, clearFailures } from './admin-guard.js';
 import { initInsights } from './admin-insights.js';
+import { makeCopies, photoProblem } from './admin-photos.js';
 
 const BUCKET = 'product-images';
 const SESSION_KEY = 'tt-admin-session';
@@ -124,6 +125,7 @@ async function loadList() {
   products = await response.json();
   renderFilters();
   renderList();
+  renderConvert();
 }
 
 const photosOf = (product) => {
@@ -162,7 +164,7 @@ function renderList() {
     const [cover] = photosOf(product);
     const image = document.createElement(cover ? 'img' : 'span');
     image.className = 'admin-thumb';
-    if (cover) { image.src = cover; image.alt = ''; image.loading = 'lazy'; }
+    if (cover) { image.src = smallImage(cover); image.alt = ''; image.loading = 'lazy'; }
     const info = document.createElement('div');
     info.className = 'admin-info';
     const name = document.createElement('strong');
@@ -187,7 +189,7 @@ function renderPhotos() {
   $('[data-photos]').replaceChildren(...photos.map((photo, index) => {
     const item = document.createElement('li');
     const image = document.createElement('img');
-    image.src = photo.url || photo.preview;
+    image.src = photo.url ? smallImage(photo.url) : photo.preview;
     image.alt = `Photo ${index + 1}`;
     const controls = document.createElement('div');
     const earlier = button('←', `Move photo ${index + 1} earlier`, () => move(index, index - 1), '');
@@ -206,6 +208,7 @@ function renderPhotos() {
 }
 
 function openForm(product = null) {
+  if (busy) return flash('Please wait until the photos are finished.');
   editing = product;
   form.reset();
   $('[data-dialog-title]').textContent = product ? 'Edit product' : 'Add product';
@@ -235,74 +238,102 @@ function closeForm() {
 
 const slugify = (text) => text.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Bounding box of the visible pixels, or null when the photo has no transparency. */
-function cutoutBounds(context, width, height) {
-  const { data } = context.getImageData(0, 0, width, height);
-  let transparent = 0;
-  let left = width; let top = height; let right = -1; let bottom = -1;
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const alpha = data[(y * width + x) * 4 + 3];
-      if (alpha < 250) transparent += 1;
-      if (alpha > 8) {
-        if (x < left) left = x;
-        if (x > right) right = x;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-    }
-  }
-  if (transparent < width * height * 0.01 || right < 0) return null;
-  return { left, top, width: right - left + 1, height: bottom - top + 1 };
-}
+const storagePrefix = () => `${config.url}/storage/v1/object/public/${BUCKET}/`;
+const removeFile = (url) => api(`/storage/v1/object/${BUCKET}/${url.slice(storagePrefix().length)}`, { method: 'DELETE' })
+  .catch((error) => console.warn('[admin] photo not deleted', error));
 
-/**
- * Shrink large photos before uploading. Photos with the background removed stay
- * transparent and are centred on a square, so every product lines up the same.
- */
-async function prepare(file) {
-  let bitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error(`"${file.name}" could not be read. Use a JPG, PNG or WebP photo.`);
-  }
-  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const box = cutoutBounds(context, canvas.width, canvas.height);
-  const encode = (source, type, quality) => new Promise((resolve) => source.toBlob(resolve, type, quality));
-  if (!box) return encode(canvas, 'image/jpeg', 0.86);
-  const square = document.createElement('canvas');
-  square.width = square.height = Math.round(Math.max(box.width, box.height) / 0.86);
-  square.getContext('2d').drawImage(canvas, box.left, box.top, box.width, box.height,
-    Math.round((square.width - box.width) / 2), Math.round((square.height - box.height) / 2), box.width, box.height);
-  return encode(square, 'image/webp', 0.9); // browsers without WebP give PNG
-}
-
+/** Upload both sizes and return the address of the large one; the small one's name follows from it. */
 async function upload(file, slug) {
-  const blob = await prepare(file);
-  const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type];
-  const path = `${slug}/${crypto.randomUUID()}.${extension}`;
-  await api(`/storage/v1/object/${BUCKET}/${path}`, {
+  const [small, large] = await makeCopies(file);
+  const extension = large.type === 'image/webp' ? 'webp' : 'jpg';
+  const base = `${slug}/${crypto.randomUUID()}`;
+  const put = (blob, path) => api(`/storage/v1/object/${BUCKET}/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': blob.type, 'cache-control': 'max-age=31536000' },
     body: blob,
   });
-  return `${config.url}/storage/v1/object/public/${BUCKET}/${path}`;
+  const url = `${storagePrefix()}${base}-1200.${extension}`;
+  await put(small, `${base}-400.${extension}`);
+  try {
+    await put(large, `${base}-1200.${extension}`);
+  } catch (error) {
+    await removeFile(smallImage(url));
+    throw error;
+  }
+  return url;
 }
 
 /** Delete stored files that no product uses any more. A failure only leaves an unused file. */
 async function discard(urls) {
-  const prefix = `${config.url}/storage/v1/object/public/${BUCKET}/`;
   const inUse = new Set(products.flatMap(photosOf));
   for (const url of urls) {
-    if (!url.startsWith(prefix) || inUse.has(url)) continue;
-    await api(`/storage/v1/object/${BUCKET}/${url.slice(prefix.length)}`, { method: 'DELETE' })
-      .catch((error) => console.warn('[admin] photo not deleted', error));
+    if (!url.startsWith(storagePrefix()) || inUse.has(url)) continue;
+    for (const file of new Set([url, smallImage(url)])) await removeFile(file);
+  }
+}
+
+function showProgress(name, done, total, text) {
+  const box = $(`[data-progress="${name}"]`);
+  box.hidden = !total;
+  const bar = box.querySelector('progress');
+  bar.max = total || 1;
+  bar.value = done;
+  box.querySelector('span').textContent = text || '';
+}
+
+/* Photos uploaded before there were two sizes. */
+const needsCopies = (url) => url.startsWith(storagePrefix()) && !LARGE_PHOTO.test(url);
+const unconverted = () => products.flatMap(photosOf).filter(needsCopies).length;
+
+function renderConvert() {
+  const convert = $('[data-convert]');
+  const count = unconverted();
+  convert.hidden = !count;
+  convert.textContent = `Make ${count} old photo${count === 1 ? '' : 's'} faster`;
+}
+
+async function convertPhotos() {
+  if (busy || !window.confirm('Make small and large copies of your old photos, then remove the old files? Keep this page open until it finishes.')) return;
+  busy = true;
+  $('[data-convert]').disabled = true;
+  let done = 0;
+  let failed = 0;
+  try {
+    await loadList();
+    const total = unconverted();
+    for (const product of products.filter((p) => photosOf(p).some(needsCopies))) {
+      const images = [];
+      const uploaded = [];
+      const replaced = [];
+      try {
+        for (const url of photosOf(product)) {
+          if (!needsCopies(url)) { images.push(url); continue; }
+          showProgress('convert', done, total, `Converting ${product.name}…`);
+          const response = await fetch(url, { cache: 'reload' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const copy = await upload(await response.blob(), product.slug);
+          uploaded.push(copy);
+          replaced.push(url);
+          images.push(copy);
+          done += 1;
+        }
+        await write('PATCH', `?sku=eq.${encodeURIComponent(product.sku)}`, { images, image_url: images[0] });
+        await loadList();
+        await discard(replaced);
+      } catch (error) {
+        console.warn('[admin] photos not converted', product.name, error);
+        failed += 1;
+        await discard(uploaded);
+      }
+    }
+    flash(failed ? `${failed} product(s) could not be converted. Press the button again to retry.` : 'All photos converted.');
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    busy = false;
+    $('[data-convert]').disabled = false;
+    showProgress('convert', 0, 0);
+    renderConvert();
   }
 }
 
@@ -337,9 +368,11 @@ async function save(event) {
       sku = `TT-${String(highest + 1).padStart(3, '0')}`;
     }
     const images = [];
+    const total = photos.filter((photo) => !photo.url).length;
     for (const photo of photos) {
       if (photo.url) images.push(photo.url);
       else {
+        showProgress('save', uploaded.length, total, `Uploading photo ${uploaded.length + 1} of ${total}…`);
         const url = await upload(photo.file, slug);
         uploaded.push(url);
         images.push(url);
@@ -371,10 +404,12 @@ async function save(event) {
     busy = false;
     saveButton.disabled = false;
     saveButton.textContent = 'Save';
+    showProgress('save', 0, 0);
   }
 }
 
 async function removeProduct(product) {
+  if (busy) return flash('Please wait until the photos are finished.');
   if (!window.confirm(`Delete "${product.name}" and its photos? This cannot be undone.`)) return;
   try {
     await write('DELETE', `?sku=eq.${encodeURIComponent(product.sku)}`);
@@ -451,6 +486,8 @@ $('[data-sign-out]').addEventListener('click', async () => {
   showLogin();
 });
 $('[data-add]').addEventListener('click', () => openForm());
+$('[data-convert]').addEventListener('click', convertPhotos);
+window.addEventListener('beforeunload', (event) => { if (busy) event.preventDefault(); });
 $('[data-search]').addEventListener('input', renderList);
 $('[data-filter]').addEventListener('change', renderList);
 $('[data-cancel]').addEventListener('click', closeForm);
@@ -461,7 +498,9 @@ form.addEventListener('input', () => {
   $('[data-new-category]').hidden = fields.category.value !== '__new__';
 });
 $('[data-files]').addEventListener('change', (event) => {
-  photos.push(...Array.from(event.target.files, (file) => ({ file, preview: URL.createObjectURL(file) })));
+  const files = Array.from(event.target.files);
+  $('[data-form-error]').textContent = files.map(photoProblem).filter(Boolean).join(' ');
+  photos.push(...files.filter((file) => !photoProblem(file)).map((file) => ({ file, preview: URL.createObjectURL(file) })));
   event.target.value = '';
   dirty = true;
   renderPhotos();

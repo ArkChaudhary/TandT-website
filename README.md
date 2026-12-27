@@ -39,6 +39,7 @@ npm run build
 - Enquiries are handoff-only by default: the site validates input and prepares a WhatsApp/mailto link or copyable message. It never claims a message was sent.
 - No server, no cart, no checkout, no payment, no login.
 - Product names/text come from the product data source; DB text is treated as untrusted.
+- Photos are stored in two sizes, `…-400` and `…-1200`; only the address of the large one is saved in the database.
 - `image_url` must be `https:` or a photo in `/assets/products/`; missing/invalid images fall back to a plain tinted name tile.
 - `price: null` displays as “Price on request”.
 

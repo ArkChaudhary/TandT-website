@@ -1,5 +1,5 @@
 import { BRAND } from './brand.js';
-import { categoryLabel, createProductCard, formatPrice } from './product-data.mjs';
+import { categoryLabel, createProductCard, formatPrice, smallImage } from './product-data.mjs';
 
 function renderProduct(product, products) {
   const root = document.querySelector('[data-product-page]');
@@ -92,7 +92,7 @@ function renderGallery(root, media, product) {
     button.setAttribute('aria-label', `Show photo ${index + 1}`);
     button.setAttribute('aria-pressed', String(index === 0));
     const image = document.createElement('img');
-    image.src = url;
+    image.src = smallImage(url);
     image.alt = '';
     image.loading = 'lazy';
     button.appendChild(image);

@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchProductsFromSupabase } from '../js/product-data.mjs';
+import { fetchProductsFromSupabase, LARGE_PHOTO, smallImage } from '../js/product-data.mjs';
 
 const root = process.cwd();
 const listFile = path.resolve(root, 'public/config/products.json');
@@ -28,23 +28,28 @@ const existing = fs.readdirSync(photoDir);
 const wanted = new Set();
 const downloads = new Map();
 
-/** Local path for a photo, downloading it only when there is no copy yet. */
+/** Download one file unless a copy is already here, and return its local name. */
+async function download(url, name) {
+  let file = existing.find((entry) => entry.startsWith(`${name}.`)) || downloads.get(name)?.file;
+  if (!file) {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(`[sync-products] HTTP ${response.status} for ${url}`);
+    const extension = EXTENSIONS[response.headers.get('content-type')?.split(';')[0]];
+    if (!extension) throw new Error(`[sync-products] not a JPG, PNG or WebP photo: ${url}`);
+    file = `${name}.${extension}`;
+    downloads.set(name, { file, data: Buffer.from(await response.arrayBuffer()) });
+  }
+  wanted.add(file);
+  return file;
+}
+
+/** Local path for a photo. Both sizes are copied, keeping the -400 / -1200 naming. */
 async function localCopy(url) {
   if (!url.startsWith('https://')) return url; // already local
   const id = createHash('sha256').update(url).digest('hex').slice(0, 24);
-  let file = existing.find((name) => name.startsWith(`${id}.`));
-  if (!file) {
-    if (!downloads.has(url)) {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-      if (!response.ok) throw new Error(`[sync-products] HTTP ${response.status} for ${url}`);
-      const extension = EXTENSIONS[response.headers.get('content-type')?.split(';')[0]];
-      if (!extension) throw new Error(`[sync-products] not a JPG, PNG or WebP photo: ${url}`);
-      downloads.set(url, { file: `${id}.${extension}`, data: Buffer.from(await response.arrayBuffer()) });
-    }
-    ({ file } = downloads.get(url));
-  }
-  wanted.add(file);
-  return `/assets/products/${file}`;
+  if (!LARGE_PHOTO.test(url)) return `/assets/products/${await download(url, id)}`;
+  await download(smallImage(url), `${id}-400`);
+  return `/assets/products/${await download(url, `${id}-1200`)}`;
 }
 
 for (const product of products) {
