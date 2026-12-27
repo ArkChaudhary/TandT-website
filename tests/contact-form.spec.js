@@ -213,7 +213,7 @@ test.describe('handoff enquiry forms', () => {
     await page.locator('#bulk-location').fill('Mumbai');
     await page.locator('[data-enquiry-submit]').click();
     await expect(page.locator('#bulk-form')).toHaveAttribute('data-state', 'handoff');
-    const body = decodeParam(await page.locator('[data-email-link]').getAttribute('href'), 'body');
+    const body = await page.locator('[data-slip] [data-text]').inputValue();
     expect(body).toContain('Customer type: Retailer');
     expect(body).toContain('Delivery location: Mumbai');
     expect(body).toContain('- 3 x Brass Diya');
@@ -236,7 +236,7 @@ test.describe('handoff enquiry forms', () => {
     await page.locator('[data-enquiry-row="brass-diya"] [data-enquiry-qty]').fill('2');
     await page.locator('[data-enquiry-submit]').click();
     await expect(page.locator('#bulk-form')).toHaveAttribute('data-state', 'handoff');
-    expect(decodeParam(await page.locator('[data-email-link]').getAttribute('href'), 'body')).toContain('- 2 x Brass Diya');
+    expect(await page.locator('[data-slip] [data-text]').inputValue()).toContain('- 2 x Brass Diya');
 
     await page.goto('/bulk-orders/');
     await page.evaluate(() => localStorage.removeItem('tt-enquiry-list'));

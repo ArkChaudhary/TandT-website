@@ -3,9 +3,12 @@
  * Items are { slug, quantity }; quantities are whole numbers >= 1.
  */
 import { SLUG_PATTERN, escapeHtml, formatPrice, isCurrentList } from './product-data.mjs';
+import { reducedMotion } from './motion.js';
 
 const STORAGE_KEY = 'tt-enquiry-list';
 const MAX_QUANTITY = 9999;
+const LAST_ORDER_KEY = 'tt-last-order';
+let lastRemoved = null; // { item, index }, for Undo
 
 let items = [];
 let productMap = new Map();
@@ -42,6 +45,78 @@ function saveStored() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch {
     // Private browsing / disabled storage: list still works for this page view.
+  }
+}
+
+/** Wrap a quantity input in minus and plus buttons. */
+export function stepper(input, name) {
+  const value = Number(/value="(\d+)"/.exec(input)?.[1] || 1);
+  const button = (step, sign, word, off) => `<button type="button" data-step="${step}" aria-label="${word} ${escapeHtml(name)}"${off ? ' disabled' : ''}>${sign}</button>`;
+  return `<span class="stepper">${button(-1, '−', 'One less', value <= 1)}${input}${button(1, '+', 'One more', value >= MAX_QUANTITY)}</span>`;
+}
+
+function onStep(event) {
+  const button = event.target.closest('[data-step]');
+  const input = button?.parentElement.querySelector('input');
+  if (!input) return;
+  const next = Math.min(MAX_QUANTITY, Math.max(1, (Number(input.value) || 1) + Number(button.dataset.step)));
+  input.value = String(next);
+  button.parentElement.querySelector('[data-step="-1"]').disabled = next <= 1;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/** A dot flies from the button to the order list count. */
+async function flyToList(from) {
+  const target = document.querySelector('[data-enquiry-count-value]');
+  if (reducedMotion || !target?.getClientRects().length) return;
+  const start = from.getBoundingClientRect();
+  const [{ default: gsap }, { Flip }] = await Promise.all([import('gsap'), import('gsap/Flip')]);
+  gsap.registerPlugin(Flip);
+  const dot = document.body.appendChild(document.createElement('span'));
+  dot.className = 'order-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  Object.assign(dot.style, { left: `${start.left + start.width / 2}px`, top: `${start.top + start.height / 2}px` });
+  const state = Flip.getState(dot);
+  const end = target.getBoundingClientRect();
+  Object.assign(dot.style, { left: `${end.left + end.width / 2 - 7}px`, top: `${end.top + end.height / 2 - 7}px` });
+  Flip.from(state, { duration: 0.6, ease: 'power2.in', onComplete: () => dot.remove() });
+}
+
+export function getLastRemoved() {
+  return lastRemoved ? { ...lastRemoved.item } : null;
+}
+
+export function undoRemove() {
+  if (!lastRemoved) return;
+  const { item, index } = lastRemoved;
+  lastRemoved = null;
+  if (!items.some((entry) => entry.slug === item.slug)) items.splice(index, 0, item);
+  notify();
+}
+
+export function clearEnquiryItems() {
+  items = [];
+  lastRemoved = null;
+  notify();
+}
+
+/** Remember what was ordered, so it can be ordered again next visit. */
+export function saveLastOrder() {
+  try {
+    localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(items));
+  } catch {
+    // Storage blocked: nothing to offer next time.
+  }
+}
+
+export function getLastOrder() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY));
+    const usable = (Array.isArray(saved) ? saved : [])
+      .filter((item) => isValidItem(item) && (!catalogueLoaded || productMap.has(item.slug)));
+    return usable.length ? usable : null;
+  } catch {
+    return null;
   }
 }
 
@@ -123,9 +198,11 @@ export function setEnquiryQuantity(slug, quantity, { render = false } = {}) {
 }
 
 export function removeEnquiryItem(slug) {
-  const before = items.length;
-  items = items.filter((item) => item.slug !== slug);
-  if (items.length !== before) notify();
+  const index = items.findIndex((item) => item.slug === slug);
+  if (index < 0) return;
+  lastRemoved = { item: items[index], index };
+  items.splice(index, 1);
+  notify();
 }
 
 function updateHeaderCount() {
@@ -174,12 +251,17 @@ export function renderRows() {
     if (sorted.some((p) => p.slug === current)) select.value = current;
   }
 
+  const removedName = lastRemoved && (productMap.get(lastRemoved.item.slug)?.name || lastRemoved.item.slug);
+  const undo = removedName
+    ? `<p class="undo" role="status">Removed ${escapeHtml(removedName)}. <button type="button" class="link-button" data-enquiry-undo>Undo</button></p>`
+    : '';
+
   if (!items.length) {
-    container.innerHTML = '<p class="enquiry-empty" data-enquiry-empty>No products in your enquiry yet. Add products from the shop or choose one above.</p>';
+    container.innerHTML = `${undo}<p class="enquiry-empty" data-enquiry-empty>No products in your enquiry yet. Add products from the shop or choose one above.</p>`;
     return;
   }
 
-  container.innerHTML = items.map((item) => {
+  container.innerHTML = undo + items.map((item) => {
     const product = productMap.get(item.slug);
     const name = product?.name || productNames.get(item.slug) || item.slug;
     const price = product ? `<span class="product-price" data-enquiry-price>${escapeHtml(formatPrice(product.price))}</span>` : '';
@@ -192,7 +274,7 @@ export function renderRows() {
       </div>
       <div class="enquiry-row__controls">
         <label for="enquiry-qty-${safeSlug}">Quantity</label>
-        <input id="enquiry-qty-${safeSlug}" type="number" min="1" step="1" max="${MAX_QUANTITY}" value="${item.quantity}" data-enquiry-qty="${safeSlug}" />
+        ${stepper(`<input id="enquiry-qty-${safeSlug}" type="number" min="1" step="1" max="${MAX_QUANTITY}" value="${item.quantity}" data-enquiry-qty="${safeSlug}" />`, name)}
         <button type="button" class="button button--small button--outline" data-enquiry-remove="${safeSlug}" aria-label="Remove ${safeName} from enquiry">Remove</button>
       </div>
     </div>`;
@@ -220,8 +302,14 @@ export function initEnquiryList({ products = [], loaded = products.length > 0 } 
       addButton.dataset.inEnquiry = 'true';
       addButton.dataset.label ||= addButton.textContent;
       addButton.textContent = 'Added ✓';
+      flyToList(addButton).catch(() => {});
       setTimeout(() => { addButton.textContent = addButton.dataset.label; }, 1500);
       announce(`${product?.name || slug} added to your enquiry list.`);
+      return;
+    }
+
+    if (event.target.closest('[data-enquiry-undo]')) {
+      undoRemove();
       return;
     }
 
@@ -268,6 +356,7 @@ export function initEnquiryList({ products = [], loaded = products.length > 0 } 
     setProductMap(products, { loaded: isCurrentList(products) });
   };
 
+  document.addEventListener('click', onStep);
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
@@ -276,6 +365,7 @@ export function initEnquiryList({ products = [], loaded = products.length > 0 } 
 
   return {
     destroy() {
+      document.removeEventListener('click', onStep);
       document.removeEventListener('click', onClick);
       document.removeEventListener('change', onChange);
       document.removeEventListener('input', onInput);

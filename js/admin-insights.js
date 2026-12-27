@@ -7,7 +7,7 @@ const PAGE = 1000;
 const LIMIT = 100000;
 const METRICS = { visitors: 'Visitors', sessions: 'Visits', views: 'Page views', added: 'Added to enquiry', leads: 'Contact actions' };
 const SOURCES = { direct: 'Direct', 'l.instagram.com': 'Instagram', 'www.google.com': 'Google', 'l.facebook.com': 'Facebook', whatsapp: 'WhatsApp' };
-const ACTIONS = { whatsapp_click: 'WhatsApp', phone_click: 'Phone call', email_click: 'Email', enquiry_prepared: 'Enquiry form' };
+const ACTIONS = { whatsapp_click: 'WhatsApp', phone_click: 'Phone call', email_click: 'Email', enquiry_prepared: 'Order slip or form', receipt_tear: 'Slip torn or sent' };
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const number = (n) => n.toLocaleString('en-IN');

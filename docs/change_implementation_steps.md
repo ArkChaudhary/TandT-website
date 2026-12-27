@@ -100,6 +100,11 @@ Rebuild the Kokonut behaviours in plain JavaScript; its components are React.
 9.  Count the tear in analytics, and offer “Order the same again” next visit.
 10.  Use the same receipt for bulk enquiries.
 Done when: a first-time visitor can go from a product to a filled WhatsApp message in a few taps, on Android and iPhone.
+**Status (2026-12-27): code done, real-phone check left.** Built before Phases 3 to 5.
+- All ten steps are in. "Order now" opens the whole order list at the details step.
+- The list is kept after tearing, because the site cannot know the message was sent. A button clears it.
+- Bulk enquiries use the same slip. The contact form is unchanged.
+- Left for you: try the tear and the buttons on an Android phone and an iPhone, after the real number is in `site.json`.
 Phase 8: launch
 1.  Get the shipping, returns, terms and privacy text approved by the client.
 2.  Set the domain, siteUrl, SSL and the redirect in .htaccess.

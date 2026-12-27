@@ -184,7 +184,7 @@ export function summarise(all, { days, device = '', source = '', now = Date.now(
     if (e.name === 'search_empty' && e.detail) bump(empty, e.detail);
     if (e.name === 'category' && e.detail) bump(categories, e.detail);
     if (e.name === 'page_view' && e.path) bump(pages, e.path.replace(/index\.html$/, ''));
-    if (LEAD.includes(e.name)) bump(actions, e.name);
+    if (LEAD.includes(e.name) || e.name === 'receipt_tear') bump(actions, e.name);
     if (e.session && !seen.has(e.session)) {
       seen.add(e.session);
       const when = new Date(time(e));

@@ -103,7 +103,7 @@ async function start() {
 
   document.addEventListener('click', (event) => {
     const el = event.target.closest('a, button');
-    if (!el) return;
+    if (!el || el.matches('[data-no-track]')) return;
     const card = el.closest('[data-product-slug]')?.dataset.productSlug;
     const href = el.getAttribute('href') || '';
     if (el.dataset.addEnquiry) track('add_enquiry', el.dataset.addEnquiry);
@@ -115,6 +115,9 @@ async function start() {
     else if (el.matches('[data-share]')) track('share');
     else if (el.matches('.category-tile')) track('category', null, new URL(el.href).searchParams.get('category') || 'all');
   }, true);
+
+  // The order slip opens apps from script, so it reports those itself.
+  document.addEventListener('tt:track', (event) => track(event.detail.name, slug(), event.detail.detail));
 
   const trackSearch = (value) => {
     const term = value.trim().toLowerCase();

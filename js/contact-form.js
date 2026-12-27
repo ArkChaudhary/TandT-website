@@ -8,6 +8,7 @@ export function isPlainAnchorClick(event) {
     && !event.altKey;
 }
 
+import { buildLinks, makeReference, renderReceipt } from './receipt.js';
 import { BRAND } from './brand.js';
 import { getEnquiryItems } from './enquiry-list.js';
 
@@ -228,7 +229,31 @@ export function initContactForm({ config, products = [] } = {}) {
       return errors.length === 0;
     };
 
+    /** Bulk enquiries end in the same tear-off slip as shop orders. */
+    const showSlip = () => {
+      const reference = makeReference();
+      const items = getItems();
+      const message = `${buildEnquiryMessage(form, { items, productMap })}\nRef: ${reference}`;
+      let slip = panel.querySelector('[data-slip]');
+      if (!slip) {
+        slip = document.createElement('div');
+        slip.dataset.slip = '';
+        panel.querySelector('[data-handoff-links]').before(slip);
+      }
+      panel.querySelector('[data-handoff-links]').hidden = true;
+      if (copyPanel) copyPanel.hidden = true;
+      renderReceipt(slip, {
+        lines: items.map((item) => ({ text: `${item.quantity} x ${productMap.get(item.slug)?.name || item.slug}` })),
+        reference,
+        message,
+        links: buildLinks(message, `Bulk pricing enquiry ${reference} - ${BRAND}`, config || {}),
+      });
+      setStatus('handoff', 'Your enquiry slip is ready. Tear it off, then press send in the app that opens.');
+      slip.querySelector('[data-send]').focus();
+    };
+
     const prepareHandoff = () => {
+      if (isBulk && panel) return showSlip();
       const message = buildEnquiryMessage(form, { items: getItems(), productMap });
       const whatsapp = String(config?.whatsapp || '').replace(/\D/g, '');
       const email = String(config?.email || '').trim();

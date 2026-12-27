@@ -114,3 +114,15 @@
 
 ### Open
 - Try one upload and, if shown, the convert button on the real Supabase project.
+
+## Phase 7 - faster ordering and the tear-off slip (2026-12-27)
+
+### Done
+- "Order now", quantity steppers, Undo, a dot that flies to the list, and a phone order bar.
+- Order slip (`js/receipt.js`) with reference; pull the stub or press the button to open WhatsApp or email, or copy. Name and area are remembered on the device.
+- Analytics counts `receipt_tear` and the channel used.
+
+### Checks
+- `npm run build` passed. Tests for Phases 0, 1, 6 and 7 passed (66/66) against a mocked database.
+- Older tests on desktop: 34 pass, 15 fail, the same as before this phase, after updating two bulk tests for the slip.
+- Not tried on a real phone.

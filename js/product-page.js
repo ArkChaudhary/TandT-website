@@ -51,6 +51,8 @@ function renderProduct(product, products) {
   if (enquireLink) enquireLink.href = `/contact/?product=${slug}`;
   const bulkLink = root.querySelector('[data-bulk-link]');
   if (bulkLink) bulkLink.href = `/bulk-orders/?product=${slug}`;
+  const orderNow = root.querySelector('[data-order-now]');
+  if (orderNow) orderNow.dataset.slug = product.slug;
   const addButton = root.querySelector('[data-add-enquiry]');
   if (addButton) {
     addButton.dataset.addEnquiry = product.slug;

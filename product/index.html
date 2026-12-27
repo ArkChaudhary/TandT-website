@@ -33,9 +33,11 @@
             <p class="eyebrow"><a href="/shop/" data-product-category>Loading category</a></p>
             <h1 id="page-title" data-product-name>Loading product</h1>
             <p class="product-detail__price" data-product-price></p>
-            <label class="quantity">Quantity <input type="number" min="1" max="9999" value="1" data-add-quantity /></label>
+            <label class="quantity" for="product-quantity">Quantity</label>
+            <span class="stepper"><button type="button" data-step="-1" aria-label="One less" disabled>−</button><input id="product-quantity" type="number" min="1" max="9999" value="1" data-add-quantity /><button type="button" data-step="1" aria-label="One more">+</button></span>
             <div class="hero-actions">
-              <button type="button" class="button" data-add-enquiry data-use-quantity data-slug aria-label="Add product to enquiry">Add to enquiry</button>
+              <button type="button" class="button" data-order-now data-slug>Order now</button>
+              <button type="button" class="button button--secondary" data-add-enquiry data-use-quantity data-slug aria-label="Add product to enquiry">Add to enquiry</button>
               <a class="button button--secondary" href="/contact/" data-enquire-link>Enquire to Order</a>
               <a class="button button--secondary" href="/bulk-orders/" data-bulk-link>Request Bulk Pricing</a>
               <button type="button" class="button button--secondary" data-share>Share</button>

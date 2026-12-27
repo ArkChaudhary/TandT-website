@@ -1,0 +1,35 @@
+/* Order list, phone order bar and the tear-off slip. Colours come from tokens.css. */
+.cart__head > div { display: flex; gap: var(--space-2); }
+.cart__details { display: grid; gap: var(--space-4); }
+.cart__details input { display: block; width: 100%; margin-top: 0.4rem; padding: 1rem; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.link-button { padding: 0; border: 0; background: none; color: var(--color-action); font: inherit; text-decoration: underline; cursor: pointer; }
+.undo { padding: var(--space-3) var(--space-4); background: var(--color-surface-alt); border-radius: var(--radius-sm); }
+
+.stepper { display: inline-flex; align-items: center; gap: 0.4rem; margin-right: var(--space-3); }
+.stepper button { width: 4.4rem; height: 4.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: inherit; font-size: 2rem; cursor: pointer; }
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.stepper input { width: 6.4rem; height: 4.4rem; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+
+.order-bar { position: fixed; z-index: 90; inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)); display: none; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); border: 0; border-radius: 10rem; background: var(--color-dark-band); color: var(--color-dark-band-text); font: inherit; cursor: pointer; }
+@media (max-width: 700px) {
+  .order-bar:not([hidden]) { display: flex; }
+  body.has-order-bar { padding-bottom: 8rem; }
+}
+.order-dot { position: fixed; z-index: 200; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--color-signal); pointer-events: none; }
+
+.receipt-channels { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-4) 0; padding: 0; border: 0; }
+.receipt-channels label { display: flex; gap: 0.6rem; align-items: center; min-height: 4.4rem; cursor: pointer; }
+.receipt { margin-bottom: var(--space-8, 4rem); background: var(--color-surface-alt); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-variant-numeric: tabular-nums; }
+.receipt__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-4); }
+.receipt ul { list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-4); }
+.receipt li { display: flex; justify-content: space-between; gap: var(--space-4); padding: 0.4rem 0; }
+.receipt li:last-child { border-top: 1px solid var(--color-border); font-weight: 600; }
+.receipt--printing li { animation: receipt-line 0.25s ease both; animation-delay: calc(var(--line) * 0.12s); }
+@keyframes receipt-line { from { opacity: 0; transform: translateY(-0.6rem); } }
+.receipt__stub { padding: var(--space-5); border-top: 2px dashed var(--color-border); background: var(--color-surface-alt); text-align: center; touch-action: none; user-select: none; cursor: grab; }
+.receipt--torn .receipt__stub { visibility: hidden; }
+.receipt-note { font-size: 1.3rem; color: var(--color-text-soft); }
+.receipt-text { width: 100%; padding: 1rem; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border); }
+/* The button styles set display, which would otherwise override "hidden". */
+.cart [hidden], .handoff-panel [hidden] { display: none !important; }
