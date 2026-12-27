@@ -22,10 +22,10 @@ function readTemplate(name) {
 function applySiteDetails(html) {
   const site = JSON.parse(fs.readFileSync(path.resolve(root, 'public/config/site.json'), 'utf8'));
   return html
-    .replaceAll('tuskandturtle@gmail.com', site.email)
-    .replaceAll('+91 9898987858', site.phone)
-    .replaceAll('+919898987858', site.phone.replace(/[^+0-9]/g, ''))
-    .replaceAll('919898987858', site.whatsapp.replace(/\D/g, ''));
+    .replaceAll('hello@example.com', site.email)
+    .replaceAll('+91 0000000000', site.phone)
+    .replaceAll('+910000000000', site.phone.replace(/[^+0-9]/g, ''))
+    .replaceAll('910000000000', site.whatsapp.replace(/\D/g, ''));
 }
 
 function readSiteUrl() {
@@ -46,6 +46,7 @@ function htmlIncludes() {
         .replace(/<!--\s*@include\s+site-header\s*-->/g, readTemplate('site-header.html'))
         .replace(/<!--\s*@include\s+site-footer\s*-->/g, readTemplate('site-footer.html'));
       result = applySiteDetails(result);
+      result = result.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n</head>');
       const base = readSiteUrl();
       if (base && !result.includes('rel="canonical"')) {
         const cleanPath = String(ctx?.path || '').replace(/^\/+/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/+$/, '');

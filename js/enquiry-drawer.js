@@ -1,4 +1,5 @@
 /** Slide-out enquiry cart, opened from the header "Enquiry" link. */
+import { BRAND } from './brand.js';
 import { getEnquiryItems, getProductBySlug, setEnquiryQuantity, removeEnquiryItem } from './enquiry-list.js';
 import { escapeHtml, formatPrice } from './product-data.mjs';
 
@@ -33,7 +34,7 @@ export function initEnquiryDrawer() {
         <button type="button" class="button button--small button--outline" data-cart-remove="${escapeHtml(slug)}">Remove</button></div>
       </div>`;
     }).join('');
-    const text = encodeURIComponent(`Hello Tusk and Turtle, I would like to order:\n${lines.join('\n')}`);
+    const text = encodeURIComponent(`Hello ${BRAND}, I would like to order:\n${lines.join('\n')}`);
     dialog.innerHTML = `<div class="cart__head"><h2>Your enquiry</h2>
       <button type="button" class="button button--small button--outline" data-cart-close>Close</button></div>
       ${items.length ? `${rows}

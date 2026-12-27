@@ -87,3 +87,16 @@
 - `npm run build` passed. New tests for Phases 0 and 1 passed (30/30) against a mocked database.
 - Older catalogue, contact-form and stage1 tests on desktop: 21 pass and 12 fail, the same before and after these two phases.
 - The daily job has not run yet: it needs the FTP secrets.
+
+## Phase 2 - rename to I am Available (2026-12-27)
+
+### Done
+- New name, logo dot and favicon across pages, messages and 3D tiles; `js/brand.js` holds the name for scripts.
+- Fallback email and phone are now empty, so a failed config load cannot send orders to an old number.
+- Removed the unused `scripts/make-starter-pages.mjs`, which would overwrite real pages.
+
+### Checks
+- `npm run build` passed. Desktop run of the catalogue, contact, navigation, smoke, stage1 and Phase 0/1 tests: 44 pass, 15 fail, the same counts and tests as before this phase.
+
+### Open
+- Client approval of the logo; real phone number in `site.json`.

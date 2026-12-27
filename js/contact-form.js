@@ -8,6 +8,7 @@ export function isPlainAnchorClick(event) {
     && !event.altKey;
 }
 
+import { BRAND } from './brand.js';
 import { getEnquiryItems } from './enquiry-list.js';
 
 const DESCRIPTIONS = {
@@ -38,7 +39,7 @@ export function buildEnquiryMessage(form, { items = [], productMap = new Map() }
   const value = (name) => String(form.elements[name]?.value || '').trim();
   const lines = [];
   const isBulk = form.dataset.form === 'bulk';
-  lines.push(isBulk ? 'Bulk pricing enquiry - Tusk and Turtle' : 'Enquiry - Tusk and Turtle');
+  lines.push(isBulk ? `Bulk pricing enquiry - ${BRAND}` : `Enquiry - ${BRAND}`);
   lines.push('');
   lines.push(`Name: ${value('name')}`);
   if (isBulk && value('businessName')) lines.push(`Business name: ${value('businessName')}`);
@@ -231,7 +232,7 @@ export function initContactForm({ config, products = [] } = {}) {
       const message = buildEnquiryMessage(form, { items: getItems(), productMap });
       const whatsapp = String(config?.whatsapp || '').replace(/\D/g, '');
       const email = String(config?.email || '').trim();
-      const subject = isBulk ? 'Bulk pricing enquiry - Tusk and Turtle' : 'Enquiry - Tusk and Turtle';
+      const subject = isBulk ? `Bulk pricing enquiry - ${BRAND}` : `Enquiry - ${BRAND}`;
       const encoded = encodeURIComponent(message);
       const tooLong = encoded.length > MAX_LINK_LENGTH;
       const whatsappUrl = `https://wa.me/${whatsapp}?text=${encoded}`;

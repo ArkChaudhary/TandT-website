@@ -1,3 +1,4 @@
+import { BRAND } from './brand.js';
 import { categoryLabel, createProductCard, formatPrice } from './product-data.mjs';
 
 function renderProduct(product, products) {
@@ -12,8 +13,8 @@ function renderProduct(product, products) {
 
   if (content) content.hidden = false;
   if (notFound) notFound.hidden = true;
-  document.title = `${product.name} - Tusk and Turtle`;
-  const summary = product.description || `${product.name}, ${formatPrice(product.price)}. Enquire with Tusk and Turtle.`;
+  document.title = `${product.name} - ${BRAND}`;
+  const summary = product.description || `${product.name}, ${formatPrice(product.price)}. Enquire with ${BRAND}.`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', summary);
   document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
   document.querySelector('meta[property="og:description"]')?.setAttribute('content', summary);

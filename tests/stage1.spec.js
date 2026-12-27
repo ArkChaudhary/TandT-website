@@ -65,12 +65,12 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
     ]);
   });
 
-  test('site.json and its schema carry the Tusk and Turtle single-source fields', () => {
+  test('site.json and its schema carry the I am Available single-source fields', () => {
     const site = JSON.parse(read('public/config/site.json'));
-    expect(site.company).toBe('Tusk and Turtle');
-    expect(site.email).toBe('tuskandturtle@gmail.com');
-    expect(site.phone).toBe('+91 9898987858');
-    expect(site.whatsapp).toBe('919898987858');
+    expect(site.company).toBe('I am Available');
+    expect(site.email).toBe('hello@example.com');
+    expect(site.phone).toBe('+91 0000000000');
+    expect(site.whatsapp).toBe('910000000000');
     expect(site.siteUrl).toBe('');
 
     const schema = JSON.parse(read('public/config/schema/site.schema.json'));
@@ -84,12 +84,12 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
   test('every HTML entry uses the shared header and footer includes', () => {
     const header = read('templates/site-header.html');
     const footer = read('templates/site-footer.html');
-    expect(header).toContain('Tusk <span class="brand-amp">&amp;</span> Turtle');
+    expect(header).toContain('I am Available<span class="brand-dot" aria-hidden="true"></span>');
     expect(header).toContain('href="/bulk-orders/"');
     expect(header).toContain('data-menu-toggle');
-    expect(footer).toContain('mailto:tuskandturtle@gmail.com');
-    expect(footer).toContain('tel:+919898987858');
-    expect(footer).toContain('https://wa.me/919898987858');
+    expect(footer).toContain('mailto:hello@example.com');
+    expect(footer).toContain('tel:+910000000000');
+    expect(footer).toContain('https://wa.me/910000000000');
 
     for (const page of STAGE1_PAGES) {
       const html = read(page);
@@ -146,13 +146,13 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
     for (const pagePath of STAGE1_PAGES) {
       const url = pagePath === 'index.html' ? '/' : `/${pagePath}`;
       await page.goto(url);
-      await expect(page.locator('.site-header .brand'), `${url} logo`).toHaveText('Tusk & Turtle');
+      await expect(page.locator('.site-header .brand'), `${url} logo`).toHaveText('I am Available');
       await expect(page.locator('.site-header .site-nav a[href="/shop/"]'), `${url} Shop link`).toHaveCount(1);
       await expect(page.locator('.site-header .header-cta'), `${url} Bulk Orders button`).toHaveAttribute('href', '/bulk-orders/');
       await expect(page.locator('.site-footer'), `${url} footer`).toBeVisible();
-      await expect(page.locator('.site-footer a[href="mailto:tuskandturtle@gmail.com"]'), `${url} email`).toHaveCount(1);
-      await expect(page.locator('.site-footer a[href="tel:+919898987858"]'), `${url} phone`).toHaveCount(1);
-      await expect(page.locator('.site-footer a[href="https://wa.me/919898987858"]'), `${url} WhatsApp`).toHaveCount(1);
+      await expect(page.locator('.site-footer a[href="mailto:hello@example.com"]'), `${url} email`).toHaveCount(1);
+      await expect(page.locator('.site-footer a[href="tel:+910000000000"]'), `${url} phone`).toHaveCount(1);
+      await expect(page.locator('.site-footer a[href="https://wa.me/910000000000"]'), `${url} WhatsApp`).toHaveCount(1);
     }
   });
 
@@ -164,7 +164,7 @@ test.describe('stage 1: tokens, fonts, logo, shared chrome, multi-page build', (
     await page.goto('/shop/');
     expect(errors, `console errors on /shop/: ${errors.join('\n')}`).toEqual([]);
     const logo = page.locator('.site-header .brand');
-    await expect(logo).toHaveText('Tusk & Turtle');
+    await expect(logo).toHaveText('I am Available');
     const fontFamily = await logo.evaluate((el) => getComputedStyle(el).fontFamily);
     expect(fontFamily).toContain('Inter');
     const year = await page.locator('[data-current-year]').innerText();

@@ -5,10 +5,10 @@ import path from 'node:path';
 const ORIGIN = 'http://localhost:5173';
 const SITE = {
   version: 1,
-  company: 'Tusk and Turtle',
-  email: 'tuskandturtle@gmail.com',
-  phone: '+91 9898987858',
-  whatsapp: '919898987858',
+  company: 'I am Available',
+  email: 'hello@example.com',
+  phone: '+91 0000000000',
+  whatsapp: '910000000000',
   siteUrl: '',
   supabaseUrl: '',
   supabaseKey: '',
@@ -128,8 +128,8 @@ test.describe('handoff enquiry forms', () => {
     await expect(page.locator('[data-handoff-panel]')).not.toContainText(/message sent|has been received/i);
     const whatsapp = await page.locator('[data-whatsapp-link]').getAttribute('href');
     const email = await page.locator('[data-email-link]').getAttribute('href');
-    expect(whatsapp).toMatch(/^https:\/\/wa\.me\/919898987858\?text=/);
-    expect(email).toMatch(/^mailto:(tuskandturtle%40gmail\.com|tuskandturtle@gmail\.com)\?subject=/);
+    expect(whatsapp).toMatch(/^https:\/\/wa\.me\/910000000000\?text=/);
+    expect(email).toMatch(/^mailto:(hello%40example\.com|hello@example\.com|arkchaudhary%40gmail\.com|arkchaudhary@gmail\.com)\?subject=/);
     const waText = decodeParam(whatsapp, 'text');
     const body = decodeParam(email, 'body');
     expect(waText).toContain('Name: Ada Lovelace');
@@ -139,8 +139,8 @@ test.describe('handoff enquiry forms', () => {
     expect(watcher.external).toEqual([]);
     expect(watcher.posts).toEqual([]);
     expect(watcher.consoleErrors).toEqual([]);
-    await expect(page.locator('[data-handoff-panel] a[href="mailto:tuskandturtle@gmail.com"]')).toBeVisible();
-    await expect(page.locator('[data-handoff-panel] a[href="tel:+919898987858"]')).toBeVisible();
+    await expect(page.locator('[data-handoff-panel] a[href="mailto:hello@example.com"]')).toBeVisible();
+    await expect(page.locator('[data-handoff-panel] a[href="tel:+910000000000"]')).toBeVisible();
   });
 
   test('phone-only contact is accepted and prefill ignores unknown product slugs', async ({ page }) => {

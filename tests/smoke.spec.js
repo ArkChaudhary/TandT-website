@@ -54,6 +54,6 @@ test.describe('smoke', () => {
     expect(content).not.toContain('Grilled Pixels');
     expect(content).not.toContain('Adam Roberts');
     expect(content).not.toContain('$2,500');
-    expect(content).toContain('Tusk and Turtle');
+    expect(content).toContain('I am Available');
   });
 });

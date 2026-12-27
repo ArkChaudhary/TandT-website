@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 import * as THREE from "three";
 import { clamp, lerp, disposeObject } from "./scene-helpers.js";
 import { loadProducts, safeImageUrl } from "./product-data.mjs";
@@ -141,7 +142,7 @@ export async function createScene({ canvas, config, palette }) {
   const aspect = host.clientWidth / Math.max(host.clientHeight, 1);
   const settings = base.wide && aspect >= base.wide.minAspect ? { ...base, ...base.wide } : base;
   const products = await loadProducts();
-  const fallback = [{ name: "Tusk and Turtle", image_url: null }];
+  const fallback = [{ name: BRAND, image_url: null }];
   const source = products.length ? products : fallback;
   const cardData = Array.from({ length: settings.cardCount }, (_, index) => source[index % source.length] || fallback[0]);
   const styles = getComputedStyle(document.documentElement);

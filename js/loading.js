@@ -1,3 +1,4 @@
+import { BRAND } from './brand.js';
 import Ajv from 'ajv';
 
 // ===== Config loader =====
@@ -112,10 +113,10 @@ export async function loadSceneConfigs(manifestPath = '/config/scenes/manifest.j
 
 export const DEFAULT_SITE_CONFIG = {
   version: 1,
-  company: 'Tusk and Turtle',
-  email: 'tuskandturtle@gmail.com',
-  phone: '+91 9898987858',
-  whatsapp: '919898987858',
+  company: BRAND,
+  email: '',
+  phone: '',
+  whatsapp: '',
   siteUrl: '',
   supabaseUrl: '',
   supabaseKey: '',
@@ -362,7 +363,7 @@ export class Loader {
       element.setAttribute('aria-live', 'polite');
       element.innerHTML = `
         <div class="loader__inner">
-          <p class="loader__brand">Tusk <span class="brand-amp">&amp;</span> Turtle</p>
+          <p class="loader__brand">I am Available<span class="brand-dot" aria-hidden="true"></span></p>
           <div class="loader__bar"><span class="loader__fill"></span></div>
           <p class="loader__status">Loading assets 0/0</p>
         </div>`;

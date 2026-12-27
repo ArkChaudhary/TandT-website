@@ -11,8 +11,7 @@ const PAGE_LINKS = [
 test.describe("shared header navigation", () => {
   test("logo, page links and highlighted Bulk Orders button are present", async ({ page }) => {
     await gotoFull(page);
-    await expect(page.locator(".site-header .brand")).toContainText("Tusk");
-    await expect(page.locator(".site-header .brand")).toContainText("Turtle");
+    await expect(page.locator(".site-header .brand")).toContainText("I am Available");
     await expect(page.locator(".site-header .brand")).toHaveAttribute("href", "/");
     const nav = page.locator(".site-header .site-nav");
     await expect(nav.locator("a")).toHaveCount(PAGE_LINKS.length);
@@ -36,11 +35,11 @@ test.describe("shared header navigation", () => {
   test("shared header and footer appear on every built starter page", async ({ page }) => {
     for (const href of ["/shop/", "/about/", "/contact/", "/bulk-orders/", "/shipping-returns/", "/privacy-policy/", "/terms-and-conditions/"]) {
       await page.goto(href);
-      await expect(page.locator(".site-header .brand")).toContainText("Tusk");
+      await expect(page.locator(".site-header .brand")).toContainText("I am Available");
       await expect(page.locator(".site-footer")).toBeVisible();
-      await expect(page.locator('.site-footer a[href="mailto:tuskandturtle@gmail.com"]')).toBeVisible();
-      await expect(page.locator('.site-footer a[href="tel:+919898987858"]')).toBeVisible();
-      await expect(page.locator('.site-footer a[href="https://wa.me/919898987858"]')).toBeVisible();
+      await expect(page.locator('.site-footer a[href="mailto:hello@example.com"]')).toBeVisible();
+      await expect(page.locator('.site-footer a[href="tel:+910000000000"]')).toBeVisible();
+      await expect(page.locator('.site-footer a[href="https://wa.me/910000000000"]')).toBeVisible();
     }
   });
 

@@ -1,4 +1,4 @@
-/* Design tokens for Tusk and Turtle.
+/* Design tokens for I am Available.
    Colours: only this file may contain literal colour values. */
 
 @font-face {
@@ -38,6 +38,7 @@
 
 :root {
   /* Colours */
+  --color-signal: #ffb000;
   --color-bg: #ffffff;
   --color-bg-solid: #ffffff;
   --color-bg-tint: #f6f5f2;

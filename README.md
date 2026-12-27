@@ -1,6 +1,6 @@
-# Tusk and Turtle website
+# I am Available website
 
-Static Vite site for Tusk and Turtle (everyday products). Visitors browse the catalogue and send enquiries by WhatsApp or email. There is no cart, checkout, payment, or login.
+Static Vite site for I am Available (everyday products). Visitors browse the catalogue and send enquiries by WhatsApp or email. There is no cart, checkout, payment, or login.
 
 ## Requirements
 

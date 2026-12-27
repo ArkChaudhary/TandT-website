@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 import * as THREE from "three";
 import { clamp, degrees, disposeObject } from "./scene-helpers.js";
 import { loadProducts, safeImageUrl } from "./product-data.mjs";
@@ -38,7 +39,7 @@ function makeTileTexture({ name, imageUrl }) {
   lines.forEach((line, index) => ctx.fillText(line, canvas.width / 2, startY + index * 68));
   ctx.fillStyle = "#55701f";
   ctx.font = "500 24px Inter, Arial, sans-serif";
-  ctx.fillText("Tusk & Turtle", canvas.width / 2, canvas.height - 72);
+  ctx.fillText(BRAND, canvas.width / 2, canvas.height - 72);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -140,7 +141,7 @@ export async function createScene({ canvas, config, palette, container }) {
   group.add(vignette);
 
   const products = await loadProducts();
-  const fallback = [{ name: "Tusk and Turtle", image_url: null }];
+  const fallback = [{ name: BRAND, image_url: null }];
   const source = products.length ? products : fallback;
   const count = params.imageCount || source.length || 12;
   const cards = [];

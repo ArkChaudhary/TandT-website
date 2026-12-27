@@ -316,8 +316,13 @@ h2 {
   flex-shrink: 0;
 }
 
-.brand-amp {
-  color: var(--color-accent-hover);
+.brand-dot {
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  margin-left: 0.14em;
+  border-radius: 50%;
+  background: var(--color-signal);
 }
 
 .site-nav {

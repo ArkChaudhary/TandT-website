@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://tuskandturtle.local/schema/site.schema.json",
+  "$id": "https://iamavailable.local/schema/site.schema.json",
   "title": "Site config",
   "type": "object",
   "additionalProperties": false,

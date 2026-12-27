@@ -43,6 +43,9 @@ Phase 2: rename to I am Available
 4.  Keep the TT- product codes and tt- browser keys.
 5.  Check the trademark with IP India and choose a domain.
 Done when: no visitor can see “Tusk” anywhere.
+**Status (2026-12-27): code done, client approval left.**
+- Steps 2 to 4 are done. The logo is the name plus a marigold dot, with a dot favicon.
+- Left for you: client approval of the logo, the IP India trademark check, a domain and a new business email.
 Phase 3: one minimal design system
 The base is Refero’s Shop style, adapted: white space, large rounded product cards, one accent, big type.
 1.  Mock up the home hero and a product card first, and get approval.
