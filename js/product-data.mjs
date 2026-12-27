@@ -144,7 +144,7 @@ async function fetchProductList() {
 
   try {
     const remote = await fetchProductsFromSupabase(site);
-    if (remote?.length) return remote;
+    if (remote) return remote; // an empty list means every product was deleted
   } catch (error) {
     console.warn('[products] database unavailable; using the saved list', error);
   }

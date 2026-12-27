@@ -1,5 +1,5 @@
 Implementation plan
-Nine phases, in order. Fix what can lose orders first, then rebuild the look, then add features. No code has been changed yet.
+Nine phases, in order. Fix what can lose orders first, then rebuild the look, then add features. Status notes sit under each phase that has been worked on.
 The idea every phase serves
 • Why: getting an everyday thing should be as easy as asking someone who says yes.
 • How: each product says plainly what it is and what it costs, and a real person answers. No account, no checkout.
@@ -21,6 +21,10 @@ Phase 0: stop losing orders
 4.  In product-data.mjs, treat an empty list from the database as empty, so deleted products stay deleted.
 5.  Remove the leftover tt-update/ folder once you confirm it has been applied.
 Done when: a test order arrives on the right phone, and going offline neither locks nor signs out the admin.
+**Status (2026-12-27): code done, one check left.**
+- Steps 2 to 5 are done. `tt-update/analytics.sql` moved to `database/analytics.sql`; run it again in Supabase if the anonymous-count change has not been applied there.
+- Also fixed: WhatsApp links broke once `site.json` numbers had `+` and spaces.
+- Left for you: `site.json` still has the placeholder number `+91 9999999999`. Put in the real one and send a test order.
 Phase 1: survive a paused database
 1.  Extend sync-products.mjs to save the product list and download the photos to your hosting.
 2.  Let product-data.mjs accept those local photo paths. Today it accepts only full https: addresses.

@@ -25,7 +25,7 @@ function applySiteDetails(html) {
     .replaceAll('tuskandturtle@gmail.com', site.email)
     .replaceAll('+91 9898987858', site.phone)
     .replaceAll('+919898987858', site.phone.replace(/[^+0-9]/g, ''))
-    .replaceAll('919898987858', site.whatsapp);
+    .replaceAll('919898987858', site.whatsapp.replace(/\D/g, ''));
 }
 
 function readSiteUrl() {

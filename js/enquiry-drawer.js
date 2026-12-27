@@ -13,7 +13,7 @@ export function initEnquiryDrawer() {
   let whatsapp = '';
   fetch('/config/site.json')
     .then((response) => response.json())
-    .then((site) => { whatsapp = site.whatsapp; render(); })
+    .then((site) => { whatsapp = String(site.whatsapp || '').replace(/\D/g, ''); render(); })
     .catch(() => {});
 
   function render() {

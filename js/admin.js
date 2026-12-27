@@ -9,6 +9,7 @@ const SESSION_KEY = 'tt-admin-session';
 const $ = (selector) => document.querySelector(selector);
 
 const loginView = $('[data-login-view]');
+const offlineView = $('[data-offline-view]');
 const appView = $('[data-app-view]');
 const loginForm = $('[data-login-form]');
 const dialog = $('[data-dialog]');
@@ -47,6 +48,7 @@ function showLogin(message = '') {
   setSession(null);
   if (dialog.open) dialog.close();
   appView.hidden = true;
+  offlineView.hidden = true;
   insights.reset();
   loginView.hidden = false;
   $('[data-login-error]').textContent = message;
@@ -57,14 +59,34 @@ async function readError(response) {
   return body.message || body.msg || body.error_description || body.error || `Request failed (${response.status})`;
 }
 
+const requestError = (message, status, code) => Object.assign(new Error(message), { status, code });
+const OFFLINE = 'Cannot reach the database. Check your internet connection and try again.';
+
+/** True when the database did not answer properly. This says nothing about the sign-in. */
+const isUnreachable = (error) => error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500;
+
+/** fetch() that reports network failures and error replies with a status. */
+async function request(path, options) {
+  let response;
+  try {
+    response = await fetch(`${config.url}${path}`, options);
+  } catch {
+    throw requestError(OFFLINE, 0);
+  }
+  if (!response.ok) {
+    const body = await response.clone().json().catch(() => ({}));
+    throw requestError(await readError(response), response.status, body.error_code || body.error);
+  }
+  return response;
+}
+
 async function signIn(grant, body) {
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=${grant}`, {
+  const response = await request(`/auth/v1/token?grant_type=${grant}`, {
     method: 'POST',
     headers: { apikey: config.key, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(await readError(response));
-  setSession(await response.json());
+  setSession(await response.json().catch(() => { throw requestError(OFFLINE, 0); }));
 }
 
 /** fetch() with the signed-in user's token, renewing it when it is about to expire. */
@@ -73,17 +95,16 @@ async function api(path, options = {}) {
   if (Date.now() > session.expires - 60000) {
     try {
       await signIn('refresh_token', { refresh_token: session.refresh });
-    } catch {
+    } catch (error) {
+      if (isUnreachable(error)) throw error; // keep the session and try again later
       showLogin('Your sign-in expired. Please sign in again.');
       throw new Error('Signed out.');
     }
   }
-  const response = await fetch(`${config.url}${path}`, {
+  return request(path, {
     ...options,
     headers: { apikey: config.key, Authorization: `Bearer ${session.access}`, ...options.headers },
   });
-  if (!response.ok) throw new Error(await readError(response));
-  return response;
 }
 
 /** Change rows. Supabase returns an empty list when this login is not allowed to. */
@@ -379,9 +400,25 @@ function showTab(name) {
 }
 document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 
-async function openApp() {
-  await loadList();
+/** Keep the session and let the owner try again. */
+function showProblem(message) {
   loginView.hidden = true;
+  appView.hidden = true;
+  offlineView.hidden = false;
+  $('[data-offline-error]').textContent = message;
+}
+
+async function openApp() {
+  try {
+    await loadList();
+  } catch (error) {
+    if (!session) return; // the sign-in was rejected and the login form is showing
+    if (error.status === 401 || error.status === 403) throw error;
+    showProblem(error.message);
+    return;
+  }
+  loginView.hidden = true;
+  offlineView.hidden = true;
   appView.hidden = false;
   showTab(location.hash === '#analytics' ? 'analytics' : 'products');
 }
@@ -394,7 +431,11 @@ loginForm.addEventListener('submit', async (event) => {
   try {
     checkLock();
     await signIn('password', { email: loginForm.elements.email.value.trim(), password: loginForm.elements.password.value, ...captchaBody() })
-      .catch((error) => { recordFailure(); throw error; });
+      .catch((error) => {
+        // Only a rejected password counts towards the lock.
+        if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message)) recordFailure();
+        throw error;
+      });
     clearFailures();
     loginForm.reset();
     await openApp();
@@ -426,15 +467,24 @@ $('[data-files]').addEventListener('change', (event) => {
   renderPhotos();
 });
 
-(async () => {
-  try {
-    const site = await (await fetch('/config/site.json', { cache: 'no-store' })).json();
-    config = validateSupabaseConfig(site);
-    if (!config.configured || !config.valid) throw new Error(config.reason || 'Supabase is not set up in site.json.');
-  } catch (error) {
-    showLogin(error.message);
-    loginForm.querySelector('button').disabled = true;
-    return;
+async function start() {
+  if (!config) {
+    let site;
+    try {
+      const response = await fetch('/config/site.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      site = await response.json();
+    } catch {
+      showProblem('Cannot load the site settings. Check your internet connection and try again.');
+      return;
+    }
+    const checked = validateSupabaseConfig(site);
+    if (!checked.configured || !checked.valid) {
+      showLogin(checked.reason || 'Supabase is not set up in site.json.');
+      loginForm.querySelector('button').disabled = true;
+      return;
+    }
+    config = checked;
   }
   if (!session) return showLogin();
   try {
@@ -442,4 +492,16 @@ $('[data-files]').addEventListener('change', (event) => {
   } catch (error) {
     showLogin(error.message);
   }
-})();
+}
+
+$('[data-retry]').addEventListener('click', async (event) => {
+  const retry = event.currentTarget;
+  retry.disabled = true;
+  retry.textContent = 'Trying…';
+  await start();
+  retry.disabled = false;
+  retry.textContent = 'Retry';
+});
+$('[data-offline-sign-out]').addEventListener('click', () => showLogin());
+
+start();

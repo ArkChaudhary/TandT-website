@@ -60,3 +60,17 @@
 - Supply real `siteUrl`, Supabase publishable config, product `image_url` values/prices, and legal/policy content before publishing.
 - Rebuild/deploy after Supabase product additions to create new product pages.
 - Manual visual/functional checks by user.
+
+## Phase 0 - stop losing orders (2026-12-27)
+
+### Done
+- Admin: only a rejected password counts towards the lock. When the database cannot be reached, the session is kept and a Retry screen is shown.
+- An empty product list from the database is now shown as empty.
+- WhatsApp links use digits only, whatever format `site.json` uses.
+- Removed `tt-update/`; its SQL is now `database/analytics.sql`.
+
+### Checks
+- `npm run build` passed. `tests/admin-offline.spec.js` and `tests/empty-catalogue.spec.js` passed on mobile, tablet and desktop (15/15) against a mocked database.
+
+### Open
+- Real phone and WhatsApp number in `site.json`, then a test order.

@@ -30,6 +30,7 @@ npm run build
   - Only a publishable key (`sb_publishable_...`) may be used. Secret/service-role keys are rejected.
   - `siteUrl` is used to add canonical and Open Graph URL tags; when empty, those tags are skipped.
 - `public/config/assets.json`: loader asset manifest (fonts only by default).
+- `database/setup.sql` sets up products and photos; `database/analytics.sql` sets up visitor analytics. Paste each into the Supabase SQL Editor.
 
 ## Behaviour notes
 
